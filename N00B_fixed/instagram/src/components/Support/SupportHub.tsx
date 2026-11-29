@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertCircle, ArrowLeft, ChevronRight, Mail, Scale, Star, X } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ChevronRight, Mail, RotateCcw, Scale, Star, X } from 'lucide-react';
 import { CallTileIcon, ChatTileIcon, FaqTileIcon, IdeaTileIcon, PaymentTileIcon, ReportTileIcon, TicketTileIcon } from './SupportIcons';
 import { useFeatureOn } from '../../utils/featureFlags';
 import './suggestionBox.css';
@@ -8,7 +8,7 @@ import { SUPPORT_TOPICS, type Topic } from './supportTopics';
 // The first screen of the help desk, like the "Need help?" screen of a delivery app: a row of coloured tiles (chat, call, FAQs, report, ticket, payment) and the popular topics below.
 // Everything it shows is handed in by CustomerSupportModal; this file is only the screen.
 
-export type SupportScreen = 'home' | 'ai_chat' | 'call_us' | 'safety_report' | 'ticket' | 'faq' | 'suggestions';
+export type SupportScreen = 'home' | 'ai_chat' | 'call_us' | 'safety_report' | 'ticket' | 'faq' | 'suggestions' | 'refund';
 
 interface HeaderProps {
   title: string;
@@ -90,6 +90,12 @@ export const SupportHub: React.FC<HubProps> = ({ username, rating, onOpen, onPay
           <ChevronRight className="sd-chev" />
         </button>
       )}
+
+      <button type="button" className="sd-idea sd-idea-alt" onClick={() => onOpen('refund')} data-testid="support-tile-refund">
+        <span className="sd-idea-ic" style={{ background: '#e0f7ea', color: '#0c831f' }}><RotateCcw /></span>
+        <span><strong>Refund</strong><small>Cancel NOOB Pro and get your unused days back</small></span>
+        <ChevronRight className="sd-chev" />
+      </button>
 
       {onReportProblem && (
         <button type="button" className="sd-idea sd-idea-alt" onClick={onReportProblem} data-testid="support-tile-report-problem">

@@ -2622,6 +2622,28 @@ export async function fetchSubscriptionHistory(): Promise<{ ok: true; data: Subs
   }
 }
 
+// NOOB Pro REFUND (NOOB Support > Refund): what a refund would be right now, and the refund itself (the plan ends, the unused days go back to the Wallet at once).
+export interface ProRefundQuote {
+  eligible: boolean; reason?: string; tier?: string; planName?: string; billing?: string; paid?: number; periodDays?: number; daysUsed?: number;
+  daysLeft?: number; charge?: number; refund?: number; paidAt?: string; endsAt?: string;
+}
+export async function fetchProRefundQuote(): Promise<{ ok: true; data: ProRefundQuote; error?: undefined } | { ok: false; error: string; data?: undefined }> {
+  try {
+    return { ok: true, data: await rpc<ProRefundQuote>('my_pro_refund_quote') };
+  } catch (err) {
+    const m = errorText(err, 'Could not check your refund.');
+    return { ok: false, error: /could not find the function|schema cache/i.test(m) ? 'Refunds need their database update. They will work as soon as that is done.' : m };
+  }
+}
+export async function refundProPlan(): Promise<{ ok: true; refund: number; user?: User; error?: undefined } | { ok: false; error: string; refund?: undefined; user?: undefined }> {
+  try {
+    const r = await rpc<{ success: boolean; refund: number; user?: User }>('refund_pro');
+    return r?.success ? { ok: true, refund: Number(r.refund), user: r.user } : { ok: false, error: 'The refund could not be made.' };
+  } catch (err) {
+    return { ok: false, error: errorText(err, 'The refund could not be made.') };
+  }
+}
+
 export async function fetchMyLongVideoPlaylists(): Promise<LongVideoPlaylist[]> {
   try {
     if (!(await currentSession())) return [];

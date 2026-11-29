@@ -2476,6 +2476,7 @@ export default function App() {
           <CustomerSupportModal
             currentUser={currentUser}
             initialMessage={supportSeed || undefined}
+            onUserUpdated={(u) => setCurrentUser(u)}
             onClose={() => { setShowCustomerSupportModal(false); setSupportSeed(''); }}
           />
         </React.Suspense>

@@ -127,7 +127,7 @@ function emailShell(title: string, bodyHtml: string): string {
 // Every email carries the whole picture: the receipt, WHERE it came from (the wallet, a coupon, a friend: name, User ID, payment request;
 // a NOOB Draw spin: which one, free or paid, what it cost), and the account it belongs to (name, User ID, account ID, address).
 // Kinds: pro_upgraded (also renewals and friend-paid plans), verified_badge, verified_by_admin, draw_prize (NOOB Draw: only the verified tick and
-// NOOB Pro plans), pro_expiring, pro_ended, pro_gift_receipt.
+// NOOB Pro plans), pro_expiring, pro_ended, pro_gift_receipt, pro_refunded (a plan cancelled from NOOB Support: the unused days paid back).
 const BRAND = '#D97757';
 const FONT = "system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const fmtWhen = (v: unknown): string => {
@@ -381,6 +381,27 @@ function renderEventEmail(kind: string, d: any, name: string, emailId: string, a
       kicker: 'NOOB Forms', emoji: '🤝', title: 'A form was shared with you', intro: `You can now ${edit ? 'edit' : 'see the answers of'} the form "${String(d.title).slice(0, 120)}".`,
       sections: [],
       button: open
+    }, hi, acct);
+  }
+
+  if (kind === 'pro_refunded') {
+    return composeEmail({
+      subject: `Your NOOB Pro ${d.planName} refund: ${pts(d.refund)} — receipt ${receiptNo(emailId)}`,
+      preheader: `NOOB Pro ${d.planName} was cancelled. ${pts(d.refund)} went back to your wallet.`,
+      kicker: 'Refund', emoji: '💸', title: `${pts(d.refund)} are back in your wallet`,
+      intro: `As you asked in NOOB Support, your NOOB Pro ${d.planName} plan was cancelled and the days you did not use were paid back to your NOOB Points wallet at once.`,
+      pill: { text: 'Refunded', tone: 'green' },
+      hero: { label: 'Refunded', value: pts(d.refund), note: `${d.daysLeft} unused day${Number(d.daysLeft) === 1 ? '' : 's'} of ${d.periodDays}` },
+      sections: [
+        { title: 'Refund', rows: [
+          ['Receipt number', receiptNo(emailId)], ['Date', fmtWhen(d.refundedAt)], ['Plan', `NOOB Pro ${d.planName}`], ['Billing', billingWord(d.billing)],
+          ['Plan paid on', fmtWhen(d.paidAt)], ['Amount you paid', pts(d.paid)],
+          ['Days used', `${d.daysUsed} of ${d.periodDays}`], ['Charged for the days used', pts(d.charge)],
+          ['Refunded to your wallet', pts(d.refund), true]] },
+        { title: 'Your wallet', rows: [['Balance now', pts(d.walletAfter)]] },
+        { title: 'Your plan', rows: [['Status', 'NOOB Pro cancelled: it ended when the refund was made']] }
+      ],
+      button: { ...open, note: 'You can get NOOB Pro again any time: Profile → Unlock Pro Features.' }
     }, hi, acct);
   }
 

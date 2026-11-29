@@ -26,6 +26,22 @@ const END_HINDI: RegExp[] = [
 ];
 const END_DEVANAGARI = ['कॉल बंद', 'चैट बंद', 'बात बंद', 'बंद करो', 'बंद कर दो', 'फोन रख', 'कॉल कट', 'अलविदा', 'बस इतना ही', 'बस हो गया'];
 
+// Does this message ask for a refund of NOOB Pro / to cancel the subscription? (The app opens the Refund screen; the AI is not asked.)
+const REFUND_ENGLISH: RegExp[] = [
+  /\brefund\b/,
+  /\b(cancel|stop|end|quit|close)\s+(my\s+|the\s+|this\s+)?(noob\s+)?(pro\s+)?(subscription|plan|membership|pro)\b/,
+  /\bunsubscribe\b/,
+  /\bmoney\s+back\b/
+];
+const REFUND_HINDI: RegExp[] = [/\b(refund|paise\s+wapas|paisa\s+wapas|subscription\s+(cancel|band))\b/];
+export function wantsRefund(text: string): boolean {
+  const norm = String(text ?? '').toLowerCase().replace(/[^\p{L}\p{N}\p{M}\s']/gu, ' ').replace(/\s+/g, ' ').trim();
+  if (!norm || norm.length > 120) return false;
+  const bare = norm.replace(/^((please|kindly|hey|hi|ok|okay|so|and|but|just)\s+)+/, '');
+  if (QUESTION_START.test(bare) && !/\b(refund|cancel)\b.*\b(my|the)\b/.test(bare)) return false;   // "how does a refund work?" goes to the AI
+  return REFUND_ENGLISH.some((re) => re.test(norm)) || REFUND_HINDI.some((re) => re.test(norm));
+}
+
 // Does this message ask to end the chat or the call?
 export function wantsToEndSession(text: string): boolean {
   const norm = String(text ?? '')

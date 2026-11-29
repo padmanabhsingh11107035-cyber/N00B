@@ -11,7 +11,7 @@ import { openReportProblem } from '../Common/ReportProblemSheet';
 import { MAIN_SITE } from '../../utils/siteUrl';
 import { SupportRatingSheet } from './SupportRatingSheet';
 import { useWideScreen } from './SupportPopup';
-import { CallPage, FaqPage, ReportPage, TicketPage } from './SupportPages';
+import { CallPage, FaqPage, RefundPage, ReportPage, TicketPage } from './SupportPages';
 import { SuggestionBoxPage } from './SuggestionBoxPage';
 import type { Topic } from './supportTopics';
 
@@ -23,7 +23,7 @@ import {
 } from '../../services/api';
 import type { WalletTransferSummary, WalletTransferDetail } from '../../services/api';
 import { formatPaymentId } from '../../utils/formatPoints';
-import { wantsToEndSession, goodbyeMessage, goodbyeSpoken } from './supportIntents';
+import { wantsToEndSession, wantsRefund, goodbyeMessage, goodbyeSpoken } from './supportIntents';
 import confetti from 'canvas-confetti';
 
 interface CustomerSupportModalProps {
@@ -33,6 +33,8 @@ interface CustomerSupportModalProps {
   initialScreen?: SupportScreen;
   /** a first message typed in the small chat box on computers and tablets: the chat opens and this goes to the AI at once */
   initialMessage?: string;
+  /** the refund changed the person's plan and wallet: App takes the new profile */
+  onUserUpdated?: (user: User) => void;
 }
 
 interface ChatMessage {
@@ -54,6 +56,7 @@ const PrivacyPolicy = React.lazy(() => import('../Legal/PrivacyPolicy').then((m)
 export const CustomerSupportModal: React.FC<CustomerSupportModalProps> = ({
   currentUser,
   onClose,
+  onUserUpdated,
   initialScreen,
   initialMessage
 }) => {
@@ -595,6 +598,16 @@ export const CustomerSupportModal: React.FC<CustomerSupportModalProps> = ({
       ? `[Regarding payment ${formatPaymentId(paymentContext.transferId)}: ${paymentContext.direction === 'sent' ? 'sent' : 'received'} ${paymentContext.amount.toLocaleString()} NOOB Points ${paymentContext.direction === 'sent' ? 'to' : 'from'} @${paymentContext.otherParty.username} on ${new Date(paymentContext.createdAt).toLocaleString()}]\n${userText}`
       : userText;
 
+    // "refund", "cancel my subscription", ...: the Refund screen opens (it shows the exact amount first and refunds only when the person taps Refund)
+    if (wantsRefund(userText)) {
+      setMessages((prev) => [
+        ...prev,
+        { id: `msg_bot_${Date.now()}`, sender: 'bot', text: 'I can do that. I am opening your refund now: it shows what you paid, the days you used and the exact amount you get back. Tap Refund there and the plan is cancelled and the points are back in your wallet at once, with a receipt on your email.', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }
+      ]);
+      setActiveSupportTab('refund');
+      return;
+    }
+
     // "end chat", "bye", ...: say goodbye, ask for the 5-star review, and end the session (no need to ask the AI)
     if (wantsToEndSession(userText)) {
       setMessages((prev) => [
@@ -978,7 +991,7 @@ ${description}`.slice(0, 2000));
     if (activeSupportTab === 'ai_chat' && chatStarted && !isChatEnded) { setLeaveAsk(true); return; }
     if (activeSupportTab === 'home' || (initialScreen && activeSupportTab === initialScreen)) onClose(); else setActiveSupportTab('home');
   };
-  const TITLES: Record<SupportScreen, string> = { home: 'Help & Support', ai_chat: 'NOOB Support', call_us: 'Call us', safety_report: 'Report someone', ticket: 'Raise a ticket', faq: 'FAQs', suggestions: 'Suggestion Box' };
+  const TITLES: Record<SupportScreen, string> = { home: 'Help & Support', ai_chat: 'NOOB Support', call_us: 'Call us', safety_report: 'Report someone', ticket: 'Raise a ticket', faq: 'FAQs', suggestions: 'Suggestion Box', refund: 'Refund' };
 
   const callStatus2: { cls: string; icon: React.ReactNode; text: string } = !speechSupported
     ? { cls: 'warn', icon: <MicOff />, text: 'Voice input is not available. Type below.' }
@@ -1099,6 +1112,8 @@ ${description}`.slice(0, 2000));
         )}
 
         {activeSupportTab === 'suggestions' && <SuggestionBoxPage userId={currentUser.id} />}
+
+        {activeSupportTab === 'refund' && <RefundPage onRefunded={onUserUpdated} />}
 
         {activeSupportTab === 'ticket' && (
           <TicketPage

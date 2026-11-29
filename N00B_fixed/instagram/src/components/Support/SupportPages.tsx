@@ -1,7 +1,9 @@
 import React from 'react';
 import { CheckCircle2, ChevronRight, FileText, Loader2, Search, ShieldAlert, ShieldCheck, User as UserIcon } from 'lucide-react';
 import type { User } from '../../types';
-import { CallTileIcon, ReportTileIcon, TicketTileIcon } from './SupportIcons';
+import { CallTileIcon, PaymentTileIcon, ReportTileIcon, TicketTileIcon } from './SupportIcons';
+import { fetchProRefundQuote, refundProPlan } from '../../services/api';
+import type { ProRefundQuote } from '../../services/api';
 
 // The other screens of the help desk, in the same look as the chat: Call us, FAQs, Report someone and Raise a ticket. They only draw what CustomerSupportModal hands them.
 
@@ -173,3 +175,60 @@ export const TicketPage: React.FC<TicketProps> = (p) => (
   </div>
 );
 
+
+// ------------------------------------------------------------------ Refund (cancel NOOB Pro, get the unused days back at once)
+export const RefundPage: React.FC<{ onRefunded?: (user: User) => void }> = ({ onRefunded }) => {
+  const [quote, setQuote] = React.useState<ProRefundQuote | null>(null);
+  const [error, setError] = React.useState('');
+  const [busy, setBusy] = React.useState(false);
+  const [done, setDone] = React.useState<number | null>(null);
+  React.useEffect(() => {
+    let live = true;
+    fetchProRefundQuote().then((r) => { if (!live) return; if (r.ok) setQuote(r.data); else setError(r.error); });
+    return () => { live = false; };
+  }, []);
+  const fmt = (n?: number) => (n ?? 0).toLocaleString('en-US');
+  const refund = async () => {
+    if (busy) return;
+    setBusy(true); setError('');
+    const r = await refundProPlan();
+    setBusy(false);
+    if (r.ok) { setDone(r.refund); if (r.user) onRefunded?.(r.user); } else setError(r.error);
+  };
+  return (
+    <div className="sd-page" data-testid="support-refund-page">
+      <div className="sd-hero" style={{ paddingTop: 8 }}>
+        <PaymentTileIcon />
+        <h2>Refund</h2>
+        <p>Cancel your NOOB Pro plan and get the days you did not use back in your wallet, at once.</p>
+      </div>
+      {done !== null ? (
+        <div className="sd-done" data-testid="support-refund-done">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#1faa4b" /><path d="M14 25l7 7 13-15" fill="none" stroke="#fff" strokeWidth="4.200" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <h3>{fmt(done)} points refunded</h3>
+          <p>Your NOOB Pro plan is cancelled and the points are in your wallet now. A receipt is on its way to your email.</p>
+        </div>
+      ) : !quote && !error ? (
+        <div className="sd-note" data-testid="support-refund-loading"><Loader2 className="animate-spin" style={{ display: 'inline', width: 16, height: 16, marginRight: 8 }} />Checking your plan...</div>
+      ) : (
+        <>
+          {error && <div className="sd-alert" role="alert"><ShieldAlert /><span>{error}</span></div>}
+          {quote && !quote.eligible && <div className="sd-note" data-testid="support-refund-no">{quote.reason}</div>}
+          {quote && quote.eligible && (
+            <>
+              <div className="sd-note" data-testid="support-refund-quote">
+                <b>NOOB Pro {quote.planName}</b> ({quote.billing === 'yearly' ? 'yearly, 365 days' : 'monthly, 30 days'})<br />
+                You paid <b>{fmt(quote.paid)}</b> points. You used <b>{quote.daysUsed}</b> of {quote.periodDays} days, which costs <b>{fmt(quote.charge)}</b> points (a started day counts as a used day).<br />
+                You get back <b>{fmt(quote.refund)}</b> points for the {quote.daysLeft} days you did not use.
+              </div>
+              <div className="sd-note">The plan ends as soon as you tap Refund, and you cannot undo it. You can get NOOB Pro again any time.</div>
+              <button type="button" className="sd-btn green" disabled={busy} style={{ width: '100%', flex: 'none' }} onClick={refund} data-testid="support-refund-confirm">
+                {busy ? <><Loader2 className="animate-spin" />Refunding...</> : <>Refund {fmt(quote.refund)} points</>}
+              </button>
+            </>
+          )}
+        </>
+      )}
+    </div>
+  );
+};

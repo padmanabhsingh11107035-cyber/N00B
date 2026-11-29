@@ -967,7 +967,13 @@ ${description}`.slice(0, 2000));
   };
 
   // opened straight on a screen (the Suggestion Box from Settings), the arrow leaves the help desk instead of showing the "Need help?" screen
-  const onBack = () => { if (activeSupportTab === 'home' || (initialScreen && activeSupportTab === initialScreen)) onClose(); else setActiveSupportTab('home'); };
+  // leaving a chat that was started and not ended: ask first (End chat, which opens the 5-star rating, or Return to chat)
+  const [leaveAsk, setLeaveAsk] = useState(false);
+  const chatStarted = messages.some((m) => m.sender === 'user');
+  const onBack = () => {
+    if (activeSupportTab === 'ai_chat' && chatStarted && !isChatEnded) { setLeaveAsk(true); return; }
+    if (activeSupportTab === 'home' || (initialScreen && activeSupportTab === initialScreen)) onClose(); else setActiveSupportTab('home');
+  };
   const TITLES: Record<SupportScreen, string> = { home: 'Help & Support', ai_chat: 'NOOB Support', call_us: 'Call us', safety_report: 'Report someone', ticket: 'Raise a ticket', faq: 'FAQs', suggestions: 'Suggestion Box' };
 
   const callStatus2: { cls: string; icon: React.ReactNode; text: string } = !speechSupported
@@ -1084,6 +1090,21 @@ ${description}`.slice(0, 2000));
             onSubmit={handleTicketSubmit}
             onAnother={() => { setTicketSubmitted(false); setTicketSubject(''); setTicketDescription(''); setTicketError(''); }}
           />
+        )}
+
+        {/* leaving a chat that is not ended: End chat (then the 5-star rating) or Return to chat (the same chat) */}
+        {leaveAsk && (
+          <>
+            <div className="sd-scrim" onClick={() => setLeaveAsk(false)} />
+            <div className="sd-rate" role="dialog" aria-label="Leave this chat?" data-testid="support-leave">
+              <h3>Do you want to end this chat?</h3>
+              <p>You have not ended your chat with NOOB Support.</p>
+              <div className="sd-actions" style={{ marginTop: 16 }}>
+                <button type="button" className="sd-btn ghost" onClick={() => setLeaveAsk(false)} data-testid="support-leave-return">Return to chat</button>
+                <button type="button" className="sd-btn red" onClick={() => { setLeaveAsk(false); endChatNow(); }} data-testid="support-leave-end">End chat</button>
+              </div>
+            </div>
+          </>
         )}
 
         {/* "How would you like to rate my assistance?": the five faces, when a chat or a call ends */}

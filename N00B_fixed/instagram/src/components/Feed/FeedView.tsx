@@ -945,9 +945,8 @@ export const FeedView: React.FC<FeedViewProps> = ({
           className="fixed inset-0 z-[300] flex items-center justify-center p-6 bg-black/50"
           role="dialog"
           aria-modal="true"
-          onClick={() => setIsEarnPointsBannerDismissed(true)}
         >
-          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-[340px] p-4 rounded-3xl bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-950 border border-noob/40 shadow-2xl shadow-black/60">
+          <div className="w-full max-w-[340px] p-4 rounded-3xl bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-950 border border-noob/40 shadow-2xl shadow-black/60">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 rounded-xl bg-noob/20 border border-noob/30 flex items-center justify-center shrink-0">
                 <Coins className="w-4.5 h-4.5 text-noob" />

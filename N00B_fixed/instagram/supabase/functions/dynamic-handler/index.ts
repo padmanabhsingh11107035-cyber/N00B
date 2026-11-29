@@ -90,16 +90,44 @@ function withSiteFooter(html: string, text: string): { html: string; text: strin
   };
 }
 
+// ---- Unsubscribe (optional emails only: the NOOB Pro "about to end" reminders and the form emails; security, receipts and refunds never have it).
+// The link carries a signed code (HMAC of the person's id with the project's private key), so nobody can unsubscribe somebody else.
+const OPTIONAL_EMAIL_KINDS = new Set(['pro_expiring', 'form_response', 'form_shared']);
+async function unsubSignature(userId: string): Promise<string> {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(serviceKey()), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`email-unsub:${userId}`)));
+  return Array.from(sig).map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
+}
+async function unsubToken(userId: string): Promise<string> { return `${userId}.${await unsubSignature(userId)}`; }
+async function userFromUnsubToken(token: string): Promise<string | null> {
+  const m = /^([0-9a-f-]{36})\.([0-9a-f]{40})$/i.exec(String(token || ''));
+  if (!m) return null;
+  const want = await unsubSignature(m[1].toLowerCase());
+  let diff = 0;
+  for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ m[2].toLowerCase().charCodeAt(i);
+  return diff === 0 ? m[1].toLowerCase() : null;
+}
+const unsubPageUrl = (token: string) => `${SITE_URL}/unsubscribe.html?t=${encodeURIComponent(token)}`;
+const unsubOneClickUrl = (token: string) => `${Deno.env.get('SUPABASE_URL') || ''}/functions/v1/dynamic-handler?unsub=${encodeURIComponent(token)}`;
+
 let lastEmailDebug = '';
-async function sendEmail(to: string, subject: string, text: string, html: string): Promise<boolean> {
+async function sendEmail(to: string, subject: string, text: string, html: string, unsubToken_?: string | null): Promise<boolean> {
   const key = (Deno.env.get('RESEND_API_KEY') || '').trim();
   if (!key || !to) { lastEmailDebug = !key ? 'no RESEND_API_KEY configured' : 'no recipient address'; return false; }
   const out = withSiteFooter(html, text);
+  let extraHeaders: Record<string, string> = {};
+  if (unsubToken_) {
+    // the link at the bottom, and the mail apps' own "Unsubscribe" button (one tap, no page: RFC 8058)
+    const link = unsubPageUrl(unsubToken_);
+    out.html = out.html + `<div style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;max-width:560px;margin:0 auto;padding:0 12px 22px;text-align:center;font-size:12px;line-height:1.6;color:#8a8794">Do not want these reminder emails? <a href="${link}" style="color:#8a8794;text-decoration:underline">Unsubscribe</a>. Security and payment emails are always sent.</div>`;
+    out.text = `${out.text}\n\nUnsubscribe from these reminder emails (security and payment emails are always sent): ${link}`;
+    extraHeaders = { 'List-Unsubscribe': `<${unsubOneClickUrl(unsubToken_)}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' };
+  }
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: (Deno.env.get('RECOVERY_EMAIL_FROM') || 'NOOB <no-reply@noobsocials.com>').trim(), to: [to], subject, text: out.text, html: out.html, ...((Deno.env.get('RECOVERY_EMAIL_REPLY_TO') || '').trim() ? { reply_to: (Deno.env.get('RECOVERY_EMAIL_REPLY_TO') || '').trim() } : {}) }),
+      body: JSON.stringify({ from: (Deno.env.get('RECOVERY_EMAIL_FROM') || 'NOOB <no-reply@noobsocials.com>').trim(), to: [to], subject, text: out.text, html: out.html, ...(Object.keys(extraHeaders).length ? { headers: extraHeaders } : {}), ...((Deno.env.get('RECOVERY_EMAIL_REPLY_TO') || '').trim() ? { reply_to: (Deno.env.get('RECOVERY_EMAIL_REPLY_TO') || '').trim() } : {}) }),
       signal: AbortSignal.timeout(8000)
     });
     if (!res.ok) {
@@ -444,7 +472,8 @@ async function handleEventEmail(req: Request, body: any, admin: any): Promise<Re
     await admin.rpc('email_done', { p_secret: secret, p_id: id, p_ok: false, p_error: `unknown kind: ${data.kind}` });
     return json({ error: 'Unknown email kind.' }, 400);
   }
-  const ok = await sendEmail(String(data.email), mail.subject, mail.text, mail.html);
+  const unsub = OPTIONAL_EMAIL_KINDS.has(String(data.kind)) && data.userId ? await unsubToken(String(data.userId)) : null;
+  const ok = await sendEmail(String(data.email), mail.subject, mail.text, mail.html, unsub);
   await admin.rpc('email_done', { p_secret: secret, p_id: id, p_ok: ok, p_error: ok ? null : lastEmailDebug || 'send failed' });
   return json({ success: true, sent: ok });
 }
@@ -1313,8 +1342,22 @@ HOW TO ANSWER:
 }
 
 
+// An Unsubscribe link or button: ?unsub=<signed code>. GET (someone opening the address) goes to the page that asks them to confirm; POST (the page's button, or the mail
+// app's own one-tap button) switches the optional emails off for that person.
+async function handleUnsubscribe(req: Request, token: string): Promise<Response> {
+  if (req.method === 'GET') return new Response(null, { status: 302, headers: { Location: unsubPageUrl(token) } });
+  const user = await userFromUnsubToken(token);
+  if (!user) return json({ error: 'This unsubscribe link is not valid.' }, 400);
+  const admin = createClient(Deno.env.get('SUPABASE_URL')!, serviceKey(), { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data, error } = await admin.rpc('email_unsubscribe', { p_user: user });
+  if (error) { console.error(`unsubscribe failed: ${String(error.message).slice(0, 200)}`); return json({ error: 'Could not unsubscribe right now. Please try again.' }, 500); }
+  return json({ success: true, unsubscribed: data === true });
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  const unsubCode = new URL(req.url).searchParams.get('unsub');
+  if (unsubCode) return await handleUnsubscribe(req, unsubCode);
   if (req.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
 
   let body: any;

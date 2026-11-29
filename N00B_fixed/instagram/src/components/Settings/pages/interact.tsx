@@ -3,7 +3,7 @@ import { Ban, Bell, BellOff, Copy, EyeOff, Hourglass, Link2, Moon, ScanLine, Sha
 import { PageShell, Section, Row, ToggleRow, Choice, Note, Spinner, Avatar, SmallButton, useFlash, Empty } from '../kit';
 import type { PageProps } from '../types';
 import type { User } from '../../../types';
-import { fetchUsers, toggleFollowUser, updateFullProfile } from '../../../services/api';
+import { fetchUsers, toggleFollowUser, updateFullProfile, fetchEmailUpdates, setEmailUpdates } from '../../../services/api';
 import { predictFollowToggle } from '../../../utils/followPredict';
 import { updateSettings, useAccountSettings, type AccountSettings } from '../../../services/settingsApi';
 import { siteOrigin } from '../../../utils/siteUrl';
@@ -26,6 +26,9 @@ const untilText = (iso: string | null): string | null => {
 
 export const NotificationsPage: React.FC<PageProps> = ({ ctx, back }) => {
   const s = useAccountSettings();
+  // the optional emails (Pro reminders, form emails): off after pressing Unsubscribe in one of them; security and payment emails always arrive
+  const [emailUpdates, setEmailUpdatesState] = useState<boolean | null>(null);
+  useEffect(() => { let live = true; void fetchEmailUpdates().then((v) => { if (live) setEmailUpdatesState(v); }); return () => { live = false; }; }, []);
   const [flash, show] = useFlash();
   const pausedUntil = untilText(s['notif.pauseUntil']);
   const quiet = s['notif.quiet'];
@@ -66,6 +69,15 @@ export const NotificationsPage: React.FC<PageProps> = ({ ctx, back }) => {
           <ToggleRow key={key} label={label} sub={sub} on={s[key] as boolean} onChange={(v) => save({ [key]: v } as Partial<AccountSettings>, show)} testId={`notif-${String(key).split('.')[1]}`} />
         ))}
       </Section>
+      {emailUpdates !== null && (
+        <Section title="Emails" note="Security and payment emails (login codes, receipts, refunds) are always sent, because they protect your account.">
+          <ToggleRow label="Reminder emails" sub="NOOB Pro about to end, and form emails" on={emailUpdates} onChange={async (v) => {
+            setEmailUpdatesState(v);
+            const ok = await setEmailUpdates(v);
+            if (!ok) { setEmailUpdatesState(!v); show('Could not save that setting.', 'bad'); } else show(v ? 'Reminder emails are on.' : 'Reminder emails are off.');
+          }} testId="notif-email-updates" />
+        </Section>
+      )}
       <Section title="Quiet hours" note="During quiet hours the alert on your phone is held back. You still see everything in the app.">
         <ToggleRow icon={Moon} label="Quiet hours" on={quiet.on} onChange={(on) => setQuiet({ on })} testId="notif-quiet" />
         {quiet.on && (

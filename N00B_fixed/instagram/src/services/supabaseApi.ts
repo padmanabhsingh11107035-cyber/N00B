@@ -2622,6 +2622,14 @@ export async function fetchSubscriptionHistory(): Promise<{ ok: true; data: Subs
   }
 }
 
+// The optional emails (Pro reminders, form emails): on or off for this person. Security and payment emails are never switched off.
+export async function fetchEmailUpdates(): Promise<boolean | null> {
+  try { return (await rpc<boolean>('my_email_updates')) !== false; } catch { return null; }
+}
+export async function setEmailUpdates(on: boolean): Promise<boolean> {
+  try { return (await rpc<boolean>('set_email_updates', { p_on: on })) === on; } catch { return false; }
+}
+
 // NOOB Pro REFUND (NOOB Support > Refund): what a refund would be right now, and the refund itself (the plan ends, the unused days go back to the Wallet at once).
 export interface ProRefundQuote {
   eligible: boolean; reason?: string; tier?: string; planName?: string; billing?: string; paid?: number; periodDays?: number; daysUsed?: number;

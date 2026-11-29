@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Unsubscribe | NOOB</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#0a0a0a;--card:#161616;--text:#fff;--muted:#b8b8b8;--line:#4a4a4a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--text);font:16px/1.65 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+main{width:100%;max-width:440px;padding:24px 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 22px;text-align:center}
+.card img{width:64px;height:64px;border-radius:24%}
+h1{font:600 24px/1.25 Georgia,"Iowan Old Style",serif;margin:14px 0 8px}
+p{color:var(--muted);margin:0 0 18px;font-size:15px}
+button{width:100%;border:0;border-radius:999px;padding:14px 18px;background:#fff;color:#000;font:700 16px/1 inherit;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+a{color:#fff}
+.ok{color:#7ee2a0}.bad{color:#ff8d8d}
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <img src="/noob-logo-circle.png" alt="NOOB" width="64" height="64">
+    <h1 id="title">Unsubscribe from NOOB reminder emails?</h1>
+    <p id="text">You will stop getting NOOB Pro reminders and form emails. Security and payment emails (login codes, receipts, refunds) are always sent, because they protect your account.</p>
+    <button id="go" type="button">Unsubscribe</button>
+    <p id="msg" role="status" style="margin:16px 0 0;font-size:14px"></p>
+    <p style="margin:18px 0 0;font-size:13px">Changed your mind? Turn them back on in NOOB: Settings and activity → Notifications → Emails.</p>
+  </div>
+</main>
+<script src="/unsubscribe.js"></script>
+</body>
+</html>

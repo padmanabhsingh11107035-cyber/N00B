@@ -166,6 +166,8 @@ export {
   setLongVideoRenditions,
   clearWatchHistory,
   fetchSubscriptionHistory,
+  fetchEmailUpdates,
+  setEmailUpdates,
   fetchProRefundQuote,
   refundProPlan,
   type ProRefundQuote,

@@ -10,6 +10,7 @@ import { SupportHeader, SupportHub, type SupportScreen } from './SupportHub';
 import { openReportProblem } from '../Common/ReportProblemSheet';
 import { MAIN_SITE } from '../../utils/siteUrl';
 import { SupportRatingSheet } from './SupportRatingSheet';
+import { useWideScreen } from './SupportPopup';
 import { CallPage, FaqPage, ReportPage, TicketPage } from './SupportPages';
 import { SuggestionBoxPage } from './SuggestionBoxPage';
 import type { Topic } from './supportTopics';
@@ -969,6 +970,9 @@ ${description}`.slice(0, 2000));
   // opened straight on a screen (the Suggestion Box from Settings), the arrow leaves the help desk instead of showing the "Need help?" screen
   // leaving a chat that was started and not ended: ask first (End chat, which opens the 5-star rating, or Return to chat)
   const [leaveAsk, setLeaveAsk] = useState(false);
+  // computers and tablets: while a screen other than the first is open, the options stay on the left half and the chat (or call, FAQs...) takes the right half; the phone is unchanged
+  const wide = useWideScreen();
+  const split = wide && activeSupportTab !== 'home';
   const chatStarted = messages.some((m) => m.sender === 'user');
   const onBack = () => {
     if (activeSupportTab === 'ai_chat' && chatStarted && !isChatEnded) { setLeaveAsk(true); return; }
@@ -995,7 +999,23 @@ ${description}`.slice(0, 2000));
     <>
     <div className="fixed inset-0 z-50 sd-root" data-testid="support-page">
       {/* the root covers the whole page (also the part under a phone's see-through keyboard); only this stage is cut to the visible area, so the chat sits above the keyboard and nothing of the page behind shows through the glass */}
-      <div className="sd-stage" style={visibleAreaStyle(visibleArea)}>
+      <div className={`sd-stage${split ? ' split' : ''}`} style={visibleAreaStyle(visibleArea)}>
+      {split && (
+        <div className="sd-side" data-testid="support-side">
+          <SupportHeader title="Help & Support" onBack={() => { if (activeSupportTab === 'ai_chat' && chatStarted && !isChatEnded) setLeaveAsk(true); else onClose(); }} closeIcon />
+          <SupportHub
+            username={currentUser.username}
+            rating={ratingSummary}
+            onOpen={setActiveSupportTab}
+            onPayment={openPaymentHelp}
+            onTopic={handleTopic}
+            onOpenTerms={openTerms}
+            onOpenPrivacy={openPrivacy}
+            onReportProblem={openReportProblem}
+            onGrievance={() => { try { window.open(`${MAIN_SITE}/grievance.html`, '_blank', 'noopener'); } catch { /* the form is also linked in the Privacy Policy */ } }}
+          />
+        </div>
+      )}
       <div className="sd-panel">
         {/* The bar on top: back (to the options, or out of help from the options), and who is helping in the chat */}
         {activeSupportTab === 'ai_chat' ? (

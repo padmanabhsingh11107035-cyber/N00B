@@ -571,19 +571,8 @@ export default function App() {
   const [showCustomerSupportModal, setShowCustomerSupportModal] = useState(false);
   // computers and tablets: the small "Hi, how can we help?" chat box above the round support picture (Support/SupportPopup.tsx); it shows itself once per visit, a message typed there opens the chat and goes to the AI
   const wideScreen = useWideScreen();
-  const [supportPopup, setSupportPopup] = useState(false);
   const [supportSeed, setSupportSeed] = useState('');
-  // it is there from the start on every visit and stays until the person presses its cross (or sends a message); the round picture brings it back
-  useEffect(() => {
-    if (!wideScreen) return;
-    let closed = false;
-    try { closed = sessionStorage.getItem('noob_support_popup_closed') === '1'; } catch { /* private window */ }
-    if (!closed) setSupportPopup(true);
-  }, [wideScreen]);
-  const closeSupportPopup = (): void => {
-    setSupportPopup(false);
-    try { sessionStorage.setItem('noob_support_popup_closed', '1'); } catch { /* private window */ }
-  };
+  // it is always there on computers and tablets (no cross); a message typed in it opens the chat, "More help options" and the round picture open the help page
   // "Help" on the Terms / Privacy / encryption pages (components/Legal/LegalShell.tsx) asks the app to open Customer Support
   useEffect(() => {
     const open = () => setShowCustomerSupportModal(true);
@@ -2451,7 +2440,7 @@ export default function App() {
       {/* Floating AI Customer Support Quick-Trigger Button (Bottom Right - hidden in Chat to prevent input overlap, hidden in Reels since it sits right on top of the mute/sound toggle there) */}
       {activeTab !== 'chat' && activeTab !== 'reels' && featOn('support') && (
         <button
-          onClick={() => { if (wideScreen) { if (supportPopup) closeSupportPopup(); else { setSupportPopup(true); try { sessionStorage.removeItem('noob_support_popup_closed'); } catch { /* private window */ } } } else setShowCustomerSupportModal(true); }}
+          onClick={() => { setSupportSeed(''); setShowCustomerSupportModal(true); }}
           className="noob-buddy-btn fixed bottom-24 lg:bottom-8 right-4 sm:right-8 z-40 w-16 h-16 flex items-end cursor-pointer group"
           title="Open NOOB Support"
           aria-label="Open NOOB Support"
@@ -2469,12 +2458,11 @@ export default function App() {
         </button>
       )}
 
-      {wideScreen && supportPopup && !showCustomerSupportModal && activeTab !== 'chat' && activeTab !== 'reels' && featOn('support') && (
+      {wideScreen && !showCustomerSupportModal && activeTab !== 'chat' && activeTab !== 'reels' && featOn('support') && (
         <SupportPopup
           open
-          onClose={closeSupportPopup}
-          onSend={(text) => { setSupportSeed(text); closeSupportPopup(); setShowCustomerSupportModal(true); }}
-          onMore={() => { setSupportSeed(''); closeSupportPopup(); setShowCustomerSupportModal(true); }}
+          onSend={(text) => { setSupportSeed(text); setShowCustomerSupportModal(true); }}
+          onMore={() => { setSupportSeed(''); setShowCustomerSupportModal(true); }}
         />
       )}
 

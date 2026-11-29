@@ -2046,7 +2046,7 @@ export default function App() {
     {
       id: 'me',
       items: [
-        { id: 'profile', label: currentUser.displayName || currentUser.username, icon: <img src={currentUser.avatar || '/noob-logo.svg.jpeg'} alt="" referrerPolicy="no-referrer" />, active: pageTab === 'profile', onClick: () => handleSelectNavTab('profile'), testId: 'side-profile' },
+        { id: 'profile', label: currentUser.displayName || currentUser.username, icon: <img src={currentUser.avatar || '/noob-logo-circle.png'} alt="" referrerPolicy="no-referrer" />, active: pageTab === 'profile', onClick: () => handleSelectNavTab('profile'), testId: 'side-profile' },
         { id: 'logout', label: 'Log out', icon: <LogOut />, onClick: handleLogout, danger: true, testId: 'side-logout' },
       ],
     },

@@ -32,7 +32,7 @@ export const InstantsFloating: React.FC<{ groups: InstantGroup[]; onOpenCamera: 
             className="pointer-events-auto shrink-0 relative w-[58px] h-[68px] rounded-[20px] overflow-hidden ring-2 ring-noob shadow-xl cursor-pointer transition-transform hover:scale-105 active:scale-95"
             style={{ transform: `rotate(${i % 2 ? 7 : -5}deg)` }}
           >
-            <img src={group.sender.avatar || '/noob-logo.svg.jpeg'} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+            <img src={group.sender.avatar || '/noob-logo-circle.png'} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
             {group.items.length > 1 && (
               <span className="absolute bottom-1 left-1 text-[9px] font-bold bg-black/75 text-white px-1.5 rounded-full">{group.items.length}</span>
             )}

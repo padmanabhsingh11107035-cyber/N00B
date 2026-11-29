@@ -125,7 +125,7 @@ export const SupportChatPanel: React.FC<Props> = (p) => {
                     {m.transactions.map((t) => (
                       <button key={t.transferId} type="button" className="sd-txn" onClick={() => p.onSelectTransaction(t)}>
                         <span className={`sd-txn-dir ${t.direction === 'sent' ? 'out' : 'in'}`}>{t.direction === 'sent' ? <ArrowUpRight /> : <ArrowDownLeft />}</span>
-                        <img src={t.otherParty.avatar || '/noob-logo.svg.jpeg'} alt="" referrerPolicy="no-referrer" />
+                        <img src={t.otherParty.avatar || '/noob-logo-circle.png'} alt="" referrerPolicy="no-referrer" />
                         <span className="sd-txn-tx"><strong>{t.direction === 'sent' ? 'To' : 'From'} @{t.otherParty.username}</strong><span>{formatPaymentId(t.transferId)} · {new Date(t.createdAt).toLocaleDateString()}</span></span>
                         <span className={`sd-txn-amt ${t.direction === 'sent' ? 'out' : 'in'}`}>{t.direction === 'sent' ? '-' : '+'}{t.amount.toLocaleString()}</span>
                       </button>

@@ -62,7 +62,7 @@ export const InstantViewer: React.FC<InstantViewerProps> = ({ queue, onDone }) =
       </div>
 
       <div className="flex items-center gap-2.5 px-4 pb-3 shrink-0">
-        <img src={current.sender.avatar || '/noob-logo.svg.jpeg'} alt="" className="w-9 h-9 rounded-full object-cover border border-zinc-700" referrerPolicy="no-referrer" />
+        <img src={current.sender.avatar || '/noob-logo-circle.png'} alt="" className="w-9 h-9 rounded-full object-cover border border-zinc-700" referrerPolicy="no-referrer" />
         <div className="flex items-center gap-1.5">
           <span className="text-white text-xs font-bold">{current.sender.displayName || current.sender.username}</span>
           {current.sender.isVerified && <VerifiedBadge size="xs" />}

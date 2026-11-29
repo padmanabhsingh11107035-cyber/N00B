@@ -39,7 +39,7 @@ const media = (v?: string | null) => (v ? resolveMedia(v) : '');
 
 function shape(raw: any): PublicItem {
   const item: PublicItem = { ...raw };
-  item.userAvatar = media(raw.userAvatar) || '/noob-logo.svg.jpeg';
+  item.userAvatar = media(raw.userAvatar) || '/noob-logo-circle.png';
   if (raw.videoUrl) item.videoUrl = media(raw.videoUrl);
   if (raw.thumbnailUrl) item.thumbnailUrl = media(raw.thumbnailUrl);
   if (Array.isArray(raw.slides)) item.slides = raw.slides.map((s: any) => ({ ...s, mediaUrl: media(s.mediaUrl) }));

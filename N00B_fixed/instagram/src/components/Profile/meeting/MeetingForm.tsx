@@ -316,7 +316,7 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({ currentUser, allUsers,
               <div className="max-h-40 overflow-y-auto rounded-xl border border-zinc-800 divide-y divide-zinc-800/70">
                 {candidates.length === 0 ? <p className="text-[11px] text-zinc-500 p-3 text-center">No one found.</p> : candidates.map((u) => (
                   <button key={u.id} type="button" onClick={() => { setInvitees((l) => [...l, u.id]); setInviteQuery(''); }} className="w-full flex items-center gap-2.5 p-2 text-left hover:bg-zinc-900 cursor-pointer">
-                    <img src={u.avatar || '/noob-logo.svg.jpeg'} alt="" loading="lazy" className="w-7 h-7 rounded-full object-cover bg-zinc-800" />
+                    <img src={u.avatar || '/noob-logo-circle.png'} alt="" loading="lazy" className="w-7 h-7 rounded-full object-cover bg-zinc-800" />
                     <span className="text-xs font-semibold text-white truncate flex-1">@{u.username}</span>
                     <Plus className="w-3.5 h-3.5 text-purple-300" />
                   </button>

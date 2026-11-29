@@ -1394,7 +1394,7 @@ export const ReelsView: React.FC<ReelsViewProps> = ({
           onClick={() => { if (currentReel && !currentReel.isCommentsDisabled) setShowComments(true); }}
           aria-label="Comments"
         >
-          <img src={currentUser.avatar || '/noob-logo.svg.jpeg'} alt="" className="rv-cbar-ava" referrerPolicy="no-referrer" />
+          <img src={currentUser.avatar || '/noob-logo-circle.png'} alt="" className="rv-cbar-ava" referrerPolicy="no-referrer" />
           <span className="rv-cbar-txt">{currentReel?.isCommentsDisabled ? 'Comments are turned off' : 'Add a comment…'}</span>
           {!currentReel?.isCommentsDisabled && <span className="rv-cbar-ico"><MessageCircle className="w-7 h-7" strokeWidth={1.8} />{currentReel && currentReel.commentsCount > 0 && <b>{currentReel.commentsCount}</b>}</span>}
         </button>

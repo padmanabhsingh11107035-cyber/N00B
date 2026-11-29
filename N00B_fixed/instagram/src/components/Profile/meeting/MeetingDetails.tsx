@@ -250,7 +250,7 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({ meetingId, curre
                     <div className="max-h-40 overflow-y-auto rounded-xl border border-zinc-800 divide-y divide-zinc-800/70">
                       {candidates.length === 0 ? <p className="text-[11px] text-zinc-500 p-3 text-center">No one found.</p> : candidates.map((u) => (
                         <button key={u.id} onClick={() => doInvite([u.id])} className="w-full flex items-center gap-2.5 p-2 text-left hover:bg-zinc-900 cursor-pointer">
-                          <img src={u.avatar || '/noob-logo.svg.jpeg'} alt="" loading="lazy" className="w-7 h-7 rounded-full object-cover bg-zinc-800" />
+                          <img src={u.avatar || '/noob-logo-circle.png'} alt="" loading="lazy" className="w-7 h-7 rounded-full object-cover bg-zinc-800" />
                           <span className="text-xs font-semibold text-white truncate flex-1">@{u.username}</span>
                           <Send className="w-3.5 h-3.5 text-purple-300" />
                         </button>
@@ -265,7 +265,7 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({ meetingId, curre
                 <div className="space-y-1.5">
                   {(m.invitees || []).map((i) => (
                     <div key={i.userId} className="flex items-center gap-2.5">
-                      <img src={i.avatar || '/noob-logo.svg.jpeg'} alt="" loading="lazy" className="w-8 h-8 rounded-full object-cover bg-zinc-800" />
+                      <img src={i.avatar || '/noob-logo-circle.png'} alt="" loading="lazy" className="w-8 h-8 rounded-full object-cover bg-zinc-800" />
                       <span className="text-xs font-semibold text-white truncate flex-1">@{i.username}</span>
                       {i.registration && <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300">{i.registration}</span>}
                       <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full ${i.joined ? 'bg-emerald-500/20 text-emerald-300' : 'bg-zinc-800 text-zinc-500'}`}>{i.joined ? 'Joined' : 'Invited'}</span>
@@ -281,7 +281,7 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({ meetingId, curre
                 {(m.registrations || []).length === 0 && <p className="text-[11px] text-zinc-500">No one has registered yet.</p>}
                 {(m.registrations || []).map((r) => (
                   <div key={r.userId} className="flex items-start gap-2.5">
-                    <img src={r.avatar || '/noob-logo.svg.jpeg'} alt="" loading="lazy" className="w-8 h-8 rounded-full object-cover bg-zinc-800" />
+                    <img src={r.avatar || '/noob-logo-circle.png'} alt="" loading="lazy" className="w-8 h-8 rounded-full object-cover bg-zinc-800" />
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-semibold text-white">@{r.username} <span className="text-[9px] font-bold uppercase text-zinc-500 ml-1">{r.status}</span></p>
                       {r.note && <p className="text-[11px] text-zinc-400 break-words">{r.note}</p>}

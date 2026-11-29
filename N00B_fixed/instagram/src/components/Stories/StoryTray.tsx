@@ -33,7 +33,7 @@ const RING_BG_CLOSE_FRIENDS = 'hv-close';
 const RingedAvatar: React.FC<{ ring: TrayRing; closeFriends?: boolean; src?: string; alt: string }> = ({ ring, closeFriends, src, alt }) => (
   <div className={`hv-avatar transition-transform duration-200 group-hover:scale-105 ${ring === 'unseen' && closeFriends ? RING_BG_CLOSE_FRIENDS : RING_BG[ring]}`}>
     <div className="w-full h-full rounded-full">
-      <img src={src || '/noob-logo.svg.jpeg'} alt={alt} className="w-full h-full rounded-full object-cover" referrerPolicy="no-referrer" />
+      <img src={src || '/noob-logo-circle.png'} alt={alt} className="w-full h-full rounded-full object-cover" referrerPolicy="no-referrer" />
     </div>
   </div>
 );
@@ -136,7 +136,7 @@ export const StoryTray: React.FC<StoryTrayProps> = ({
               ) : (
                 <div className="hv-avatar hv-none transition-colors">
                   <div className="w-full h-full rounded-full">
-                    <img src={currentUser.avatar || '/noob-logo.svg.jpeg'} alt="My Story" className="w-full h-full rounded-full object-cover" referrerPolicy="no-referrer" />
+                    <img src={currentUser.avatar || '/noob-logo-circle.png'} alt="My Story" className="w-full h-full rounded-full object-cover" referrerPolicy="no-referrer" />
                   </div>
                 </div>
               )}

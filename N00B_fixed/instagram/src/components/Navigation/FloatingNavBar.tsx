@@ -172,7 +172,7 @@ export const FloatingNavBar: React.FC<FloatingNavBarProps> = ({
           <span className="relative block">
             <span className="nav-ava block w-7 h-7 rounded-full overflow-hidden">
               <img
-                src={userAvatar || '/noob-logo.svg.jpeg'}
+                src={userAvatar || '/noob-logo-circle.png'}
                 alt="You"
                 className="w-full h-full object-cover"
                 referrerPolicy="no-referrer"

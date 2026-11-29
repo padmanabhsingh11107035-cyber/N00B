@@ -1858,7 +1858,7 @@ They will not be told.`)) return;
                             </button>
                           )}
                           <img
-                            src={user.avatar || '/noob-logo.svg.jpeg'}
+                            src={user.avatar || '/noob-logo-circle.png'}
                             alt={user.username}
                             className="w-10 h-10 rounded-full object-cover border border-zinc-700 shrink-0"
                             referrerPolicy="no-referrer"
@@ -2139,7 +2139,7 @@ They will not be told.`)) return;
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2.5">
                           <img
-                            src={rep.targetAvatar || '/noob-logo.svg.jpeg'}
+                            src={rep.targetAvatar || '/noob-logo-circle.png'}
                             alt={rep.targetUsername}
                             className="w-9 h-9 rounded-full object-cover border border-zinc-700 shrink-0"
                           />
@@ -2316,7 +2316,7 @@ They will not be told.`)) return;
                         <div key={f.id} className="p-3 bg-zinc-900/60 rounded-2xl border border-zinc-800 space-y-2">
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex items-center gap-2 min-w-0">
-                              <img src={f.avatar || '/noob-logo.svg.jpeg'} alt={f.username} className="w-6 h-6 rounded-full object-cover shrink-0" />
+                              <img src={f.avatar || '/noob-logo-circle.png'} alt={f.username} className="w-6 h-6 rounded-full object-cover shrink-0" />
                               <span className="text-xs font-bold text-white truncate">@{f.username}</span>
                               <span className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full shrink-0 ${f.category === 'issue' ? 'bg-rose-500/20 text-rose-300' : 'bg-sky-500/20 text-sky-300'}`}>
                                 {f.category === 'issue' ? 'Issue' : 'Suggestion'}
@@ -2482,7 +2482,7 @@ They will not be told.`)) return;
                       .map((u) => (
                         <div key={u.id} className="flex items-center justify-between gap-3 p-2 rounded-xl bg-zinc-950/70 border border-zinc-800">
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <img src={u.avatar || '/noob-logo.svg.jpeg'} alt="" className="w-8 h-8 rounded-full object-cover border border-zinc-700 shrink-0" referrerPolicy="no-referrer" />
+                            <img src={u.avatar || '/noob-logo-circle.png'} alt="" className="w-8 h-8 rounded-full object-cover border border-zinc-700 shrink-0" referrerPolicy="no-referrer" />
                             <div className="min-w-0">
                               <span className="text-xs font-bold text-white block truncate">@{u.username}</span>
                               <span className="text-[10px] text-zinc-500 block truncate">{u.displayName || 'NOOB Member'}</span>
@@ -2519,7 +2519,7 @@ They will not be told.`)) return;
                     <div key={m.userId} className="p-3 rounded-2xl bg-zinc-900/60 border border-zinc-800 space-y-2.5">
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <img src={m.avatar || '/noob-logo.svg.jpeg'} alt="" className="w-9 h-9 rounded-full object-cover border border-zinc-700 shrink-0" referrerPolicy="no-referrer" />
+                          <img src={m.avatar || '/noob-logo-circle.png'} alt="" className="w-9 h-9 rounded-full object-cover border border-zinc-700 shrink-0" referrerPolicy="no-referrer" />
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
                               <span className="text-xs font-black text-white truncate">@{m.username}</span>
@@ -2754,7 +2754,7 @@ They will not be told.`)) return;
                     <div key={app.id} className="p-4 bg-zinc-900/60 rounded-2xl border border-zinc-800 space-y-2.5">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2.5">
-                          <img src={app.avatar || '/noob-logo.svg.jpeg'} alt={app.username} className="w-9 h-9 rounded-full object-cover border border-zinc-700 shrink-0" />
+                          <img src={app.avatar || '/noob-logo-circle.png'} alt={app.username} className="w-9 h-9 rounded-full object-cover border border-zinc-700 shrink-0" />
                           <div>
                             <span className="text-xs font-bold text-white block">{app.fullName} <span className="text-zinc-500 font-normal">@{app.username}</span></span>
                             <span className="text-[11px] text-violet-300 font-semibold">{app.roleInterested}</span>
@@ -2892,7 +2892,7 @@ They will not be told.`)) return;
                           >
                             {selected && <Check className="w-3.5 h-3.5 text-black" />}
                           </button>
-                          <img src={app.avatar || '/noob-logo.svg.jpeg'} alt={app.username} className="w-9 h-9 rounded-full object-cover border border-zinc-700 shrink-0" />
+                          <img src={app.avatar || '/noob-logo-circle.png'} alt={app.username} className="w-9 h-9 rounded-full object-cover border border-zinc-700 shrink-0" />
                           <div>
                             <span className="text-xs font-bold text-white block">{app.fullName} <span className="text-zinc-500 font-normal">@{app.username}</span></span>
                             <span className="text-[11px] text-orange-300 font-semibold">{app.grade} · {app.schoolName}</span>
@@ -2981,7 +2981,7 @@ They will not be told.`)) return;
                     <div key={r.id} className="p-4 bg-zinc-900/60 rounded-2xl border border-zinc-800 space-y-2.5">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <img src={r.target.avatar || '/noob-logo.svg.jpeg'} alt={r.target.username} className="w-9 h-9 rounded-full object-cover border border-zinc-700 shrink-0" referrerPolicy="no-referrer" />
+                          <img src={r.target.avatar || '/noob-logo-circle.png'} alt={r.target.username} className="w-9 h-9 rounded-full object-cover border border-zinc-700 shrink-0" referrerPolicy="no-referrer" />
                           <div className="min-w-0">
                             <span className="text-xs font-bold text-white block truncate">
                               {requestActionLabel(r.action)} @{r.target.username}
@@ -3504,7 +3504,7 @@ They will not be told.`)) return;
                   <ChevronLeft className="w-5 h-5" />
                 </button>
                 <img
-                  src={selectedUserForDetails.avatar || '/noob-logo.svg.jpeg'}
+                  src={selectedUserForDetails.avatar || '/noob-logo-circle.png'}
                   alt={selectedUserForDetails.username}
                   className="aud-ava"
                   referrerPolicy="no-referrer"
@@ -3557,7 +3557,7 @@ They will not be told.`)) return;
                         {people.map((x) => (
                           <div key={x.id} className="flex items-center gap-3">
                             <button type="button" className="aud-person min-w-0" onClick={() => { setAudList(null); setSelectedUserForDetails(x); }} title="Open this person's details">
-                              <img src={x.avatar || '/noob-logo.svg.jpeg'} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" referrerPolicy="no-referrer" loading="lazy" />
+                              <img src={x.avatar || '/noob-logo-circle.png'} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" referrerPolicy="no-referrer" loading="lazy" />
                               <span className="min-w-0 flex-1 text-left">
                                 <span className="flex items-center gap-1 min-w-0"><span className="aud-pn block truncate">{x.displayName || x.username}</span>{x.isVerified && <VerifiedBadge size="sm" />}</span>
                                 <span className="aud-pu block truncate">@{x.username}</span>
@@ -3989,7 +3989,7 @@ They will not be told.`)) return;
         <div className="fixed inset-0 z-60 bg-black/90 flex items-center justify-center p-4">
           <div className="w-full max-w-md bg-zinc-950 border border-sky-500/40 rounded-3xl shadow-2xl flex flex-col max-h-[88vh]">
             <div className="p-5 border-b border-zinc-800 flex items-center gap-3 shrink-0">
-              <img src={staffEditor.avatar || '/noob-logo.svg.jpeg'} alt="" className="w-10 h-10 rounded-full object-cover border border-zinc-700 shrink-0" referrerPolicy="no-referrer" />
+              <img src={staffEditor.avatar || '/noob-logo-circle.png'} alt="" className="w-10 h-10 rounded-full object-cover border border-zinc-700 shrink-0" referrerPolicy="no-referrer" />
               <div className="min-w-0">
                 <h3 className="text-sm font-black text-white truncate">
                   {staffEditor.existing ? 'Change' : 'Give'} admin access — @{staffEditor.username}

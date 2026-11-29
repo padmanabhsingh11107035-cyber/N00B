@@ -480,7 +480,7 @@ export const LiveLoungePage: React.FC<LiveLoungePageProps> = ({ currentUser, all
             <div className="space-y-4">
               {friend ? (
                 <div className="flex items-center gap-3 p-3 bg-zinc-900 border border-amber-500/40 rounded-2xl">
-                  <img src={friend.avatar || '/noob-logo.svg.jpeg'} alt={friend.username} className="w-10 h-10 rounded-full object-cover border border-zinc-700" referrerPolicy="no-referrer" />
+                  <img src={friend.avatar || '/noob-logo-circle.png'} alt={friend.username} className="w-10 h-10 rounded-full object-cover border border-zinc-700" referrerPolicy="no-referrer" />
                   <div className="min-w-0 flex-1">
                     <span className="text-xs font-bold text-white block truncate">{friend.displayName}</span>
                     <span className="text-[10px] text-zinc-400 block truncate">@{friend.username}</span>
@@ -505,7 +505,7 @@ export const LiveLoungePage: React.FC<LiveLoungePageProps> = ({ currentUser, all
                     ) : (
                       candidates.map((u) => (
                         <button key={u.id} onClick={() => setFriend(u)} className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-zinc-900 transition-colors cursor-pointer text-left">
-                          <img src={u.avatar || '/noob-logo.svg.jpeg'} alt={u.username} className="w-9 h-9 rounded-full object-cover border border-zinc-800" referrerPolicy="no-referrer" />
+                          <img src={u.avatar || '/noob-logo-circle.png'} alt={u.username} className="w-9 h-9 rounded-full object-cover border border-zinc-800" referrerPolicy="no-referrer" />
                           <div className="min-w-0">
                             <span className="text-xs font-bold text-white block truncate">{u.displayName}</span>
                             <span className="text-[10px] text-zinc-500 block truncate">@{u.username}</span>

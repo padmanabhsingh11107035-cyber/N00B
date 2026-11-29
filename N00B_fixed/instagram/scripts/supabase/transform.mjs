@@ -175,7 +175,7 @@ export function buildImportPlan(raw, { withChats = false, withReels = false } = 
 
     tables.profiles.push({
       id, legacy_id: u.id, username: u.username, display_name: u.displayName || u.username,
-      avatar: mediaRef(u.avatar, 'avatars', u.id) || '/noob-logo.svg.jpeg',
+      avatar: mediaRef(u.avatar, 'avatars', u.id) || '/noob-logo-circle.png',
       bio: u.bio || '', account_type: ['public', 'private', 'business'].includes(u.accountType) ? u.accountType : 'public',
       is_business: bool(u.isBusiness), business_category: str(u.businessCategory),
       is_verified: bool(u.isVerified), verification_tier: validTier,

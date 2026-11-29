@@ -53,7 +53,7 @@ export const CloseFriendsPicker: React.FC<CloseFriendsPickerProps> = ({ onClose 
             friends.map((f) => (
               <div key={f.id} className="flex items-center justify-between p-2.5 rounded-2xl hover:bg-zinc-900">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <img src={f.avatar || '/noob-logo.svg.jpeg'} alt="" className="w-9 h-9 rounded-full object-cover border border-zinc-700 shrink-0" referrerPolicy="no-referrer" />
+                  <img src={f.avatar || '/noob-logo-circle.png'} alt="" className="w-9 h-9 rounded-full object-cover border border-zinc-700 shrink-0" referrerPolicy="no-referrer" />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1">
                       <span className="text-xs font-bold text-white truncate">{f.displayName || f.username}</span>

@@ -81,7 +81,7 @@ export const MutualFollowersSheet: React.FC<MutualFollowersSheetProps> = ({
                       className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
                     >
                       <img
-                        src={full?.avatar || m.avatar || '/noob-logo.svg.jpeg'}
+                        src={full?.avatar || m.avatar || '/noob-logo-circle.png'}
                         alt={m.username}
                         referrerPolicy="no-referrer"
                         className="w-11 h-11 rounded-full object-cover border border-zinc-800 shrink-0"

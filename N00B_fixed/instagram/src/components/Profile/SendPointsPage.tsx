@@ -211,7 +211,7 @@ export const SendPointsPage: React.FC<SendPointsPageProps> = ({
                 <div className="flex items-center justify-between">
                   <span className="text-zinc-400">To</span>
                   <div className="flex items-center gap-1.5">
-                    <img src={successState.recipient.avatar || '/noob-logo.svg.jpeg'} alt="" className="w-4 h-4 rounded-full object-cover" referrerPolicy="no-referrer" />
+                    <img src={successState.recipient.avatar || '/noob-logo-circle.png'} alt="" className="w-4 h-4 rounded-full object-cover" referrerPolicy="no-referrer" />
                     <span className="text-white font-bold">{successState.recipient.displayName || successState.recipient.username}</span>
                   </div>
                 </div>
@@ -259,7 +259,7 @@ export const SendPointsPage: React.FC<SendPointsPageProps> = ({
           <div className="space-y-5">
             <div className="flex flex-col items-center text-center gap-3 py-4">
               <img
-                src={recipient.avatar || '/noob-logo.svg.jpeg'}
+                src={recipient.avatar || '/noob-logo-circle.png'}
                 alt={recipient.username}
                 className="w-16 h-16 rounded-full object-cover border-2 border-noob"
                 referrerPolicy="no-referrer"
@@ -331,7 +331,7 @@ export const SendPointsPage: React.FC<SendPointsPageProps> = ({
               {recipient ? (
                 <div className="flex items-center gap-3 p-3 bg-zinc-900 border border-noob/40 rounded-2xl">
                   <img
-                    src={recipient.avatar || '/noob-logo.svg.jpeg'}
+                    src={recipient.avatar || '/noob-logo-circle.png'}
                     alt={recipient.username}
                     className="w-10 h-10 rounded-full object-cover border border-zinc-700"
                     referrerPolicy="no-referrer"
@@ -367,7 +367,7 @@ export const SendPointsPage: React.FC<SendPointsPageProps> = ({
                     <div className="flex gap-3 overflow-x-auto snap-x pb-1 -mx-1 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-testid="send-people">
                       {candidates.slice(0, 40).map((u) => (
                         <button key={u.id} onClick={() => setRecipient(u)} className="snap-start flex flex-col items-center gap-1.5 shrink-0 w-[68px] cursor-pointer active:scale-95 transition-transform">
-                          <img src={u.avatar || '/noob-logo.svg.jpeg'} alt="" loading="lazy" className="w-14 h-14 rounded-full object-cover border-2 border-zinc-700" referrerPolicy="no-referrer" />
+                          <img src={u.avatar || '/noob-logo-circle.png'} alt="" loading="lazy" className="w-14 h-14 rounded-full object-cover border-2 border-zinc-700" referrerPolicy="no-referrer" />
                           <span className="text-[10px] font-semibold text-zinc-300 truncate w-full text-center">{u.displayName || u.username}</span>
                         </button>
                       ))}
@@ -457,7 +457,7 @@ export const SendPointsPage: React.FC<SendPointsPageProps> = ({
       {isSending && (
         <div className="fixed inset-0 z-[60] bg-black/60 flex items-end justify-center" data-testid="sending-sheet">
           <div className="w-full max-w-lg bg-zinc-950 border-t border-zinc-800 rounded-t-3xl px-6 pt-6 pb-10 flex flex-col items-center gap-3 animate-in slide-in-from-bottom duration-200">
-            {recipient && <img src={recipient.avatar || '/noob-logo.svg.jpeg'} alt="" className="w-16 h-16 rounded-full object-cover border-2 border-noob" referrerPolicy="no-referrer" />}
+            {recipient && <img src={recipient.avatar || '/noob-logo-circle.png'} alt="" className="w-16 h-16 rounded-full object-cover border-2 border-noob" referrerPolicy="no-referrer" />}
             <Loader2 className="w-5 h-5 text-noob animate-spin" />
             <p className="text-white font-bold">Sending money</p>
             <p className="text-xs text-zinc-400">{parsedAmount.toLocaleString()} pts to {recipient?.displayName || recipient?.username}</p>

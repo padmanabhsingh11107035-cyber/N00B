@@ -582,7 +582,7 @@ export const ProFeaturesModal: React.FC<ProFeaturesModalProps> = ({ currentUser,
                         onClick={() => setFriend(u)}
                         className={`w-full flex items-center gap-2.5 p-2 rounded-xl text-left cursor-pointer ${friend?.id === u.id ? 'bg-amber-500/15 border border-amber-400/50' : 'hover:bg-zinc-900 border border-transparent'}`}
                       >
-                        <img src={u.avatar || '/noob-logo.svg.jpeg'} alt="" loading="lazy" className="w-8 h-8 rounded-full object-cover bg-zinc-800" />
+                        <img src={u.avatar || '/noob-logo-circle.png'} alt="" loading="lazy" className="w-8 h-8 rounded-full object-cover bg-zinc-800" />
                         <span className="text-xs font-semibold text-white truncate">@{u.username}</span>
                         {friend?.id === u.id && <Check className="w-3.5 h-3.5 text-amber-300 ml-auto" />}
                       </button>

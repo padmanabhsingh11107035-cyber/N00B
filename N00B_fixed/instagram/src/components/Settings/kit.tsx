@@ -223,7 +223,7 @@ export const Empty: React.FC<{ icon?: RowProps['icon']; title: string; text?: st
 );
 
 export const Avatar: React.FC<{ user: Pick<User, 'avatar' | 'username'>; size?: number }> = ({ user, size = 40 }) => (
-  <img src={user.avatar || '/noob-logo.svg.jpeg'} alt="" loading="lazy" draggable={false} className="rounded-full object-cover bg-zinc-800 border border-white/15 shrink-0" style={{ width: size, height: size }} />
+  <img src={user.avatar || '/noob-logo-circle.png'} alt="" loading="lazy" draggable={false} className="rounded-full object-cover bg-zinc-800 border border-white/15 shrink-0" style={{ width: size, height: size }} />
 );
 
 export const SmallButton: React.FC<{ onClick: () => unknown; children: React.ReactNode; tone?: 'plain' | 'solid' | 'danger'; disabled?: boolean; testId?: string }> = ({ onClick, children, tone = 'plain', disabled, testId }) => {

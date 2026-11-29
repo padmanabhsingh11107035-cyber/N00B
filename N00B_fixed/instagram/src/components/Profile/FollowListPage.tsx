@@ -214,7 +214,7 @@ export const FollowListPage: React.FC<FollowListPageProps> = ({
                     className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
                   >
                     <img
-                      src={u.avatar || '/noob-logo.svg.jpeg'}
+                      src={u.avatar || '/noob-logo-circle.png'}
                       alt={u.username}
                       className="w-11 h-11 rounded-full object-cover border border-zinc-800 shrink-0"
                       referrerPolicy="no-referrer"
@@ -265,7 +265,7 @@ export const FollowListPage: React.FC<FollowListPageProps> = ({
           <div className="w-full max-w-lg rounded-t-3xl bg-zinc-900 border-t border-zinc-800 pb-[max(1rem,env(safe-area-inset-bottom))] animate-in slide-in-from-bottom duration-200" onClick={(e) => e.stopPropagation()}>
             <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-zinc-700" />
             <div className="flex items-center gap-3 px-5 pt-4 pb-3">
-              <img src={menuUser.avatar || '/noob-logo.svg.jpeg'} alt="" className="w-11 h-11 rounded-full object-cover border border-zinc-800" referrerPolicy="no-referrer" />
+              <img src={menuUser.avatar || '/noob-logo-circle.png'} alt="" className="w-11 h-11 rounded-full object-cover border border-zinc-800" referrerPolicy="no-referrer" />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-white truncate">{menuUser.displayName}</p>
                 <p className="text-xs text-zinc-500 truncate">@{menuUser.username}</p>

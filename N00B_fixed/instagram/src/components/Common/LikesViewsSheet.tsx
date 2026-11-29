@@ -196,7 +196,7 @@ export const LikesViewsSheet: React.FC<LikesViewsSheetProps> = ({
                 <div key={u.id} className="lv-row">
                   <button onClick={() => onNavigateToUser?.(u)} className="lv-who">
                     <span className="lv-ava">
-                      <img src={u.avatar || '/noob-logo.svg.jpeg'} alt="" referrerPolicy="no-referrer" />
+                      <img src={u.avatar || '/noob-logo-circle.png'} alt="" referrerPolicy="no-referrer" />
                       {hasBoth && likedIds.has(u.id) && <span className="lv-heart" aria-label="Liked"><Heart /></span>}
                     </span>
                     <span className="lv-id">

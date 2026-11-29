@@ -162,7 +162,7 @@ export const AdminDailyNoobPanel: React.FC = () => {
                     </div>
                     <div className="p-2.5 space-y-1.5 flex-1 flex flex-col">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <img src={e.userAvatar || '/noob-logo.svg.jpeg'} alt="" className="w-5 h-5 rounded-full object-cover shrink-0" />
+                        <img src={e.userAvatar || '/noob-logo-circle.png'} alt="" className="w-5 h-5 rounded-full object-cover shrink-0" />
                         <span className="text-[11px] font-bold text-white truncate">@{e.username}</span>
                       </div>
                       {e.caption && <p className="text-[11px] text-zinc-400 line-clamp-2">{e.caption}</p>}

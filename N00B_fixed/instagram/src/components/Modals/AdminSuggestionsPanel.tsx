@@ -119,7 +119,7 @@ export const AdminSuggestionsPanel: React.FC<Props> = ({ onOpenCountChange }) =>
             <div key={s.id} className="p-3 bg-zinc-900/60 rounded-2xl border border-zinc-800 space-y-2">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <img src={s.avatar || '/noob-logo.svg.jpeg'} alt={s.username} className="w-6 h-6 rounded-full object-cover shrink-0" />
+                  <img src={s.avatar || '/noob-logo-circle.png'} alt={s.username} className="w-6 h-6 rounded-full object-cover shrink-0" />
                   <span className="text-xs font-bold text-white truncate">@{s.username}</span>
                   <span className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full shrink-0 ${CATEGORY_STYLE[s.category]}`}>
                     {CATEGORY_LABEL[s.category]}

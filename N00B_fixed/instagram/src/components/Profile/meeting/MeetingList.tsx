@@ -136,7 +136,7 @@ export const MeetingList: React.FC<MeetingListProps> = ({ currentUser, allUsers,
             <div className="rounded-xl border border-zinc-800 divide-y divide-zinc-800/70">
               {people.map((u) => (
                 <button key={u.id} onClick={() => toggleAssistant(u.id, true)} className="w-full flex items-center gap-2.5 p-2 text-left hover:bg-zinc-900 cursor-pointer">
-                  <img src={u.avatar || '/noob-logo.svg.jpeg'} alt="" loading="lazy" className="w-7 h-7 rounded-full object-cover bg-zinc-800" />
+                  <img src={u.avatar || '/noob-logo-circle.png'} alt="" loading="lazy" className="w-7 h-7 rounded-full object-cover bg-zinc-800" />
                   <span className="text-xs font-semibold text-white truncate flex-1">@{u.username}</span>
                   <span className="text-[10px] font-bold text-purple-300">Allow</span>
                 </button>

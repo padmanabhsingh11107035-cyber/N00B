@@ -353,7 +353,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                           {/* Avatar with the kind's own small icon */}
                           <div className="relative shrink-0">
                             <img
-                              src={notif.senderAvatar || notif.actorAvatar || '/noob-logo.svg.jpeg'}
+                              src={notif.senderAvatar || notif.actorAvatar || '/noob-logo-circle.png'}
                               alt={notif.senderUsername || notif.actorUsername || 'User'}
                               className="nt-ava"
                               referrerPolicy="no-referrer"

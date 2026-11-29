@@ -104,7 +104,7 @@ export const ShareToChatModal: React.FC<ShareToChatModalProps> = ({ currentUser,
                         className="w-full flex items-center gap-3 px-4 py-3 text-left cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed hover:bg-zinc-900/60 transition-colors"
                       >
                         <img
-                          src={user.avatar || '/noob-logo.svg.jpeg'}
+                          src={user.avatar || '/noob-logo-circle.png'}
                           alt={user.username}
                           className="w-10 h-10 rounded-full object-cover border border-zinc-800 shrink-0"
                           referrerPolicy="no-referrer"

@@ -2179,11 +2179,11 @@ export const ChatView: React.FC<ChatViewProps> = ({
                   id: m.senderId,
                   username: m.senderUsername,
                   displayName: m.senderDisplayName || m.senderUsername,
-                  avatar: m.senderAvatar || '/noob-logo.svg.jpeg',
+                  avatar: m.senderAvatar || '/noob-logo-circle.png',
                   isVerified: m.senderIsVerified
                 } : null);
 
-              const senderAvatar = m.senderAvatar || senderUser?.avatar || '/noob-logo.svg.jpeg';
+              const senderAvatar = m.senderAvatar || senderUser?.avatar || '/noob-logo-circle.png';
               const senderName = m.senderDisplayName || senderUser?.displayName || m.senderUsername || senderUser?.username || 'NOOB Member';
               const senderVerified = !!(m.senderIsVerified || senderUser?.isVerified);
               const isSticker = m.mediaType === 'sticker';
@@ -2316,7 +2316,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                         className="mb-2 w-full p-2.5 bg-black/60 rounded-xl flex items-center gap-2.5 border border-zinc-700 hover:border-noob/50 transition-colors cursor-pointer text-left"
                       >
                         <img
-                          src={m.sharedProfile.avatar || '/noob-logo.svg.jpeg'}
+                          src={m.sharedProfile.avatar || '/noob-logo-circle.png'}
                           alt={m.sharedProfile.username}
                           className="w-9 h-9 rounded-full object-cover border border-zinc-700 shrink-0"
                           referrerPolicy="no-referrer"
@@ -2582,7 +2582,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                     {typingUsers.slice(0, 3).map((u) => (
                       <img
                         key={u.id}
-                        src={u.avatar || '/noob-logo.svg.jpeg'}
+                        src={u.avatar || '/noob-logo-circle.png'}
                         alt={u.username}
                         className="w-4 h-4 rounded-full object-cover border border-zinc-700 ring-1 ring-black"
                         referrerPolicy="no-referrer"

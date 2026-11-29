@@ -40,7 +40,7 @@ check(await key('avatars/1760-abc.jpg') === 'avatars/1760-abc.jpg', 'a plain nam
 check(await key('/media/avatars/1760-abc.jpg') === 'avatars/1760-abc.jpg', 'the form the app stores: /media/...');
 check(await key('https://noobsocials.com/media/posts/p1.jpg?x=1') === 'posts/p1.jpg', 'a full address of the site, query dropped');
 check(await key('https://abc.supabase.co/storage/v1/object/public/media/reels/r.mp4') === 'reels/r.mp4', 'a full storage address');
-check(await key('/noob-logo.svg.jpeg') === null && await key('/live-avatars/aurora.svg') === null, 'built-in pictures are not files in the bucket');
+check(await key('/noob-logo-circle.png') === null && await key('/live-avatars/aurora.svg') === null, 'built-in pictures are not files in the bucket');
 check(await key('https://images.unsplash.com/photo-1.jpg') === null && await key('data:image/png;base64,AAA') === null && await key('pending:123') === null && await key('') === null && await key(null) === null, 'outside links, base64, unfinished uploads and nothing are not files');
 check(await key('weird/../../etc/passwd') === null && await key('secrets/a.jpg') === null && await key('avatars/a/b.jpg') === null, 'unknown folders, extra levels and path tricks are never accepted');
 
@@ -123,7 +123,7 @@ await expectFail(async () => (await asAnon(db, async () => db.query(`select publ
 
 section('6. Finding files that were left behind long ago');
 await q(`delete from public.posts`);
-await q(`update public.profiles set avatar = '/noob-logo.svg.jpeg', live_avatar_video_url = null`);
+await q(`update public.profiles set avatar = '/noob-logo-circle.png', live_avatar_video_url = null`);
 await q(`delete from public.media_trash`);
 const obj = (name, ageDays, size = 1000) => q(`insert into storage.objects (bucket_id, name, created_at, metadata) values ('media', $1, now() - ($2 || ' days')::interval, jsonb_build_object('size', $3::int))`, [name, String(ageDays), size]);
 await obj('avatars/used-bare.jpg', 30);

@@ -114,7 +114,7 @@ export const PaymentRequestsModal: React.FC<PaymentRequestsModalProps> = ({ curr
             {requests.map((r) => (
               <div key={r.id} className="p-3 rounded-2xl bg-zinc-900/70 border border-zinc-800 space-y-3">
                 <div className="flex items-center gap-3">
-                  <img src={r.requester.avatar || '/noob-logo.svg.jpeg'} alt={r.requester.username} className="w-10 h-10 rounded-full object-cover border border-zinc-700" referrerPolicy="no-referrer" />
+                  <img src={r.requester.avatar || '/noob-logo-circle.png'} alt={r.requester.username} className="w-10 h-10 rounded-full object-cover border border-zinc-700" referrerPolicy="no-referrer" />
                   <div className="min-w-0 flex-1">
                     <p className="text-xs text-white"><span className="font-bold">@{r.requester.username}</span> is asking you to pay for</p>
                     <p className="text-xs font-bold text-amber-400">

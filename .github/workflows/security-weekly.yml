@@ -23,8 +23,6 @@ jobs:
           cache-dependency-path: N00B_fixed/instagram/package-lock.json
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: The website, from the outside
-        env:
-          SCAN_BYPASS: ${{ secrets.SCAN_BYPASS }}
         run: node scripts/live-security-scan.mjs https://noobsocials.com
       - name: Database and files, as a logged-out stranger
         env:

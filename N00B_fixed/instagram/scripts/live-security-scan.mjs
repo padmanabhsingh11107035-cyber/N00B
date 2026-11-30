@@ -6,13 +6,11 @@ import dns from 'node:dns/promises';
 
 const SITE = (process.argv[2] || 'https://noobsocials.com').replace(/\/$/, '');
 const HOST = new URL(SITE).hostname;
-// The weekly run sends a secret header (GitHub secret SCAN_BYPASS) that a Cloudflare rule uses to let this scan past the bot challenge. Without it (a run by hand) nothing changes.
-const SCAN_HEADERS = process.env.SCAN_BYPASS ? { 'x-noob-scan': process.env.SCAN_BYPASS } : {};
 let passed = 0, failed = 0;
 const check = (cond, label, detail = '') => { if (cond) { passed++; console.log(`  ok   ${label}`); } else { failed++; console.log(`  FAIL ${label} ${detail}`); } };
 
 console.log('Page security headers');
-const res = await fetch(SITE + '/', { redirect: 'manual', headers: SCAN_HEADERS });
+const res = await fetch(SITE + '/', { redirect: 'manual' });
 const h = (n) => res.headers.get(n) || '';
 // GitHub's servers are challenged by Cloudflare's Bot Fight Mode (free plan: cannot be skipped by a rule). That is not a security problem of the site, so the page-header checks
 // are skipped with a note instead of failing every week; everything else below (old TLS, public files, email spoofing, Observatory grade) still runs. The same headers are also
@@ -40,7 +38,7 @@ check(await oldTls('TLSv1.3'), 'TLS 1.3 works');
 
 console.log('\nFiles that must never be public');
 for (const p of ['.env', '.git/config', 'wrangler.toml', 'supabase/config.toml', 'package.json', 'backup.zip']) {
-  const r = await fetch(`${SITE}/${p}`, { headers: SCAN_HEADERS });
+  const r = await fetch(`${SITE}/${p}`);
   const t = (await r.text()).slice(0, 400);
   check(!/SUPABASE_SERVICE|service_role|\[core\]|repositoryformatversion|"dependencies"|\[env\]|^name\s*=/m.test(t), `/${p} does not expose anything`);
 }

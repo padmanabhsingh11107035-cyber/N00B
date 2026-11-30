@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ProReceipt, type ProReceiptData } from './ProReceipt';
 import { ProMetalCard } from './ProMetalCard';
 import { TIER_LOOK } from './proCardLook';
-import { X, ArrowLeft, ChevronLeft, ChevronRight, Check, Crown, Loader2, RefreshCw, HeartHandshake, Search, Timer, Wallet, Ticket } from 'lucide-react';
+import { X, ArrowLeft, Check, Crown, Loader2, RefreshCw, HeartHandshake, Search, Timer, Wallet, Ticket } from 'lucide-react';
 import { User } from '../../types';
 import { redeemCouponCode, upgradeProTier, toggleProAutoRenew, requestProPayment, fetchMySentPaymentRequests, cancelPaymentRequest, fetchCurrentUser } from '../../services/api';
 import type { SentPaymentRequest } from '../../services/api';
@@ -65,46 +65,27 @@ const YEARLY_DISCOUNT = 0.17;
 
 // The colour of each plan's card (cheapest to dearest): silver, blue, violet, gold, black.
 export const ProFeaturesModal: React.FC<ProFeaturesModalProps> = ({ currentUser, onClose, onUserUpdated, allUsers = [], focusTier, focusBilling }) => {
-  const railRef = useRef<HTMLDivElement>(null);
   const [cardIdx, setCardIdx] = useState(() => { const i = TIERS.findIndex((t) => t.id === (focusTier || currentUser.proTier || 'pro')); return i < 0 ? 2 : i; });
   const cardIdxRef = useRef(0);
-  const onRailScroll = () => {
-    const rail = railRef.current;
-    if (!rail || rail.children.length === 0) return;
-    // which card is in the middle of the row: measured on the screen (not from offsetLeft, which counted from the wrong parent), and the two ends of the row are always the first and the last card
-    const r = rail.getBoundingClientRect();
-    const mid = r.left + r.width / 2;
-    let best = 0, bestD = Infinity;
-    Array.from(rail.children).forEach((c, i) => { const b = (c as HTMLElement).getBoundingClientRect(); const d = Math.abs(b.left + b.width / 2 - mid); if (d < bestD) { bestD = d; best = i; } });
-    if (rail.scrollLeft <= 2) best = 0;
-    else if (rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2) best = rail.children.length - 1;
-    if (best !== cardIdx) setCardIdx(best);
-  };
   cardIdxRef.current = cardIdx;
-  const railTo = (i: number) => {
-    const el = railRef.current?.children[i] as HTMLElement | undefined;
-    el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-  };
-  // the keyboard: left / right arrows (and Home / End) move to the next / the first / the last card
+  // the keyboard: up / down (or left / right) arrows, Home and End move the choice
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
       const last = TIERS.length - 1;
       let next = -1;
-      if (e.key === 'ArrowRight') next = Math.min(last, cardIdxRef.current + 1);
-      else if (e.key === 'ArrowLeft') next = Math.max(0, cardIdxRef.current - 1);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = Math.min(last, cardIdxRef.current + 1);
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = Math.max(0, cardIdxRef.current - 1);
       else if (e.key === 'Home') next = 0;
       else if (e.key === 'End') next = last;
       if (next < 0) return;
       e.preventDefault();
-      railTo(next);
+      setCardIdx(next);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useEffect(() => { const t = window.setTimeout(() => railTo(cardIdx), 60); return () => window.clearTimeout(t); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
   const [billing, setBilling] = useState<'monthly' | 'yearly'>(focusBilling === 'yearly' ? 'yearly' : 'monthly');
   const [autoRenew, setAutoRenew] = useState(true);
   const [couponInput, setCouponInput] = useState('');
@@ -256,186 +237,186 @@ export const ProFeaturesModal: React.FC<ProFeaturesModalProps> = ({ currentUser,
     }
   };
 
+  const compact = (n: number) => {
+    if (n >= 1e9) return `${(Math.round((n / 1e9) * 10) / 10).toString()}B`;
+    if (n >= 1e6) return `${(Math.round((n / 1e6) * 10) / 10).toString()}M`;
+    return n.toLocaleString();
+  };
+  const sel = TIERS[cardIdx] ?? TIERS[0];
+  const selPrice = priceFor(sel);
+  const selCurrent = currentUser.proTier === sel.id;
+  const word = billing === 'yearly' ? 'Yearly' : 'Monthly';
+  const per = billing === 'yearly' ? 'year' : 'month';
+  const on = reloadOn;
+
   return (
-    <div className="fixed inset-0 z-[100] bg-[#f1f0ec] flex items-stretch justify-center p-0" onClick={onClose}>
+    <div className="fixed inset-0 z-[100] bg-black flex flex-col" data-testid="pro-page">
       {receipt && <ProReceipt receipt={receipt} onDone={() => setReceipt(null)} />}
-      <div
-        className="pro-light w-full h-full max-w-none bg-[#f1f0ec] p-5 sm:px-[max(1.25rem,calc((100vw-30rem)/2))] space-y-4 overflow-y-auto pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="relative flex items-center justify-center min-h-11">
-          <button onClick={onClose} aria-label="Back" className="absolute left-0 top-1/2 -translate-y-1/2 text-white hover:opacity-70 cursor-pointer">
-            <ArrowLeft className="w-6 h-6" />
-          </button>
-          <h2 className="text-lg font-extrabold text-white">Unlock Pro Features</h2>
-        </div>
 
-        {/* Monthly / Yearly toggle */}
-        <div className="pro-d-narrow flex items-center justify-center gap-1 bg-zinc-900 border border-zinc-800 rounded-2xl p-1">
-          <button
-            onClick={() => setBilling('monthly')}
-            className={`flex-1 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-              billing === 'monthly' ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'
-            }`}
-          >
-            Monthly
-          </button>
-          <button
-            onClick={() => setBilling('yearly')}
-            className={`flex-1 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
-              billing === 'yearly' ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'
-            }`}
-          >
-            Yearly
-            <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full" style={{ background: '#fbbf24', color: '#3b2a00' }}>
-              Save 17%
-            </span>
-          </button>
-        </div>
+      {/* Top bar: back arrow, centred title, one hairline (the Instagram top bar) */}
+      <div className="relative flex items-center justify-center h-12 border-b border-zinc-800 shrink-0 pt-[env(safe-area-inset-top)] box-content">
+        <button onClick={onClose} aria-label="Back" className="absolute left-2 top-1/2 -translate-y-1/2 mt-[calc(env(safe-area-inset-top)/2)] p-2 rounded-full active:bg-white/10 text-white cursor-pointer">
+          <ArrowLeft className="w-6 h-6" />
+        </button>
+        <h2 className="text-base font-bold text-white">Unlock Pro Features</h2>
+      </div>
 
-        {/* Reload Monthly / Reload Yearly: ONE switch for the tab that is open. On the tab of the plan you already have it manages that
-            plan's auto-renew; on any other tab it decides whether the plan you are about to buy renews by itself. */}
-        {(() => {
-          const word = billing === 'yearly' ? 'Yearly' : 'Monthly';
-          const per = billing === 'yearly' ? 'year' : 'month';
-          const on = reloadOn;
-          return (
-            <div className="pro-d-narrow p-3.5 rounded-2xl bg-zinc-900/60 border border-zinc-800 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className={`p-2 rounded-xl ${on ? 'bg-noob/15 text-noob' : 'bg-zinc-800 text-zinc-500'}`}>
-                  <RefreshCw className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold text-white">Auto-renew {word}</h4>
-                  <p className="text-[10px] text-zinc-400">
-                    {on
-                      ? `Your Wallet is billed automatically each ${per} to keep Pro active.`
-                      : isCurrentPlanTab
-                        ? `Pro ends on ${currentUser.proRenewsAt ? new Date(currentUser.proRenewsAt).toLocaleDateString() : 'your renewal date'} unless you turn this back on.`
-                        : `Pro ends after one ${per} unless you subscribe again.`}
-                  </p>
-                </div>
-              </div>
+      <div className="flex-1 overflow-y-auto">
+        <div className="max-w-xl w-full mx-auto px-4 pt-6 pb-40 space-y-5">
+          {/* The chosen plan, as its metal card, with what it costs */}
+          <div className="text-center">
+            <ProMetalCard
+              key={sel.id}
+              tier={sel.id}
+              name={sel.name}
+              badge={selCurrent ? 'YOUR PLAN' : undefined}
+              className="mx-auto w-full max-w-[300px]"
+              detail={<>{appliedCoupon && <span className="block line-through opacity-70">{selPrice.base.toLocaleString()}</span>}<span className="block text-[14px] font-bold leading-tight">{selPrice.display.toLocaleString()}</span><span className="block text-[10px]">noobs{selPrice.suffix}</span></>}
+            />
+            <p className="mt-4 text-xl font-bold text-white">Get more with NOOB Pro</p>
+            <p className="mt-1 text-sm text-zinc-400">Pick a plan. You can change or cancel it any time.</p>
+          </div>
+
+          {/* Monthly / Yearly */}
+          <div className="flex gap-1 p-1 rounded-xl bg-zinc-900" role="tablist" aria-label="Billing">
+            {(['monthly', 'yearly'] as const).map((b) => (
               <button
-                type="button"
-                role="switch"
-                aria-checked={on}
-                aria-label={`Auto-renew ${word}`}
-                data-testid="pro-autorenew"
-                disabled={isCurrentPlanTab && savingAutoRenew}
-                onClick={() => (isCurrentPlanTab ? handleToggleCurrentAutoRenew() : setAutoRenew(!on))}
-                className="relative shrink-0 w-[52px] h-[30px] rounded-full cursor-pointer transition-colors duration-200 disabled:opacity-60"
-                style={{ background: on ? '#111111' : '#c9c6bd' }}
+                key={b}
+                role="tab"
+                aria-selected={billing === b}
+                onClick={() => setBilling(b)}
+                className={`flex-1 h-10 rounded-lg text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${billing === b ? 'bg-zinc-700 text-white' : 'text-zinc-400'}`}
               >
-                <span className="absolute top-[3px] w-6 h-6 rounded-full shadow-md transition-all duration-200" style={{ left: on ? 25 : 3, background: '#ffffff' }} />
+                {b === 'monthly' ? 'Monthly' : 'Yearly'}
+                {b === 'yearly' && <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full" style={{ background:'#fbbf24', color:'#3b2a00' }}>Save 17%</span>}
               </button>
-            </div>
-          );
-        })()}
-
-        {purchaseMsg && !payTier && (
-          <div
-            className={`p-2.5 rounded-xl text-xs font-semibold text-center ${
-              purchaseMsg.type === 'success'
-                ? 'bg-noob/10 text-noob border border-noob/30'
-                : 'bg-rose-500/10 text-rose-400 border border-rose-500/30'
-            }`}
-          >
-            {purchaseMsg.text}
-          </div>
-        )}
-
-        {proNotice && <div className="p-2.5 rounded-xl text-xs font-semibold text-center bg-noob/10 text-noob border border-noob/30">{proNotice}</div>}
-
-        {focusTier && TIERS.some((t) => t.id === focusTier) && !currentUser.proTier && (
-          <div className="p-3 rounded-2xl bg-noob/10 border border-noob/40 text-[11px] text-zinc-200">
-            You came here to pay for <span className="font-bold text-white">NOOB Pro {TIERS.find((t) => t.id === focusTier)?.name}</span>. Your Wallet has{' '}
-            <span className="font-bold text-white">{myPoints.toLocaleString()}</span> noobs. Press <span className="font-bold">Subscribe</span> on that plan below, or ask a friend to help pay.
-          </div>
-        )}
-
-        {sent.length > 0 && (
-          <div className="space-y-2">
-            {sent.map((r) => (
-              <div key={r.id} className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center gap-3">
-                <HeartHandshake className="w-4 h-4 text-amber-400 shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[11px] text-white">
-                    Waiting for <span className="font-bold">@{r.payer.username}</span> to pay{' '}
-                    <span className="font-bold">{Number(r.amount).toLocaleString()}</span> noobs for NOOB Pro {r.planName} ({r.planBilling === 'yearly' ? 'yearly' : 'monthly'})
-                    {r.purchaseType === 'pro_topup' ? `, with your own ${Number(r.requesterPays || 0).toLocaleString()} added` : ''}.
-                  </p>
-                  <p className="text-[10px] text-amber-300 flex items-center gap-1 mt-0.5"><Timer className="w-3 h-3" /> open until {new Date(r.expiresAt).toLocaleString()}</p>
-                </div>
-                <button onClick={() => handleCancelRequest(r.id)} className="text-[11px] font-bold text-zinc-300 hover:text-white px-2.5 py-1.5 rounded-lg bg-zinc-800 cursor-pointer shrink-0">Cancel</button>
-              </div>
             ))}
           </div>
-        )}
 
-        {/* Tiers: a row of NOOB cards, one colour per plan; swipe sideways for more, "Choose" opens the payment sheet */}
-        <div data-testid="pro-cards">
-          <div
-            ref={railRef}
-            onScroll={onRailScroll}
-            tabIndex={0}
-            aria-label="NOOB Pro plans: use the left and right arrow keys"
-            role="group"
-            className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-3 -mx-5 px-[11%] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
+          {purchaseMsg && !payTier && (
+            <div className={`p-3 rounded-xl text-sm font-semibold text-center ${purchaseMsg.type === 'success' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/10 text-rose-400 border border-rose-500/30'}`}>{purchaseMsg.text}</div>
+          )}
+          {proNotice && <div className="p-3 rounded-xl text-sm font-semibold text-center bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">{proNotice}</div>}
+          {focusTier && TIERS.some((t) => t.id === focusTier) && !currentUser.proTier && (
+            <div className="p-3 rounded-xl bg-[#0095f6]/10 border border-[#0095f6]/30 text-sm text-zinc-200">
+              You came here to pay for <span className="font-bold text-white">NOOB Pro {TIERS.find((t) => t.id === focusTier)?.name}</span>. Your Wallet has <span className="font-bold text-white">{myPoints.toLocaleString()}</span> noobs. Press <span className="font-bold">Choose</span> below, or ask a friend to help pay.
+            </div>
+          )}
+          {sent.length > 0 && (
+            <div className="space-y-2">
+              {sent.map((r) => (
+                <div key={r.id} className="p-3 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center gap-3">
+                  <HeartHandshake className="w-5 h-5 text-amber-400 shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm text-white">
+                      Waiting for <span className="font-bold">@{r.payer.username}</span> to pay <span className="font-bold">{Number(r.amount).toLocaleString()}</span> noobs for NOOB Pro {r.planName} ({r.planBilling === 'yearly' ? 'yearly' : 'monthly'})
+                      {r.purchaseType === 'pro_topup' ? `, with your own ${Number(r.requesterPays || 0).toLocaleString()} added` : ''}.
+                    </p>
+                    <p className="text-xs text-amber-400 flex items-center gap-1 mt-0.5"><Timer className="w-3 h-3" /> open until {new Date(r.expiresAt).toLocaleString()}</p>
+                  </div>
+                  <button onClick={() => handleCancelRequest(r.id)} className="text-xs font-bold text-white px-3 py-1.5 rounded-lg bg-zinc-800 cursor-pointer shrink-0">Cancel</button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* The plans: one list, one choice (like Instagram's own subscription screen) */}
+          <div data-testid="pro-cards" role="radiogroup" aria-label="NOOB Pro plans: use the arrow keys" className="space-y-2.5">
             {TIERS.map((tier, i) => {
               const price = priceFor(tier);
+              const chosen = i === cardIdx;
               const isCurrentTier = currentUser.proTier === tier.id;
               return (
-                <ProMetalCard
+                <button
                   key={tier.id}
                   id={`pro-plan-${tier.id}`}
-                  testId={`pro-card-${tier.id}`}
-                  tier={tier.id}
-                  name={tier.name}
-                  badge={isCurrentTier ? 'YOUR PLAN' : undefined}
-                  onClick={() => railTo(i)}
-                  className={`snap-center shrink-0 w-[78%] transition-all duration-300 cursor-pointer ${i === cardIdx ? 'scale-100 opacity-100' : 'scale-[0.92] opacity-70'} ${focusTier === tier.id ? 'ring-2 ring-noob' : ''}`}
-                  detail={<>{appliedCoupon && <span className="block line-through opacity-70">{price.base.toLocaleString()}</span>}<span className="block text-[14px] font-bold leading-tight">{price.display.toLocaleString()}</span><span className="block text-[10px]">noobs{price.suffix}</span></>}
-                />
+                  data-testid={`pro-card-${tier.id}`}
+                  role="radio"
+                  aria-checked={chosen}
+                  onClick={() => setCardIdx(i)}
+                  className={`w-full flex items-center gap-3 p-3.5 rounded-2xl text-left cursor-pointer transition-colors border ${chosen ? 'bg-zinc-900 border-[#0095f6]' : 'bg-black border-zinc-800 active:bg-zinc-900'} ${focusTier === tier.id ? 'ring-2 ring-[#0095f6]/50' : ''}`}
+                >
+                  <span className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${chosen ? 'border-[#0095f6]' : 'border-zinc-600'}`}>
+                    {chosen && <span className="w-3 h-3 rounded-full bg-[#0095f6]" />}
+                  </span>
+                  <span className="w-11 h-7 rounded-md shrink-0 shadow-inner" style={{ background: TIER_LOOK[tier.id].bg }} aria-hidden="true" />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-2">
+                      <span className="text-[15px] font-bold text-white">{tier.name}</span>
+                      {isCurrentTier && <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#0095f6] text-white">YOUR PLAN</span>}
+                    </span>
+                    <span className="block text-xs text-zinc-400 truncate">{tier.perks[0]}</span>
+                  </span>
+                  <span className="text-right shrink-0">
+                    <span className="block text-[15px] font-extrabold text-white tabular-nums">{compact(price.display)}</span>
+                    <span className="block text-[11px] text-zinc-400">noobs{price.suffix}</span>
+                  </span>
+                </button>
               );
             })}
           </div>
-          <div className="flex items-center justify-center gap-3 mb-3">
-            <button type="button" aria-label="Previous plan" onClick={() => railTo(Math.max(0, cardIdx - 1))} disabled={cardIdx === 0} className="pro-arrow hidden md:flex w-9 h-9 rounded-full items-center justify-center bg-black/5 text-zinc-300 disabled:opacity-30 cursor-pointer"><ChevronLeft className="w-5 h-5" /></button>
-            <div className="flex items-center justify-center gap-1.5" aria-hidden="true">
-              {TIERS.map((t, i) => <span key={t.id} className={`h-1.5 rounded-full transition-all ${i === cardIdx ? 'w-5 bg-white' : 'w-1.5 bg-zinc-600'}`} />)}
-            </div>
-            <button type="button" aria-label="Next plan" onClick={() => railTo(Math.min(TIERS.length - 1, cardIdx + 1))} disabled={cardIdx === TIERS.length - 1} className="pro-arrow hidden md:flex w-9 h-9 rounded-full items-center justify-center bg-black/5 text-zinc-300 disabled:opacity-30 cursor-pointer"><ChevronRight className="w-5 h-5" /></button>
+
+          {/* What the chosen plan includes */}
+          <div data-testid="pro-card-detail" className="rounded-2xl bg-zinc-900 p-4">
+            <p className="text-xs font-bold text-zinc-400 mb-3">WHAT YOU GET WITH {sel.name.toUpperCase()}</p>
+            <ul className="space-y-3">
+              {sel.perks.map((perk, i) => (
+                <li key={i} className="flex items-start gap-3 text-sm leading-snug text-white">
+                  <span className="mt-0.5 w-5 h-5 rounded-full bg-[#0095f6] text-white flex items-center justify-center shrink-0"><Check className="w-3 h-3" strokeWidth={3} /></span>
+                  <span className="min-w-0">{perk}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          {(() => {
-            const tier = TIERS[cardIdx] ?? TIERS[0];
-            const isCurrentTier = currentUser.proTier === tier.id;
-            return (
-              <div className="space-y-3" data-testid="pro-card-detail">
-                <div className="rounded-[22px] border border-black/5 shadow-[0_12px_30px_-18px_rgba(0,0,0,0.35)] p-4" style={{ background: '#ffffff' }}>
-                  <p className="text-[11px] font-extrabold tracking-[0.18em] text-zinc-400 mb-3">WHAT YOU GET WITH {tier.name.toUpperCase()}</p>
-                  <ul className="space-y-2.5">
-                    {tier.perks.map((perk, i) => (
-                      <li key={i} className="flex items-start gap-2.5 text-[13px] leading-snug text-zinc-200">
-                        <span className="mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0" style={{ background: TIER_LOOK[tier.id].bg, color: TIER_LOOK[tier.id].ink }}><Check className="w-3 h-3" strokeWidth={3} /></span>
-                        <span className="min-w-0">{perk}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <button
-                  onClick={() => { setPurchaseMsg(null); setPayTier(tier); }}
-                  disabled={isCurrentTier}
-                  data-testid="pro-choose"
-                  className="w-full py-4 rounded-full bg-[#0095f6] text-white text-sm font-extrabold cursor-pointer disabled:bg-zinc-400 disabled:cursor-not-allowed active:scale-[0.99] transition-transform flex items-center justify-center gap-1.5 shadow-[0_14px_28px_-14px_rgba(0,149,246,0.7)]"
-                >
-                  {isCurrentTier ? 'Current Plan' : `Choose ${tier.name}`}
-                </button>
-              </div>
-            );
-          })()}
+
+          {/* Auto-renew: ONE switch for the open tab. On the tab of the plan you already have it manages that plan; on any other tab it decides whether the plan you buy renews by itself. */}
+          <div className="p-4 rounded-2xl bg-zinc-900 flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <h4 className="text-sm font-bold text-white">Auto-renew {word}</h4>
+              <p className="text-xs text-zinc-400 mt-0.5">
+                {on
+                  ? `Your Wallet is billed automatically each ${per} to keep Pro active.`
+                  : isCurrentPlanTab
+                    ? `Pro ends on ${currentUser.proRenewsAt ? new Date(currentUser.proRenewsAt).toLocaleDateString() : 'your renewal date'} unless you turn this back on.`
+                    : `Pro ends after one ${per} unless you subscribe again.`}
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={on}
+              aria-label={`Auto-renew ${word}`}
+              data-testid="pro-autorenew"
+              disabled={isCurrentPlanTab && savingAutoRenew}
+              onClick={() => (isCurrentPlanTab ? handleToggleCurrentAutoRenew() : setAutoRenew(!on))}
+              className="relative shrink-0 w-[52px] h-[30px] rounded-full cursor-pointer transition-colors duration-200 disabled:opacity-60"
+              style={{ background: on ? '#0095f6' : '#3f3f46' }}
+            >
+              <span className="absolute top-[3px] w-6 h-6 rounded-full shadow-md transition-all duration-200" style={{ left: on ? 25 : 3, background: '#ffffff' }} />
+            </button>
+          </div>
+
+          <p className="text-xs text-zinc-500 text-center">Subscriptions are billed in NOOB Points from your Wallet balance.</p>
         </div>
+      </div>
+
+      {/* The bar that stays at the bottom: what you chose, and the one button */}
+      <div className="shrink-0 border-t border-zinc-800 bg-black px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="max-w-xl mx-auto flex items-center gap-4">
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-white truncate">{sel.name} · {word}</p>
+            <p className="text-xs text-zinc-400 tabular-nums">{compact(selPrice.display)} noobs{selPrice.suffix}</p>
+          </div>
+          <button
+            onClick={() => { setPurchaseMsg(null); setPayTier(sel); }}
+            disabled={selCurrent}
+            data-testid="pro-choose"
+            className="ml-auto h-12 px-8 rounded-xl bg-[#0095f6] text-white text-sm font-extrabold cursor-pointer disabled:bg-zinc-700 disabled:text-zinc-400 disabled:cursor-not-allowed active:scale-[0.98] transition-transform"
+          >
+            {selCurrent ? 'Current Plan' : `Choose ${sel.name}`}
+          </button>
+        </div>
+      </div>
 
         {/* Payment methods: opened by "Subscribe" */}
         {payTier && (() => {
@@ -445,7 +426,7 @@ export const ProFeaturesModal: React.FC<ProFeaturesModalProps> = ({ currentUser,
           const word = billing === 'yearly' ? 'Yearly' : 'Monthly';
           return (
             <div className="fixed inset-0 z-[110] bg-black/80 flex items-end sm:items-center justify-center p-3" onClick={() => { if (!busy) setPayTier(null); }}>
-              <div className="pro-light w-full max-w-md bg-[#f1f0ec] border border-black/5 rounded-3xl p-5 space-y-3 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+              <div className="w-full max-w-md bg-zinc-950 border border-zinc-800 rounded-3xl p-5 space-y-3 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
                 <div className="flex items-center justify-between">
                   <h3 className="text-base font-bold text-white">Confirm order</h3>
                   <button onClick={() => setPayTier(null)} disabled={busy} className="text-zinc-400 hover:text-white cursor-pointer"><X className="w-5 h-5" /></button>
@@ -535,7 +516,7 @@ export const ProFeaturesModal: React.FC<ProFeaturesModalProps> = ({ currentUser,
         {/* Ask a friend to pay: the sheet */}
         {askTier && (
           <div className="fixed inset-0 z-[110] bg-black/80 flex items-end sm:items-center justify-center p-3" onClick={() => setAskTier(null)}>
-            <div className="pro-light w-full max-w-md bg-[#f1f0ec] border border-black/5 rounded-3xl p-5 space-y-3 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <div className="w-full max-w-md bg-zinc-950 border border-zinc-800 rounded-3xl p-5 space-y-3 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-white flex items-center gap-2"><HeartHandshake className="w-4 h-4 text-amber-400" /> Ask a friend to pay</h3>
                 <button onClick={() => setAskTier(null)} className="text-zinc-400 hover:text-white cursor-pointer"><X className="w-5 h-5" /></button>
@@ -543,7 +524,7 @@ export const ProFeaturesModal: React.FC<ProFeaturesModalProps> = ({ currentUser,
               {askSent ? (
                 <div className="space-y-3">
                   <p className="text-xs text-noob bg-noob/10 border border-noob/30 rounded-xl p-3">{askSent}</p>
-                  <button onClick={() => setAskTier(null)} className="w-full py-2.5 rounded-xl bg-white text-black text-xs font-bold cursor-pointer">Done</button>
+                  <button onClick={() => setAskTier(null)} className="w-full py-3 rounded-xl bg-[#0095f6] text-white text-sm font-bold cursor-pointer">Done</button>
                 </div>
               ) : (
                 <>
@@ -606,10 +587,6 @@ export const ProFeaturesModal: React.FC<ProFeaturesModalProps> = ({ currentUser,
           </div>
         )}
 
-        <p className="text-[10px] text-zinc-500 text-center pt-1">
-          Subscriptions are billed in NOOB Points from your Wallet balance.
-        </p>
-      </div>
     </div>
   );
 };

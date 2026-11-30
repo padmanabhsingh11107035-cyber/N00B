@@ -9,15 +9,15 @@ check(/useState<'choose' \| 'form'>\('choose'\)/.test(auth) && /data-testid="log
 check(/loginStage === 'form'[\s\S]{0,1200}<HatBoy covering=/.test(auth) && /onFocus=\{\(\) => setPasswordFocus\(true\)\}/.test(auth), 'the boy page opens on "log in" and the hat comes down when the password is touched');
 check(/translateY\(30px\)/.test(boy) && /data-covering/.test(boy), 'the hat slides over his eyes');
 console.log('\n2. NOOB Pro cards');
-check(/data-testid="pro-cards"/.test(pro) && /snap-x/.test(pro) && /NOOB<\/span>/.test(pro), 'a sideways row of cards with NOOB written on them');
+check(/data-testid="pro-cards"/.test(pro) && /role="radiogroup"/.test(pro) && /ProMetalCard/.test(pro), 'a list of plans with the chosen plan shown as its NOOB card');
 check(['starter', 'plus', 'pro', 'elite', 'ultimate'].every((t) => new RegExp(`${t}: \{ bg:`).test(read('src/components/Profile/proCardLook.ts'))), 'every plan has its own colour');
-check(/Choose \$\{tier\.name\}/.test(pro) && /Confirm order/.test(pro) && /ProReceipt/.test(pro) && /upgradeProTier/.test(pro), 'Choose -> Confirm order -> receipt, same payment logic');
+check(/Choose \$\{sel\.name\}/.test(pro) && /Confirm order/.test(pro) && /ProReceipt/.test(pro) && /upgradeProTier/.test(pro), 'Choose -> Confirm order -> receipt, same payment logic');
 console.log('\n3. Wallet');
 check(/data-testid="wallet-card"/.test(wal) && /data-testid="wallet-actions"/.test(wal) && /setShowSendPoints\(true\)/.test(wal) && /setShowPaymentRequests\(true\)/.test(wal) && /setShowCoupons\(true\)/.test(wal), 'balance card and round Send / Requests / Coupons buttons, all still wired');
 console.log('\n4. Send money + light Pro page');
 const send = read('src/components/Profile/SendPointsPage.tsx'), css = read('src/index.css');
 check(/data-testid="send-keypad"/.test(send) && /pressKey/.test(send) && /data-testid="send-people"/.test(send) && /data-testid="sending-sheet"/.test(send) && /Money sent!/.test(send) && /New balance/.test(send), 'keypad, people strip, "Sending money" sheet, "Money sent!" with the new balance');
 check(/transferNoobPoints\(\{[\s\S]{0,200}password/.test(send), 'the password-confirmed transfer is unchanged');
-check(/className="pro-light /.test(pro) && /\.pro-light \.bg-white/.test(css), 'the Pro page uses the cream light theme with black pill buttons');
+check(/data-testid="pro-page"/.test(pro) && pro.includes('bg-[#0095f6]'), 'the Pro page is an Instagram-style page with blue actions');
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

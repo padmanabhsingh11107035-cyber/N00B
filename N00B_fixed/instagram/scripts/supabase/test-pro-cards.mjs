@@ -18,13 +18,10 @@ const src = fs.readFileSync('src/components/Profile/ProFeaturesModal.tsx', 'utf8
 const html = renderToStaticMarkup(React.createElement(M.ProFeaturesModal, { currentUser: { id: 'u1', username: 'a', displayName: 'A', noobPoints: 5 }, onClose() {}, allUsers: [] }));
 console.log('\n1. The cards');
 check(['starter', 'plus', 'pro', 'elite', 'ultimate'].every((t) => html.includes(`data-testid="pro-card-${t}"`)), 'all five plans have a card');
-check(/aspect-\[1\.586\]/.test(html), 'the cards are the size of a bank card, laid out in rows so the name and the price have room');
+check(html.includes('aspect-[1.586]') && /overflow-clip/.test(html), 'the chosen plan is shown as a bank-sized metal card that grows to fit its text');
 const cards = html.split('data-testid="pro-card-').slice(1).filter((c) => /^(starter|plus|pro|elite|ultimate)"/.test(c));
 check(cards.length === 5, 'five card blocks found');
-check(cards.every((c) => /NOOB PRO<\/p>/.test(c) && /tabular-nums break-words/.test(c) && /noobs/.test(c)), 'each card: NOOB, the plan name, then the price on its own line with "noobs" under it (it wraps, it is never cut short)');
-check(cards.every((c) => !/items-end justify-between/.test(c.split('data-testid=')[0])), 'no name and price side by side in a row');
-check(/overflow-clip/.test(html) && !/overflow-hidden rounded-\[18px\]/.test(html), 'a card grows to fit its text instead of cutting it off (overflow-hidden would have fixed its height)');
-check(/whitespace-nowrap text-\[8px\]/.test(html.replace(/shrink-0 /g,'')) || !/YOUR PLAN/.test(html), 'the YOUR PLAN tag never wraps onto two lines over the NOOB name');
+check(cards.every((c) => /role="radio"/.test(c) && /noobs/.test(c)), 'each plan is a radio row with its name and its price (the price is shortened, e.g. 5B, and written in full on the card)');
 check(/radial-gradient\(120% 75% at 10% -12%/.test(html) && /rgba\(255,255,255,0\.62\) 44%/.test(html) && /repeating-linear-gradient\(90deg/.test(html) && /conic-gradient\(from 205deg/.test(html), 'metal and glossy: a sweep of light and dark bands, a brushed grain, a bright spot and a sharp streak of light');
 check(!/#(3b82f6|1d4ed8|2563eb|8b5cf6|5b21b6|7c3aed)/i.test(fs.readFileSync('src/components/Profile/proCardLook.ts', 'utf8')), 'no blue or violet in the card colours');
 check(/role="switch"/.test(html) && /data-testid="pro-autorenew"/.test(html) && /Auto-renew Monthly/.test(html), 'a visible Auto-renew switch');
@@ -32,8 +29,8 @@ check(/background:#fbbf24;color:#3b2a00/.test(html) && />Save 17%</.test(html), 
 
 console.log('\n2. The features and the buy button');
 check(/data-testid="pro-card-detail"/.test(html) && /WHAT YOU GET WITH/.test(html) && /Choose /.test(html) && /data-testid="pro-choose"/.test(html), 'the features are listed under the card, with the buy button');
-check(/style="background:#ffffff"/.test(html), 'the features panel is a real white (the Pro page turns plain white classes black)');
-check(/Choose \$\{tier\.name\}/.test(src) && /setPayTier\(tier\)/.test(src), 'the button still opens the same payment sheet');
+check(/role="radiogroup"/.test(html) && /data-testid="pro-page"/.test(html), 'the plans are one radio list on a page that follows the app look');
+check(/Choose \$\{sel\.name\}/.test(src) && /setPayTier\(sel\)/.test(src), 'the button still opens the same payment sheet');
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

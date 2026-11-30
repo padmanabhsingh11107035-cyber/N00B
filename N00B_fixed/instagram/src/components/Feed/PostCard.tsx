@@ -885,7 +885,7 @@ export const PostCard: React.FC<PostCardProps> = ({
           onTouchEnd={post.slides && post.slides.length > 1 ? handleCarouselTouchEnd : undefined}
           onTouchCancel={post.slides && post.slides.length > 1 ? handleCarouselTouchCancel : undefined}
         >
-          <ReelFriendBubbles kind="post" reelId={post.id} onOpenProfile={(id) => { void goToProfile(id); }} className="absolute left-3 bottom-14 z-20" />
+          <ReelFriendBubbles kind="post" swipeAway reelId={post.id} onOpenProfile={(id) => { void goToProfile(id); }} className="absolute left-3 bottom-14 z-20" />
           {/* The pictures side by side on a track that follows the finger: this one in the middle, the one before and the one after beside it */}
           <div ref={trackRef} className="absolute inset-0 will-change-transform">
             {slideWindow.map(({ slide, idx }) => (

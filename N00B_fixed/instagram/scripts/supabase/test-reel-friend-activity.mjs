@@ -10,5 +10,6 @@ check(/data-testid="reel-friend-bubbles"/.test(b) && /rv-bubble/.test(b) && /Rep
 check(/<ReelFriendBubbles kind="post"/.test(read("src/components/Feed/PostCard.tsx")) && /post_friend_activity/.test(read("supabase/migrations/20261130000002_post_friend_activity.sql")), "the same bubbles float on Home posts");
 check(/<ReelFriendBubbles/.test(rv) && /isCur &&/.test(rv.slice(rv.indexOf('<ReelFriendBubbles') - 20, rv.indexOf('<ReelFriendBubbles'))), 'shown on the reel you are watching');
 check(/aria-modal="true"/.test(tr) && /You're in sleep mode/.test(tr) && /data-testid="time-reminder-ok"/.test(tr), 'time reminder is a centred frosted dialog with one big OK');
+check(/swipeAway/.test(b) && /setPointerCapture/.test(b) && /Math.hypot/.test(b) && /dismissed.add/.test(b) && /<ReelFriendBubbles kind="post" swipeAway/.test(read("src/components/Feed/PostCard.tsx")), "the bubbles on Home posts can be dragged away in any direction and stay gone");
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

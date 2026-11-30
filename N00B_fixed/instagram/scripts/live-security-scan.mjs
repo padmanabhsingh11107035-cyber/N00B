@@ -6,11 +6,13 @@ import dns from 'node:dns/promises';
 
 const SITE = (process.argv[2] || 'https://noobsocials.com').replace(/\/$/, '');
 const HOST = new URL(SITE).hostname;
+// The weekly run sends a secret header (GitHub secret SCAN_BYPASS) that a Cloudflare rule uses to let this scan past the bot challenge. Without it (a run by hand) nothing changes.
+const SCAN_HEADERS = process.env.SCAN_BYPASS ? { 'x-noob-scan': process.env.SCAN_BYPASS } : {};
 let passed = 0, failed = 0;
 const check = (cond, label, detail = '') => { if (cond) { passed++; console.log(`  ok   ${label}`); } else { failed++; console.log(`  FAIL ${label} ${detail}`); } };
 
 console.log('Page security headers');
-const res = await fetch(SITE + '/', { redirect: 'manual' });
+const res = await fetch(SITE + '/', { redirect: 'manual', headers: SCAN_HEADERS });
 const h = (n) => res.headers.get(n) || '';
 check(res.status === 200, 'the site answers', `(status ${res.status})`);
 check(/max-age=\d{7,}/.test(h('strict-transport-security')) && /includeSubDomains/i.test(h('strict-transport-security')), 'HTTPS is forced (HSTS, long, all subdomains)');
@@ -30,7 +32,7 @@ check(await oldTls('TLSv1.3'), 'TLS 1.3 works');
 
 console.log('\nFiles that must never be public');
 for (const p of ['.env', '.git/config', 'wrangler.toml', 'supabase/config.toml', 'package.json', 'backup.zip']) {
-  const r = await fetch(`${SITE}/${p}`);
+  const r = await fetch(`${SITE}/${p}`, { headers: SCAN_HEADERS });
   const t = (await r.text()).slice(0, 400);
   check(!/SUPABASE_SERVICE|service_role|\[core\]|repositoryformatversion|"dependencies"|\[env\]|^name\s*=/m.test(t), `/${p} does not expose anything`);
 }

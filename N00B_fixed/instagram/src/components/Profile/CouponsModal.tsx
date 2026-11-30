@@ -59,66 +59,75 @@ export const CouponsModal: React.FC<CouponsModalProps> = ({ currentUser, onClose
   };
 
   return (
-    <div className="fixed inset-0 z-[110] bg-black flex flex-col animate-in fade-in duration-200">
-      {/* Header */}
-      <div className="flex items-center gap-3 px-4 py-4 border-b border-zinc-900 shrink-0">
-        <button onClick={onClose} className="p-1.5 -ml-1.5 rounded-full hover:bg-zinc-900 text-white cursor-pointer">
-          <ArrowLeft className="w-5 h-5" />
+    <div className="fixed inset-0 z-[110] bg-black flex flex-col animate-in fade-in duration-200" data-testid="coupons-page">
+      {/* Header: back arrow, centred title, one hairline (the Instagram top bar) */}
+      <div className="relative flex items-center justify-center h-12 border-b border-zinc-800 shrink-0 pt-[env(safe-area-inset-top)] box-content">
+        <button onClick={onClose} aria-label="Back" className="absolute left-2 top-1/2 -translate-y-1/2 mt-[calc(env(safe-area-inset-top)/2)] p-2 rounded-full active:bg-white/10 text-white cursor-pointer">
+          <ArrowLeft className="w-6 h-6" />
         </button>
-        <h1 className="text-lg font-bold text-white flex-1 text-center pr-8">Coupons</h1>
+        <h1 className="text-base font-bold text-white">Coupons</h1>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-4 py-4 max-w-lg w-full mx-auto">
-        {/* Code Input */}
-        <div className="flex items-center gap-2 bg-zinc-900 border border-zinc-800 rounded-2xl p-1.5">
-          <input
-            type="text"
-            value={codeInput}
-            onChange={(e) => {
-              setCodeInput(e.target.value);
-              setApplyMsg(null);
-            }}
-            placeholder="Type coupon code here"
-            className="flex-1 min-w-0 w-0 bg-transparent px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
-          />
-          <button
-            onClick={handleApplyCode}
-            disabled={!codeInput.trim()}
-            className="shrink-0 whitespace-nowrap px-5 py-2.5 rounded-xl bg-zinc-700 hover:bg-zinc-600 disabled:bg-zinc-800 disabled:text-zinc-500 text-white font-bold text-sm cursor-pointer disabled:cursor-not-allowed transition-colors"
-          >
-            Apply
-          </button>
-        </div>
-        {applyMsg && (
-          <p className={`text-xs mt-2 px-1 ${applyMsg.type === 'success' ? 'text-noob' : 'text-rose-400'}`}>
-            {applyMsg.text}
-          </p>
-        )}
+      <div className="flex-1 overflow-y-auto">
+        <div className="max-w-xl w-full mx-auto px-4 py-5 pb-[max(2rem,env(safe-area-inset-bottom))]">
+          {/* Add a code */}
+          <p className="text-sm font-bold text-white">Have a code?</p>
+          <p className="text-xs text-zinc-400 mt-0.5">Type it here to add the coupon to your list.</p>
+          <div className="mt-3 flex items-center gap-2">
+            <input
+              type="text"
+              value={codeInput}
+              onChange={(e) => {
+                setCodeInput(e.target.value);
+                setApplyMsg(null);
+              }}
+              onKeyDown={(e) => { if (e.key === 'Enter') handleApplyCode(); }}
+              placeholder="Coupon code"
+              autoCapitalize="characters"
+              className="flex-1 min-w-0 w-0 h-11 rounded-xl bg-zinc-900 border border-zinc-800 px-3.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
+            />
+            <button
+              onClick={handleApplyCode}
+              disabled={!codeInput.trim()}
+              className="shrink-0 h-11 px-5 rounded-xl bg-[#0095f6] text-white text-sm font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98] transition"
+            >
+              Apply
+            </button>
+          </div>
+          {applyMsg && (
+            <p className={`text-xs mt-2 ${applyMsg.type === 'success' ? 'text-emerald-400' : 'text-rose-400'}`}>
+              {applyMsg.text}
+            </p>
+          )}
 
-        {admin && (
-          <button
-            onClick={() => setShowCreate(true)}
-            className="w-full mt-4 py-2.5 rounded-2xl border border-dashed border-zinc-700 text-zinc-300 hover:text-white hover:border-zinc-500 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
-          >
-            <Plus className="w-4 h-4" /> Create New Coupon
-          </button>
-        )}
+          {admin && (
+            <button
+              onClick={() => setShowCreate(true)}
+              className="w-full mt-4 h-11 rounded-xl bg-zinc-900 border border-zinc-800 text-white text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer active:bg-zinc-800 transition-colors"
+            >
+              <Plus className="w-4 h-4" /> Create new coupon
+            </button>
+          )}
 
-        <div className="mt-6">
-          <h2 className="text-sm font-bold text-zinc-400 mb-3">Available Offers</h2>
+          <div className="mt-7 flex items-baseline justify-between">
+            <h2 className="text-base font-bold text-white">Your offers</h2>
+            {!loading && coupons.length > 0 && <span className="text-xs text-zinc-500">{coupons.length}</span>}
+          </div>
 
           {loading ? (
-            <p className="text-xs text-zinc-500 text-center py-10">Loading coupons...</p>
+            <div className="mt-3 space-y-3" aria-label="Loading coupons">
+              {[0, 1].map((i) => <div key={i} className="h-[76px] rounded-2xl bg-zinc-900 animate-pulse" />)}
+            </div>
           ) : coupons.length === 0 ? (
-            <div className="flex flex-col items-center text-center py-14 gap-2">
-              <Ticket className="w-10 h-10 text-zinc-700" />
-              <p className="text-sm font-bold text-zinc-400">No coupons</p>
-              <p className="text-xs text-zinc-600 max-w-[240px]">
-                Coupons issued by NOOB will show up here immediately.
-              </p>
+            <div className="flex flex-col items-center text-center py-14 gap-3">
+              <div className="w-16 h-16 rounded-full p-[2px] bg-[linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)]">
+                <div className="w-full h-full rounded-full bg-black flex items-center justify-center"><Ticket className="w-7 h-7 text-white" /></div>
+              </div>
+              <p className="text-base font-bold text-white">No coupons yet</p>
+              <p className="text-sm text-zinc-400 max-w-[260px]">Coupons issued by NOOB show up here as soon as you get them.</p>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="mt-3 space-y-3">
               {coupons.map((c) => (
                 <CouponCard
                   key={c.id}
@@ -166,81 +175,57 @@ const CouponCard: React.FC<{
   const isVerification = coupon.type === 'verification';
 
   return (
-    <div className={`rounded-2xl bg-zinc-900 border overflow-hidden ${isVerification ? 'border-blue-500/40' : 'border-zinc-800'}`}>
-      <div className="p-4 flex items-center gap-3">
-        <div
-          className={`w-11 h-11 rounded-xl border flex items-center justify-center font-black text-xs shrink-0 ${
-            isVerification
-              ? 'bg-gradient-to-br from-blue-500/20 to-cyan-600/10 border-blue-500/30 text-blue-400'
-              : 'bg-gradient-to-br from-noob/20 to-noob-strong/20/10 border-noob/30 text-noob'
-          }`}
-        >
-          {isVerification ? <BadgeCheck className="w-5 h-5" /> : `${coupon.discountPercent}%`}
+    <div className="rounded-2xl bg-zinc-900 border border-zinc-800 overflow-hidden" data-testid="coupon-card">
+      <div className="p-3.5 flex items-center gap-3">
+        <div className={`w-12 h-12 rounded-full p-[2px] shrink-0 ${isVerification ? 'bg-[#0095f6]' : 'bg-[linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)]'}`}>
+          <div className="w-full h-full rounded-full bg-zinc-900 flex items-center justify-center text-[13px] font-extrabold text-white">
+            {isVerification ? <BadgeCheck className="w-5 h-5 text-[#0095f6]" /> : `${coupon.discountPercent}%`}
+          </div>
         </div>
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <h3 className="text-sm font-bold text-white truncate">{coupon.title}</h3>
-            {isVerification && (
-              <span className="text-[9px] px-1.5 py-0.2 rounded bg-blue-500/20 text-blue-400 font-bold uppercase border border-blue-500/30 shrink-0">
-                Verification
-              </span>
+          <h3 className="text-sm font-bold text-white truncate">{coupon.title}</h3>
+          <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+            {coupon.usedByMe ? (
+              <span className="text-xs text-zinc-500">Already used on this account</span>
+            ) : (
+              <span className="text-xs text-zinc-400">Code <span className="font-mono font-bold text-white tracking-wide">{coupon.code}</span></span>
             )}
-            {coupon.usageLimit === 'once' && (
-              <span className="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-400 font-bold uppercase border border-amber-500/30 shrink-0">
-                One-Time
-              </span>
-            )}
+            {isVerification && <span className="text-[10px] px-1.5 rounded-full bg-[#0095f6]/15 text-[#0095f6] font-bold">Verification</span>}
+            {coupon.usageLimit === 'once' && <span className="text-[10px] px-1.5 rounded-full bg-amber-500/15 text-amber-400 font-bold">One time</span>}
           </div>
-          {coupon.usedByMe ? (
-            <p className="text-xs text-zinc-500 mt-0.5">Already used on this account</p>
-          ) : (
-            <p className="text-xs text-zinc-400 mt-0.5">
-              Use code <span className="font-bold text-white tracking-wide">{coupon.code}</span>
-            </p>
-          )}
         </div>
         {!coupon.usedByMe && (
           <button
             onClick={onCopy}
-            className="shrink-0 px-3.5 py-2 rounded-xl bg-blue-500 hover:bg-zinc-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+            className={`shrink-0 h-9 px-4 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer active:scale-[0.97] transition ${copied ? 'bg-zinc-800 text-white' : 'bg-[#0095f6] text-white'}`}
           >
             {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
             {copied ? 'Copied' : 'Copy'}
           </button>
         )}
         {isAdmin && (
-          <button
-            onClick={onDelete}
-            className="shrink-0 p-2 text-zinc-500 hover:text-rose-400 cursor-pointer"
-            title="Retire coupon"
-          >
+          <button onClick={onDelete} className="shrink-0 p-2 text-zinc-500 hover:text-rose-400 cursor-pointer" title="Retire coupon" aria-label="Retire coupon">
             <Trash2 className="w-4 h-4" />
           </button>
         )}
       </div>
 
       {coupon.terms.length > 0 && (
-        <>
-          <div className="border-t border-dashed border-zinc-700 mx-4" />
-          <div className="px-4 pb-3 pt-2.5">
-            {expanded && (
-              <ul className="space-y-1 mb-2">
-                {coupon.terms.map((t, i) => (
-                  <li key={i} className="text-[11px] text-zinc-400 flex items-start gap-1.5">
-                    <span className="mt-1.5 w-1 h-1 rounded-full bg-zinc-500 shrink-0" />
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            )}
-            <button
-              onClick={onToggle}
-              className="text-[11px] font-bold text-zinc-300 hover:text-white flex items-center gap-1 cursor-pointer"
-            >
-              {expanded ? '− Read less' : '+ Read more'}
-            </button>
-          </div>
-        </>
+        <div className="border-t border-dashed border-zinc-700 px-3.5 py-2.5">
+          {expanded && (
+            <ul className="space-y-1 mb-2">
+              {coupon.terms.map((t, i) => (
+                <li key={i} className="text-xs text-zinc-400 flex items-start gap-1.5">
+                  <span className="mt-1.5 w-1 h-1 rounded-full bg-zinc-500 shrink-0" />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          )}
+          <button onClick={onToggle} className="text-xs font-bold text-[#0095f6] cursor-pointer">
+            {expanded ? 'Hide terms' : 'View terms'}
+          </button>
+        </div>
       )}
     </div>
   );

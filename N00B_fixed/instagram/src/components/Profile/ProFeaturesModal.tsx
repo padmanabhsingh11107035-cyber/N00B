@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ProReceipt, type ProReceiptData } from './ProReceipt';
 import { ProMetalCard } from './ProMetalCard';
 import { TIER_LOOK } from './proCardLook';
-import { X, Sparkles, Check, Crown, Loader2, RefreshCw, HeartHandshake, Search, Timer, Wallet, Ticket } from 'lucide-react';
+import { X, ArrowLeft, ChevronLeft, ChevronRight, Check, Crown, Loader2, RefreshCw, HeartHandshake, Search, Timer, Wallet, Ticket } from 'lucide-react';
 import { User } from '../../types';
 import { redeemCouponCode, upgradeProTier, toggleProAutoRenew, requestProPayment, fetchMySentPaymentRequests, cancelPaymentRequest, fetchCurrentUser } from '../../services/api';
 import type { SentPaymentRequest } from '../../services/api';
@@ -263,13 +263,11 @@ export const ProFeaturesModal: React.FC<ProFeaturesModalProps> = ({ currentUser,
         className="pro-light w-full h-full max-w-none bg-[#f1f0ec] p-5 sm:px-[max(1.25rem,calc((100vw-30rem)/2))] space-y-4 overflow-y-auto pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-white flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-violet-400" /> Unlock Pro Features
-          </h2>
-          <button onClick={onClose} className="text-zinc-400 hover:text-white cursor-pointer">
-            <X className="w-5 h-5" />
+        <div className="relative flex items-center justify-center min-h-11">
+          <button onClick={onClose} aria-label="Back" className="absolute left-0 top-1/2 -translate-y-1/2 text-white hover:opacity-70 cursor-pointer">
+            <ArrowLeft className="w-6 h-6" />
           </button>
+          <h2 className="text-lg font-extrabold text-white">Unlock Pro Features</h2>
         </div>
 
         {/* Monthly / Yearly toggle */}
@@ -403,8 +401,12 @@ export const ProFeaturesModal: React.FC<ProFeaturesModalProps> = ({ currentUser,
               );
             })}
           </div>
-          <div className="flex items-center justify-center gap-1.5 mb-2" aria-hidden="true">
-            {TIERS.map((t, i) => <span key={t.id} className={`h-1.5 rounded-full transition-all ${i === cardIdx ? 'w-5 bg-white' : 'w-1.5 bg-zinc-600'}`} />)}
+          <div className="flex items-center justify-center gap-3 mb-3">
+            <button type="button" aria-label="Previous plan" onClick={() => railTo(Math.max(0, cardIdx - 1))} disabled={cardIdx === 0} className="pro-arrow hidden md:flex w-9 h-9 rounded-full items-center justify-center bg-black/5 text-zinc-300 disabled:opacity-30 cursor-pointer"><ChevronLeft className="w-5 h-5" /></button>
+            <div className="flex items-center justify-center gap-1.5" aria-hidden="true">
+              {TIERS.map((t, i) => <span key={t.id} className={`h-1.5 rounded-full transition-all ${i === cardIdx ? 'w-5 bg-white' : 'w-1.5 bg-zinc-600'}`} />)}
+            </div>
+            <button type="button" aria-label="Next plan" onClick={() => railTo(Math.min(TIERS.length - 1, cardIdx + 1))} disabled={cardIdx === TIERS.length - 1} className="pro-arrow hidden md:flex w-9 h-9 rounded-full items-center justify-center bg-black/5 text-zinc-300 disabled:opacity-30 cursor-pointer"><ChevronRight className="w-5 h-5" /></button>
           </div>
           {(() => {
             const tier = TIERS[cardIdx] ?? TIERS[0];
@@ -426,7 +428,7 @@ export const ProFeaturesModal: React.FC<ProFeaturesModalProps> = ({ currentUser,
                   onClick={() => { setPurchaseMsg(null); setPayTier(tier); }}
                   disabled={isCurrentTier}
                   data-testid="pro-choose"
-                  className="w-full py-4 rounded-full bg-white text-black text-sm font-extrabold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.99] transition-transform flex items-center justify-center gap-1.5 shadow-[0_14px_28px_-12px_rgba(0,0,0,0.55)]"
+                  className="w-full py-4 rounded-full bg-[#0095f6] text-white text-sm font-extrabold cursor-pointer disabled:bg-zinc-400 disabled:cursor-not-allowed active:scale-[0.99] transition-transform flex items-center justify-center gap-1.5 shadow-[0_14px_28px_-14px_rgba(0,149,246,0.7)]"
                 >
                   {isCurrentTier ? 'Current Plan' : `Choose ${tier.name}`}
                 </button>
@@ -479,7 +481,7 @@ export const ProFeaturesModal: React.FC<ProFeaturesModalProps> = ({ currentUser,
                   <button
                     onClick={() => handleSubscribe(payTier)}
                     disabled={!enough || busy}
-                    className="w-full py-2.5 rounded-xl bg-white text-black text-xs font-extrabold hover:bg-zinc-200 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2"
+                    className="w-full py-3 rounded-xl bg-[#0095f6] text-white text-sm font-extrabold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2"
                   >
                     {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : `Pay ${price.display.toLocaleString()} noobs`}
                   </button>

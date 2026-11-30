@@ -565,10 +565,12 @@ body { min-height: 100vh; min-height: 100dvh; }
   .pro-light > :first-child button { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; transition: background-color .18s ease; }
   .pro-light > :first-child button:hover { background: rgba(0, 0, 0, .07); }
   .pro-light .pro-d-narrow { max-width: 600px; width: 100%; margin-left: auto; margin-right: auto; }
-  .pro-light [data-testid="pro-cards"] > div:first-child { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 380px); justify-content: center; gap: 28px; overflow: visible; margin-left: 0; margin-right: 0; padding: 14px 0 22px; }
-  .pro-light [data-testid="pro-cards"] > div:first-child > * { width: 100% !important; transition: transform .28s cubic-bezier(.22, 1, .36, 1), opacity .28s ease, box-shadow .28s ease; }
+  .pro-light [data-testid="pro-cards"] > div:first-child { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; margin-left: 0; margin-right: 0; padding: 14px calc(50% - 160px) 22px; scrollbar-width: none; }
+  .pro-light [data-testid="pro-cards"] > div:first-child::-webkit-scrollbar { display: none; }
+  .pro-light [data-testid="pro-cards"] > div:first-child > * { width: 320px !important; flex: 0 0 320px; scroll-snap-align: center; transition: transform .28s cubic-bezier(.22, 1, .36, 1), opacity .28s ease, box-shadow .28s ease; }
   .pro-light [data-testid="pro-cards"] > div:first-child > *:hover { transform: translateY(-6px) scale(1.01) !important; opacity: 1 !important; box-shadow: 0 30px 40px -24px rgba(0, 0, 0, .55); }
-  .pro-light [data-testid="pro-cards"] > div:nth-child(2) { display: none; }
+  .pro-light .pro-arrow { transition: background-color .18s ease; }
+  .pro-light .pro-arrow:not(:disabled):hover { background: rgba(0, 0, 0, .1); }
   .pro-light [data-testid="pro-card-detail"] { max-width: 640px; margin: 0 auto; }
   .pro-light [data-testid="pro-choose"] { transition: transform .15s ease, opacity .2s ease; }
   .pro-light [data-testid="pro-choose"]:not(:disabled):hover { transform: translateY(-1px); }

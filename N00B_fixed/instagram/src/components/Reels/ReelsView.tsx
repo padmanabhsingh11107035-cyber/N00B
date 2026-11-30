@@ -1,6 +1,7 @@
 import { EmptyState } from '../Common/EmptyState';
 import { createPortal } from 'react-dom';
 import { RepostButton } from '../Common/RepostButton';
+import { ReelFriendBubbles } from './ReelFriendBubbles';
 import React, { useState, useRef, useEffect } from 'react';
 import { linkify } from '../Common/Linkified';
 import { EditCaptionSheet } from '../Common/EditCaptionSheet';
@@ -1232,6 +1233,7 @@ export const ReelsView: React.FC<ReelsViewProps> = ({
 
           {/* who posted it, the caption and the sound, at the bottom left */}
           <div className="rv-glass rv-info absolute left-4 right-[72px] bottom-[26px] z-10 pointer-events-none [&_button]:pointer-events-auto [&_a]:pointer-events-auto text-white">
+            {isCur && <ReelFriendBubbles reelId={reel.id} onOpenProfile={goToProfile} />}
             <div className="flex items-center gap-2.5 pointer-events-auto">
               <button
                 type="button"

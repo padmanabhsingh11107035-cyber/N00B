@@ -130,6 +130,7 @@ export {
   fetchRepostState,
   fetchRepostStates,
   fetchFeedReposts,
+  fetchReelFriendActivity,
   fetchUserReposts,
   fetchStoryPollResults,
   fetchStoryNotifyStatus,

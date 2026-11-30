@@ -7366,3 +7366,12 @@ export async function adminModerationTest(text: string, opts?: { imageUrl?: stri
     return { success: false, error: 'The moderator function is not reachable. Deploy the "moderator" function first.' };
   }
 }
+
+// Instagram-style friend activity on a reel: up to 3 people you follow who liked or reposted it. Empty when the function is not installed yet.
+export interface ReelFriend { id: string; username: string; avatar: string; kind: 'like' | 'repost' }
+export async function fetchReelFriendActivity(reelId: string): Promise<ReelFriend[]> {
+  try {
+    const rows = (await rpc<any[]>('reel_friend_activity', { p_reel: reelId })) || [];
+    return rows.slice(0, 3).map((r) => ({ id: r.id, username: r.username, avatar: resolveMedia(r.avatar), kind: r.kind === 'repost' ? 'repost' : 'like' }));
+  } catch { return []; }
+}

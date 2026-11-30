@@ -118,7 +118,7 @@ check(/setThemePreference/.test(appPages) && /textSize/.test(appPages) && /reduc
 check(/dataSaver/.test(appPages) && /autoplay/.test(appPages) && /uploadQuality/.test(appPages) && /openLinksInApp/.test(appPages), 'Media quality: data saver, autoplay, upload quality; App and website: links');
 const activityPages = read('src/components/Settings/pages/activity.tsx');
 check(/SearchesPage/.test(activityPages) && /clearSearches\(\)/.test(activityPages) && /forgetSearch\(q\)/.test(activityPages) && /go\('searches'\)/.test(activityPages), 'Your activity: recent searches, remove one or clear all');
-check(/BREAK_CHOICES/.test(activityPages) && /breakEveryMin/.test(activityPages) && /Coffee/.test(read('src/components/Settings/TimeReminder.tsx')), 'Time management: a "take a break" reminder');
+check(/BREAK_CHOICES/.test(activityPages) && /breakEveryMin/.test(activityPages) && /'Time for a break'/.test(read('src/components/Settings/TimeReminder.tsx')), 'Time management: a "take a break" reminder');
 check(/openSuggestionBox/.test(read('src/components/Settings/pages/support.tsx')) && /initialScreen="suggestions"/.test(profile), 'Help: report a problem or send an idea opens the Suggestion Box');
 const support = read('src/components/Settings/pages/support.tsx');
 check(/<OrdersView canManage=\{false\} \/>/.test(support) && /openWallet/.test(support), 'Orders and payments: your orders and the wallet');

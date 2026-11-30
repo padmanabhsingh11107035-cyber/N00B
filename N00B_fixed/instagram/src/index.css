@@ -1885,3 +1885,8 @@ html[data-theme="light"] body .msg-who { background: rgba(255, 255, 255, .9) !im
 
 /* while the Dark / Light switch runs (Settings) nothing fades on its own: the circle does the showing */
 html.mood-switching, html.mood-switching *, html.mood-switching *::before, html.mood-switching *::after { transition: none !important; }
+
+/* Reels: friend-activity bubbles float gently, like Instagram's */
+@keyframes rv-bubble-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.rv-bubble { animation: rv-bubble-float 3.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .rv-bubble { animation: none; } }

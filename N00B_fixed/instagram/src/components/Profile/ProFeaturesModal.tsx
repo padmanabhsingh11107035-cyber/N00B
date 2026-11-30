@@ -4,8 +4,8 @@ import { ProMetalCard } from './ProMetalCard';
 import { TIER_LOOK } from './proCardLook';
 import { X, ArrowLeft, Check, Crown, Loader2, RefreshCw, HeartHandshake, Search, Timer, Wallet, Ticket } from 'lucide-react';
 import { User } from '../../types';
-import { redeemCouponCode, upgradeProTier, toggleProAutoRenew, requestProPayment, fetchMySentPaymentRequests, cancelPaymentRequest, fetchCurrentUser } from '../../services/api';
-import type { SentPaymentRequest } from '../../services/api';
+import { fetchMyCoupons, redeemCouponCode, upgradeProTier, toggleProAutoRenew, requestProPayment, fetchMySentPaymentRequests, cancelPaymentRequest, fetchCurrentUser } from '../../services/api';
+import type { SentPaymentRequest, Coupon } from '../../services/api';
 import { setVisibleInterval } from '../../utils/visibleInterval';
 
 interface ProFeaturesModalProps {
@@ -92,6 +92,27 @@ export const ProFeaturesModal: React.FC<ProFeaturesModalProps> = ({ currentUser,
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; percent: number } | null>(null);
   const [couponMsg, setCouponMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [checkingCoupon, setCheckingCoupon] = useState(false);
+  // the coupon picker inside the payment step: a small sheet over it, listing the coupons that lower THIS price
+  const [couponSheet, setCouponSheet] = useState(false);
+  const [myCoupons, setMyCoupons] = useState<Coupon[] | null>(null);
+  const [applyingId, setApplyingId] = useState<string | null>(null);
+  const openCoupons = () => {
+    setCouponSheet(true);
+    setCouponMsg(null);
+    fetchMyCoupons().then((l) => setMyCoupons(l)).catch(() => setMyCoupons([]));
+  };
+  const applyListed = async (c: Coupon) => {
+    setApplyingId(c.id);
+    setCouponMsg(null);
+    const res = await redeemCouponCode(c.code);
+    setApplyingId(null);
+    if (res.success && res.coupon) {
+      setAppliedCoupon({ code: res.coupon.code, percent: res.coupon.discountPercent });
+      setCouponSheet(false);
+    } else {
+      setCouponMsg({ type: 'error', text: res.error || 'This coupon cannot be used right now.' });
+    }
+  };
   const [subscribingTier, setSubscribingTier] = useState<string | null>(null);
   const [purchaseMsg, setPurchaseMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [currentAutoRenew, setCurrentAutoRenew] = useState(currentUser.proAutoRenew !== false);
@@ -468,37 +489,20 @@ export const ProFeaturesModal: React.FC<ProFeaturesModalProps> = ({ currentUser,
                   </button>
                 </div>
 
-                {/* 2. Coupon */}
-                <div className="p-3.5 rounded-2xl bg-zinc-900/60 border border-zinc-800 space-y-2">
-                  <div className="flex items-center gap-2"><Ticket className="w-4 h-4 text-violet-300" /><span className="text-xs font-bold text-white">Use a coupon code</span></div>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      placeholder="Have a coupon code?"
-                      value={couponInput}
-                      onChange={(e) => { setCouponInput(e.target.value); setCouponMsg(null); }}
-                      disabled={!!appliedCoupon}
-                      className="flex-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-noob font-mono disabled:opacity-60"
-                    />
-                    {appliedCoupon ? (
-                      <button
-                        onClick={() => { setAppliedCoupon(null); setCouponInput(''); setCouponMsg(null); }}
-                        className="px-3 py-2 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-bold cursor-pointer hover:bg-zinc-700"
-                      >
-                        Remove
-                      </button>
-                    ) : (
-                      <button
-                        onClick={handleApplyCoupon}
-                        disabled={!couponInput.trim() || checkingCoupon}
-                        className="px-3 py-2 rounded-xl bg-zinc-800 text-white text-xs font-bold cursor-pointer hover:bg-zinc-700 disabled:opacity-50"
-                      >
-                        {checkingCoupon ? '...' : 'Apply'}
-                      </button>
-                    )}
-                  </div>
-                  {couponMsg && <p className={`text-[10px] ${couponMsg.type === 'success' ? 'text-noob' : 'text-rose-400'}`}>{couponMsg.text}</p>}
-                </div>
+                {/* 2. Coupons: opens the picker */}
+                <button
+                  type="button"
+                  onClick={openCoupons}
+                  data-testid="pay-coupons"
+                  className="w-full p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center gap-3 text-left cursor-pointer active:bg-zinc-800"
+                >
+                  <Ticket className="w-5 h-5 text-[#0095f6] shrink-0" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-bold text-white">Coupons</span>
+                    <span className="block text-xs text-zinc-400 truncate">{appliedCoupon ? `${appliedCoupon.code} applied: ${appliedCoupon.percent}% off` : 'See the coupons you can use on this plan'}</span>
+                  </span>
+                  <span className="text-sm font-bold text-[#0095f6] shrink-0">{appliedCoupon ? 'Change' : 'View'}</span>
+                </button>
 
                 {/* 3. Ask a friend */}
                 <button
@@ -508,6 +512,66 @@ export const ProFeaturesModal: React.FC<ProFeaturesModalProps> = ({ currentUser,
                   <HeartHandshake className="w-4 h-4 text-amber-300 shrink-0" />
                   <span className="text-xs font-bold text-amber-300">Ask a friend to pay<span className="block text-[10px] font-normal text-zinc-400">They pay all of it, or only the noobs you are missing.</span></span>
                 </button>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* Coupon picker: a small sheet over the payment step */}
+        {couponSheet && payTier && (() => {
+          const base = priceFor(payTier).base;
+          const usable = (myCoupons ?? []).filter((c) => c.type !== 'verification' && !c.usedByMe && c.discountPercent > 0).sort((x, y) => y.discountPercent - x.discountPercent);
+          return (
+            <div className="fixed inset-0 z-[120] bg-black/70 flex items-end sm:items-center justify-center" onClick={() => setCouponSheet(false)} data-testid="coupon-sheet">
+              <div className="w-full sm:max-w-sm bg-zinc-950 border border-zinc-800 rounded-t-3xl sm:rounded-3xl max-h-[70vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-zinc-800 shrink-0">
+                  <h3 className="text-base font-bold text-white">Coupons for this plan</h3>
+                  <button onClick={() => setCouponSheet(false)} aria-label="Close" className="p-1 text-zinc-400 cursor-pointer"><X className="w-5 h-5" /></button>
+                </div>
+                <div className="overflow-y-auto px-5 py-4 space-y-3">
+                  {couponMsg && couponMsg.type === 'error' && <p className="text-xs text-rose-400">{couponMsg.text}</p>}
+                  {myCoupons === null ? (
+                    <div className="h-16 rounded-2xl bg-zinc-900 animate-pulse" />
+                  ) : usable.length === 0 ? (
+                    <p className="text-sm text-zinc-400 text-center py-4">You have no coupon for this plan right now.</p>
+                  ) : usable.map((c) => {
+                    const off = Math.round(base * c.discountPercent / 100);
+                    const isApplied = appliedCoupon?.code === c.code;
+                    return (
+                      <div key={c.id} className="flex items-center gap-3 p-3 rounded-2xl bg-zinc-900 border border-zinc-800">
+                        <div className="w-11 h-11 rounded-full p-[2px] shrink-0 bg-[linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)]">
+                          <div className="w-full h-full rounded-full bg-zinc-900 flex items-center justify-center text-xs font-extrabold text-white">{c.discountPercent}%</div>
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-bold text-white truncate">{c.title}</p>
+                          <p className="text-xs text-emerald-400 truncate">You save {off.toLocaleString()} noobs</p>
+                        </div>
+                        {isApplied ? (
+                          <button onClick={() => { setAppliedCoupon(null); setCouponInput(''); }} className="h-9 px-4 rounded-lg bg-zinc-800 text-white text-xs font-bold cursor-pointer shrink-0">Remove</button>
+                        ) : (
+                          <button onClick={() => applyListed(c)} disabled={applyingId !== null} className="h-9 px-4 rounded-lg bg-[#0095f6] text-white text-xs font-bold cursor-pointer disabled:opacity-50 shrink-0">
+                            {applyingId === c.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Apply'}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                  <div className="pt-1">
+                    <p className="text-xs font-semibold text-zinc-400 mb-1.5">Have a code?</p>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        placeholder="Enter coupon code"
+                        value={couponInput}
+                        onChange={(e) => { setCouponInput(e.target.value); setCouponMsg(null); }}
+                        onKeyDown={(e) => { if (e.key === 'Enter' && couponInput.trim()) { void handleApplyCoupon().then(() => setCouponSheet(false)); } }}
+                        className="flex-1 min-w-0 w-0 h-10 bg-zinc-900 border border-zinc-800 rounded-xl px-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600 font-mono"
+                      />
+                      <button onClick={() => { void handleApplyCoupon(); }} disabled={!couponInput.trim() || checkingCoupon} className="h-10 px-4 rounded-xl bg-zinc-800 text-white text-sm font-bold cursor-pointer disabled:opacity-40 shrink-0">{checkingCoupon ? '...' : 'Apply'}</button>
+                    </div>
+                    {couponMsg && couponMsg.type === 'success' && <p className="text-xs text-emerald-400 mt-1.5">{couponMsg.text}</p>}
+                  </div>
+                </div>
               </div>
             </div>
           );

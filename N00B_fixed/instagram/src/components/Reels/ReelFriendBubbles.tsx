@@ -6,21 +6,21 @@ import type { ReelFriend } from '../../services/supabaseApi';
 // Instagram's "friend activity" on a reel: up to 3 small floating profile bubbles, each with a tiny heart (liked) or repost badge. Only people you follow.
 // Tap a bubble to see who it is and what they did. Nothing shows when nobody you follow has reacted.
 const cache = new Map<string, ReelFriend[]>();
-export const ReelFriendBubbles: React.FC<{ reelId: string; onOpenProfile: (id: string) => void }> = ({ reelId, onOpenProfile }) => {
-  const [friends, setFriends] = useState<ReelFriend[]>(cache.get(reelId) || []);
+export const ReelFriendBubbles: React.FC<{ reelId: string; onOpenProfile: (id: string) => void; kind?: 'reel' | 'post'; className?: string }> = ({ reelId, onOpenProfile, kind = 'reel', className = 'mb-2.5' }) => {
+  const [friends, setFriends] = useState<ReelFriend[]>(cache.get(kind + reelId) || []);
   const [open, setOpen] = useState<string | null>(null);
   useEffect(() => {
     setOpen(null);
-    if (cache.has(reelId)) { setFriends(cache.get(reelId)!); return; }
+    if (cache.has(kind + reelId)) { setFriends(cache.get(kind + reelId)!); return; }
     setFriends([]);
     let alive = true;
-    void fetchReelFriendActivity(reelId).then((f) => { cache.set(reelId, f); if (alive) setFriends(f); });
+    void fetchReelFriendActivity(reelId, kind as 'reel' | 'post').then((f) => { cache.set(kind + reelId, f); if (alive) setFriends(f); });
     return () => { alive = false; };
-  }, [reelId]);
+  }, [reelId, kind]);
   if (!friends.length) return null;
   const sel = friends.find((f) => f.id === open);
   return (
-    <div className="mb-2.5 pointer-events-auto" data-testid="reel-friend-bubbles">
+    <div className={`${className} pointer-events-auto`} data-testid="reel-friend-bubbles">
       <div className="flex items-end">
         {friends.map((f, i) => (
           <button

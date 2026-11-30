@@ -7,6 +7,7 @@ const sql = read('supabase/migrations/20261130000001_reel_friend_activity.sql'),
 check(/join public\.follows f on f\.follower_id = auth\.uid\(\)/.test(sql) && /can_view_author/.test(sql) && /limit 3/.test(sql), 'only people you follow, only if visible, at most 3');
 check(/reel_likes/.test(sql) && /public\.reposts/.test(sql), 'likes and reposts both count');
 check(/data-testid="reel-friend-bubbles"/.test(b) && /rv-bubble/.test(b) && /Repeat2/.test(b) && /Heart/.test(b), 'floating bubbles with a heart or repost badge');
+check(/<ReelFriendBubbles kind="post"/.test(read("src/components/Feed/PostCard.tsx")) && /post_friend_activity/.test(read("supabase/migrations/20261130000002_post_friend_activity.sql")), "the same bubbles float on Home posts");
 check(/<ReelFriendBubbles/.test(rv) && /isCur &&/.test(rv.slice(rv.indexOf('<ReelFriendBubbles') - 20, rv.indexOf('<ReelFriendBubbles'))), 'shown on the reel you are watching');
 check(/aria-modal="true"/.test(tr) && /You're in sleep mode/.test(tr) && /data-testid="time-reminder-ok"/.test(tr), 'time reminder is a centred frosted dialog with one big OK');
 console.log(`\n${passed} passed, ${failed} failed`);

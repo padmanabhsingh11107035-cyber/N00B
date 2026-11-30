@@ -7369,9 +7369,9 @@ export async function adminModerationTest(text: string, opts?: { imageUrl?: stri
 
 // Instagram-style friend activity on a reel: up to 3 people you follow who liked or reposted it. Empty when the function is not installed yet.
 export interface ReelFriend { id: string; username: string; avatar: string; kind: 'like' | 'repost' }
-export async function fetchReelFriendActivity(reelId: string): Promise<ReelFriend[]> {
+export async function fetchReelFriendActivity(id: string, kind: 'reel' | 'post' = 'reel'): Promise<ReelFriend[]> {
   try {
-    const rows = (await rpc<any[]>('reel_friend_activity', { p_reel: reelId })) || [];
+    const rows = (await rpc<any[]>(kind === 'post' ? 'post_friend_activity' : 'reel_friend_activity', kind === 'post' ? { p_post: id } : { p_reel: id })) || [];
     return rows.slice(0, 3).map((r) => ({ id: r.id, username: r.username, avatar: resolveMedia(r.avatar), kind: r.kind === 'repost' ? 'repost' : 'like' }));
   } catch { return []; }
 }

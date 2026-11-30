@@ -61,8 +61,8 @@ export const CouponsModal: React.FC<CouponsModalProps> = ({ currentUser, onClose
   return (
     <div className="fixed inset-0 z-[110] bg-black flex flex-col animate-in fade-in duration-200" data-testid="coupons-page">
       {/* Header: back arrow, centred title, one hairline (the Instagram top bar) */}
-      <div className="relative flex items-center justify-center h-12 border-b border-zinc-800 shrink-0 pt-[env(safe-area-inset-top)] box-content">
-        <button onClick={onClose} aria-label="Back" className="absolute left-2 top-1/2 -translate-y-1/2 mt-[calc(env(safe-area-inset-top)/2)] p-2 rounded-full active:bg-white/10 text-white cursor-pointer">
+      <div className="relative flex items-center justify-center h-12 border-b border-zinc-800 shrink-0">
+        <button onClick={onClose} aria-label="Back" className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full active:bg-white/10 text-white cursor-pointer">
           <ArrowLeft className="w-6 h-6" />
         </button>
         <h1 className="text-base font-bold text-white">Coupons</h1>

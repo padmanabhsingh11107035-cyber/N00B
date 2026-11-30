@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ProReceipt, type ProReceiptData } from './ProReceipt';
 import { ProMetalCard } from './ProMetalCard';
 import { TIER_LOOK } from './proCardLook';
-import { X, ArrowLeft, Check, Crown, Loader2, RefreshCw, HeartHandshake, Search, Timer, Wallet, Ticket } from 'lucide-react';
+import { X, ArrowLeft, ChevronRight, Check, Crown, Loader2, RefreshCw, HeartHandshake, Search, Timer, Wallet, Ticket } from 'lucide-react';
 import { User } from '../../types';
 import { fetchMyCoupons, redeemCouponCode, upgradeProTier, toggleProAutoRenew, requestProPayment, fetchMySentPaymentRequests, cancelPaymentRequest, fetchCurrentUser } from '../../services/api';
 import type { SentPaymentRequest, Coupon } from '../../services/api';
@@ -275,8 +275,8 @@ export const ProFeaturesModal: React.FC<ProFeaturesModalProps> = ({ currentUser,
       {receipt && <ProReceipt receipt={receipt} onDone={() => setReceipt(null)} />}
 
       {/* Top bar: back arrow, centred title, one hairline (the Instagram top bar) */}
-      <div className="relative flex items-center justify-center h-12 border-b border-zinc-800 shrink-0 pt-[env(safe-area-inset-top)] box-content">
-        <button onClick={onClose} aria-label="Back" className="absolute left-2 top-1/2 -translate-y-1/2 mt-[calc(env(safe-area-inset-top)/2)] p-2 rounded-full active:bg-white/10 text-white cursor-pointer">
+      <div className="relative flex items-center justify-center h-12 border-b border-zinc-800 shrink-0">
+        <button onClick={onClose} aria-label="Back" className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full active:bg-white/10 text-white cursor-pointer">
           <ArrowLeft className="w-6 h-6" />
         </button>
         <h2 className="text-base font-bold text-white">Unlock Pro Features</h2>
@@ -306,10 +306,10 @@ export const ProFeaturesModal: React.FC<ProFeaturesModalProps> = ({ currentUser,
                 role="tab"
                 aria-selected={billing === b}
                 onClick={() => setBilling(b)}
-                className={`flex-1 h-10 rounded-lg text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${billing === b ? 'bg-zinc-700 text-white' : 'text-zinc-400'}`}
+                className={`flex-1 min-w-0 h-10 rounded-lg text-sm font-bold whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${billing === b ? 'bg-zinc-700 text-white' : 'text-zinc-400'}`}
               >
                 {b === 'monthly' ? 'Monthly' : 'Yearly'}
-                {b === 'yearly' && <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full" style={{ background:'#fbbf24', color:'#3b2a00' }}>Save 17%</span>}
+                {b === 'yearly' && <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full whitespace-nowrap leading-none" style={{ background:'#fbbf24', color:'#3b2a00' }}>Save 17%</span>}
               </button>
             ))}
           </div>
@@ -363,14 +363,14 @@ export const ProFeaturesModal: React.FC<ProFeaturesModalProps> = ({ currentUser,
                   <span className="w-11 h-7 rounded-md shrink-0 shadow-inner" style={{ background: TIER_LOOK[tier.id].bg }} aria-hidden="true" />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
-                      <span className="text-[15px] font-bold text-white">{tier.name}</span>
+                      <span className="text-[15px] font-bold text-white truncate">{tier.name}</span>
                       {isCurrentTier && <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#0095f6] text-white">YOUR PLAN</span>}
                     </span>
                     <span className="block text-xs text-zinc-400 truncate">{tier.perks[0]}</span>
                   </span>
                   <span className="text-right shrink-0">
-                    <span className="block text-[15px] font-extrabold text-white tabular-nums">{compact(price.display)}</span>
-                    <span className="block text-[11px] text-zinc-400">noobs{price.suffix}</span>
+                    <span className="block text-[15px] font-extrabold text-white tabular-nums whitespace-nowrap">{compact(price.display)}</span>
+                    <span className="block text-[11px] text-zinc-400 whitespace-nowrap">noobs{price.suffix}</span>
                   </span>
                 </button>
               );
@@ -423,8 +423,8 @@ export const ProFeaturesModal: React.FC<ProFeaturesModalProps> = ({ currentUser,
 
       {/* The bar that stays at the bottom: what you chose, and the one button */}
       <div className="shrink-0 border-t border-zinc-800 bg-black px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="max-w-xl mx-auto flex items-center gap-4">
-          <div className="min-w-0">
+        <div className="max-w-xl mx-auto flex items-center gap-3">
+          <div className="min-w-0 flex-1">
             <p className="text-sm font-bold text-white truncate">{sel.name} · {word}</p>
             <p className="text-xs text-zinc-400 tabular-nums">{compact(selPrice.display)} noobs{selPrice.suffix}</p>
           </div>
@@ -432,86 +432,109 @@ export const ProFeaturesModal: React.FC<ProFeaturesModalProps> = ({ currentUser,
             onClick={() => { setPurchaseMsg(null); setPayTier(sel); }}
             disabled={selCurrent}
             data-testid="pro-choose"
-            className="ml-auto h-12 px-8 rounded-xl bg-[#0095f6] text-white text-sm font-extrabold cursor-pointer disabled:bg-zinc-700 disabled:text-zinc-400 disabled:cursor-not-allowed active:scale-[0.98] transition-transform"
+            className="shrink-0 h-12 px-5 rounded-xl whitespace-nowrap bg-[#0095f6] text-white text-sm font-extrabold cursor-pointer disabled:bg-zinc-700 disabled:text-zinc-400 disabled:cursor-not-allowed active:scale-[0.98] transition-transform"
           >
             {selCurrent ? 'Current Plan' : `Choose ${sel.name}`}
           </button>
         </div>
       </div>
 
-        {/* Payment methods: opened by "Subscribe" */}
+        {/* Confirm order: a full page (below the clock on an iPhone, the whole screen on Android) */}
         {payTier && (() => {
           const price = priceFor(payTier);
           const enough = myPoints >= price.display;
           const busy = subscribingTier === payTier.id;
-          const word = billing === 'yearly' ? 'Yearly' : 'Monthly';
+          const discount = price.base - price.display;
           return (
-            <div className="fixed inset-0 z-[110] bg-black/80 flex items-end sm:items-center justify-center p-3" onClick={() => { if (!busy) setPayTier(null); }}>
-              <div className="w-full max-w-md bg-zinc-950 border border-zinc-800 rounded-3xl p-5 space-y-3 max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-                <div className="flex items-center justify-between">
-                  <h3 className="text-base font-bold text-white">Confirm order</h3>
-                  <button onClick={() => setPayTier(null)} disabled={busy} className="text-zinc-400 hover:text-white cursor-pointer"><X className="w-5 h-5" /></button>
-                </div>
+            <div className="fixed inset-0 z-[110] bg-black flex flex-col" data-testid="pay-page">
+              <div className="relative flex items-center justify-center h-12 border-b border-zinc-800 shrink-0">
+                <button onClick={() => { if (!busy) setPayTier(null); }} aria-label="Back" className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full active:bg-white/10 text-white cursor-pointer"><ArrowLeft className="w-6 h-6" /></button>
+                <h3 className="text-base font-bold text-white">Confirm order</h3>
+              </div>
 
-                <div className="rounded-[18px] p-3.5 h-24 flex flex-col justify-between relative overflow-hidden shadow-lg" style={{ background: TIER_LOOK[payTier.id].bg, color: TIER_LOOK[payTier.id].ink }} data-testid="pay-card">
-                  <span className="text-lg font-black tracking-[0.18em] leading-none">NOOB</span>
-                  <span className="text-[11px] font-extrabold tracking-wider opacity-80">NOOB PRO · {payTier.name.toUpperCase()}</span>
-                </div>
-                <div className="p-3 rounded-2xl bg-zinc-900/60 border border-zinc-800 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-white">NOOB Pro {payTier.name} · {word.toLowerCase()}</p>
-                    <p className="text-[10px] text-zinc-400">Reload {word}: {reloadOn ? 'on' : 'off'}</p>
+              <div className="flex-1 overflow-y-auto">
+                <div className="max-w-xl w-full mx-auto px-4 py-5 space-y-4">
+                  {/* what you are buying */}
+                  <div className="rounded-2xl p-4 h-28 flex flex-col justify-between relative overflow-hidden" style={{ background: TIER_LOOK[payTier.id].bg, color: TIER_LOOK[payTier.id].ink }} data-testid="pay-card">
+                    <span className="text-xl font-black tracking-[0.2em] leading-none">NOOB</span>
+                    <span className="text-xs font-extrabold tracking-wider opacity-80">NOOB PRO · {payTier.name.toUpperCase()}</span>
                   </div>
-                  <div className="text-right shrink-0">
-                    {appliedCoupon && <span className="text-[10px] text-zinc-500 line-through block">{price.base.toLocaleString()}</span>}
-                    <span className="text-sm font-black text-white">{price.display.toLocaleString()}</span>
-                    <span className="text-[10px] text-zinc-400 ml-1">noobs{price.suffix}</span>
+
+                  {/* the sum */}
+                  <div className="rounded-2xl bg-zinc-900 border border-zinc-800 divide-y divide-zinc-800">
+                    <div className="flex items-center justify-between gap-3 px-4 py-3">
+                      <span className="text-sm text-zinc-400">Plan</span>
+                      <span className="text-sm font-semibold text-white text-right">{payTier.name} · {word}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-3 px-4 py-3">
+                      <span className="text-sm text-zinc-400">Auto-renew</span>
+                      <span className="text-sm font-semibold text-white">{reloadOn ? 'On' : 'Off'}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-3 px-4 py-3">
+                      <span className="text-sm text-zinc-400">Price</span>
+                      <span className="text-sm font-semibold text-white tabular-nums text-right">{price.base.toLocaleString()}</span>
+                    </div>
+                    {appliedCoupon && (
+                      <div className="flex items-center justify-between gap-3 px-4 py-3">
+                        <span className="text-sm text-emerald-400 min-w-0 truncate">Coupon {appliedCoupon.code} ({appliedCoupon.percent}% off)</span>
+                        <span className="text-sm font-semibold text-emerald-400 tabular-nums text-right">-{discount.toLocaleString()}</span>
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between gap-3 px-4 py-3.5">
+                      <span className="text-base font-bold text-white">Total</span>
+                      <span className="text-right">
+                        <span className="text-base font-extrabold text-white tabular-nums">{price.display.toLocaleString()}</span>
+                        <span className="block text-xs text-zinc-400">noobs{price.suffix}</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  {purchaseMsg && purchaseMsg.type === 'error' && (
+                    <p className="p-3 rounded-xl text-sm font-semibold text-center bg-rose-500/10 text-rose-400 border border-rose-500/30">{purchaseMsg.text}</p>
+                  )}
+
+                  {/* ways to pay */}
+                  <p className="text-sm font-bold text-white pt-1">Payment</p>
+                  <div className="rounded-2xl bg-zinc-900 border border-zinc-800 divide-y divide-zinc-800">
+                    <div className="flex items-center gap-3 px-4 py-3.5">
+                      <Wallet className="w-5 h-5 text-[#0095f6] shrink-0" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-bold text-white">My Wallet</span>
+                        <span className="block text-xs text-zinc-400">{myPoints.toLocaleString()} noobs{enough ? '' : ` · ${(price.display - myPoints).toLocaleString()} more needed`}</span>
+                      </span>
+                      <span className={`text-xs font-bold shrink-0 ${enough ? 'text-emerald-400' : 'text-rose-400'}`}>{enough ? 'Enough' : 'Not enough'}</span>
+                    </div>
+                    <button type="button" onClick={openCoupons} data-testid="pay-coupons" className="w-full flex items-center gap-3 px-4 py-3.5 text-left cursor-pointer active:bg-zinc-800">
+                      <Ticket className="w-5 h-5 text-[#0095f6] shrink-0" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-bold text-white">Coupons</span>
+                        <span className="block text-xs text-zinc-400 truncate">{appliedCoupon ? `${appliedCoupon.code} applied: ${appliedCoupon.percent}% off` : 'See the coupons you can use on this plan'}</span>
+                      </span>
+                      <span className="text-sm font-bold text-[#0095f6] shrink-0">{appliedCoupon ? 'Change' : 'View'}</span>
+                    </button>
+                    <button type="button" onClick={() => openAsk(payTier)} className="w-full flex items-center gap-3 px-4 py-3.5 text-left cursor-pointer active:bg-zinc-800">
+                      <HeartHandshake className="w-5 h-5 text-amber-400 shrink-0" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-bold text-white">Ask a friend to pay</span>
+                        <span className="block text-xs text-zinc-400">They pay all of it, or only what you are missing.</span>
+                      </span>
+                      <ChevronRight className="w-5 h-5 text-zinc-500 shrink-0" />
+                    </button>
                   </div>
                 </div>
+              </div>
 
-                {purchaseMsg && purchaseMsg.type === 'error' && (
-                  <p className="p-2.5 rounded-xl text-xs font-semibold text-center bg-rose-500/10 text-rose-400 border border-rose-500/30">{purchaseMsg.text}</p>
-                )}
-
-                {/* 1. Wallet */}
-                <div className="p-3.5 rounded-2xl bg-zinc-900/60 border border-zinc-800 space-y-2">
-                  <div className="flex items-center gap-2"><Wallet className="w-4 h-4 text-noob" /><span className="text-xs font-bold text-white">Pay from my Wallet</span></div>
-                  <p className="text-[11px] text-zinc-400">
-                    Your Wallet has <span className="text-white font-bold">{myPoints.toLocaleString()}</span> noobs.
-                    {enough ? '' : ` You need ${(price.display - myPoints).toLocaleString()} more — use a coupon or ask a friend below.`}
-                  </p>
+              <div className="shrink-0 border-t border-zinc-800 bg-black px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                <div className="max-w-xl mx-auto">
                   <button
                     onClick={() => handleSubscribe(payTier)}
                     disabled={!enough || busy}
-                    className="w-full py-3 rounded-xl bg-[#0095f6] text-white text-sm font-extrabold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2"
+                    className="w-full h-12 rounded-xl whitespace-nowrap bg-[#0095f6] text-white text-sm font-extrabold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2 active:scale-[0.99] transition-transform"
                   >
-                    {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : `Pay ${price.display.toLocaleString()} noobs`}
+                    {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : `Pay ${compact(price.display)} noobs`}
                   </button>
+                  {!enough && <p className="text-xs text-zinc-400 text-center mt-2">Not enough noobs in your Wallet. Use a coupon or ask a friend.</p>}
                 </div>
-
-                {/* 2. Coupons: opens the picker */}
-                <button
-                  type="button"
-                  onClick={openCoupons}
-                  data-testid="pay-coupons"
-                  className="w-full p-3.5 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center gap-3 text-left cursor-pointer active:bg-zinc-800"
-                >
-                  <Ticket className="w-5 h-5 text-[#0095f6] shrink-0" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-bold text-white">Coupons</span>
-                    <span className="block text-xs text-zinc-400 truncate">{appliedCoupon ? `${appliedCoupon.code} applied: ${appliedCoupon.percent}% off` : 'See the coupons you can use on this plan'}</span>
-                  </span>
-                  <span className="text-sm font-bold text-[#0095f6] shrink-0">{appliedCoupon ? 'Change' : 'View'}</span>
-                </button>
-
-                {/* 3. Ask a friend */}
-                <button
-                  onClick={() => openAsk(payTier)}
-                  className="w-full p-3.5 rounded-2xl text-left bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 cursor-pointer flex items-center gap-2.5"
-                >
-                  <HeartHandshake className="w-4 h-4 text-amber-300 shrink-0" />
-                  <span className="text-xs font-bold text-amber-300">Ask a friend to pay<span className="block text-[10px] font-normal text-zinc-400">They pay all of it, or only the noobs you are missing.</span></span>
-                </button>
               </div>
             </div>
           );

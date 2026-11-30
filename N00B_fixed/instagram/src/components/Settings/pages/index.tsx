@@ -14,6 +14,7 @@ import { NotepadPage } from './notepad';
 import { AppLockPage } from './lock';
 import { AppIconPage } from './appicon';
 import { NotBackPage } from './notback';
+import { EmailsPage } from './emails';
 
 // Every page of "Settings and activity", by name. All of them come in the same file as the hub, so tapping a row opens its page at once (nothing is fetched first); the
 // hub itself is loaded in the background while the profile is on screen (ProfileView). The hub shows a row only when its page is in this list (registry.ts), and
@@ -44,6 +45,7 @@ export const PAGES: Record<string, PageComponent> = {
   time: TimePage,
   searches: SearchesPage,
   notifications: NotificationsPage,
+  emails: EmailsPage,
   // who can see your content
   privacy: PrivacyPage,
   'close-friends': CloseFriendsPage,

@@ -1,7 +1,7 @@
 import {
   Activity, AtSign, Archive, Ban, BarChart3, Bell, Bookmark, BadgeCheck, Briefcase, Calculator, Clock, Crown, Download, Eye, EyeOff, Globe, HeartOff,
   Hourglass, Image as ImageIcon, Info, Languages, LifeBuoy, Link2, Lock, LogOut, MessageCircle, MessageSquare, Package, Repeat2, ScanFace, ScanLine, ShieldCheck, ShieldAlert,
-  RefreshCw, SlidersHorizontal, Smartphone, Sparkles, StickyNote, Star, UserCheck, UserCog, UserPlus, UserX, Video, Wallet, Accessibility, Share2, Users, VolumeX, Receipt, AudioLines, UserRound } from 'lucide-react';
+  Mail, RefreshCw, SlidersHorizontal, Smartphone, Sparkles, StickyNote, Star, UserCheck, UserCog, UserPlus, UserX, Video, Wallet, Accessibility, Share2, Users, VolumeX, Receipt, AudioLines, UserRound } from 'lucide-react';
 import type React from 'react';
 import type { SettingsActions, SettingsContext } from './types';
 import { getListCount } from '../../services/settingsApi';
@@ -51,6 +51,7 @@ export const ROWS: RowDef[] = [
   { id: 'archive', section: 'How you use NOOB', label: 'Archive', icon: Archive, page: 'archive', keywords: 'archived posts stories old' },
   { id: 'activity', section: 'How you use NOOB', label: 'Your activity', icon: Activity, page: 'activity', keywords: 'likes comments time spent history interactions' },
   { id: 'notifications', section: 'How you use NOOB', label: 'Notifications', icon: Bell, page: 'notifications', keywords: 'push alerts pause quiet mute likes comments follows noobs messages' },
+  { id: 'emails', section: 'How you use NOOB', label: 'Emails', icon: Mail, page: 'emails', keywords: 'email unsubscribe updates reminders newsletter mail stop' },
   { id: 'time', section: 'How you use NOOB', label: 'Time management', icon: Clock, page: 'time', keywords: 'daily limit sleep mode reminder screen time minutes' },
 
   // ---------------------------------------------------------------- Your insights and tools

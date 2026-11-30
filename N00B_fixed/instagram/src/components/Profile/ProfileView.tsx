@@ -138,6 +138,8 @@ import { ShareToChatModal } from './ShareToChatModal';
 import { ProfileQrModal } from './ProfileQrModal';
 import type { SettingsContext } from '../Settings/types';
 import { LoadingPage } from '../Common/LoadingPages';
+import { importWithRetry } from '../../utils/lazyRetry';
+import { ErrorBoundary } from '../ErrorBoundary';
 import { LazyVideo } from '../Common/LazyVideo';
 import { openReportProblem } from '../Common/ReportProblemSheet';
 
@@ -146,12 +148,12 @@ import { openReportProblem } from '../Common/ReportProblemSheet';
 // the same underlying chunk, so this doesn't double-load anything.
 const CustomerSupportModal = React.lazy(() => import('../Support/CustomerSupportModal').then((m) => ({ default: m.CustomerSupportModal })));
 const AvatarPicker = React.lazy(() => import('../Avatars/AvatarPicker'));
-const SettingsHub = React.lazy(() => import('../Settings/SettingsHub').then((m) => ({ default: m.SettingsHub })));
+const SettingsHub = React.lazy(() => importWithRetry(() => import('../Settings/SettingsHub')).then((m) => ({ default: m.SettingsHub })));
 const AdminControlModal = React.lazy(() => import('../Modals/AdminControlModal').then((m) => ({ default: m.AdminControlModal })));
 // While a window that is loaded on demand arrives: NOOB's burger, for exactly as long as it takes (no minimum, no maximum time).
 const LazyFallback: React.FC = () => <LoadingPage />;
 // Settings and activity is fetched in the background while the profile is on screen, so the three dots open it at once.
-const preloadSettingsHub = () => { void import('../Settings/SettingsHub'); };
+const preloadSettingsHub = () => { importWithRetry(() => import('../Settings/SettingsHub')).catch(() => undefined); };
 
 interface ProfileViewProps {
   currentUser: User;
@@ -1794,9 +1796,20 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
       {/* "Settings and activity": the full page the three dots open on your own profile. Every row either opens one of its own pages or one of the windows below. */}
       {showSettingsHub && isOwnProfile && (
-        <React.Suspense fallback={<LazyFallback />}>
-          <SettingsHub ctx={settingsContext} onClose={closeSettingsHub} />
-        </React.Suspense>
+        <ErrorBoundary
+          fallback={
+            <div className="fixed inset-0 z-[200] bg-black flex flex-col items-center justify-center gap-4 p-8 text-center" role="alert" data-testid="settings-load-failed">
+              <p className="text-lg font-bold text-white">Settings could not load</p>
+              <p className="text-sm text-zinc-400 max-w-xs">Your connection may have dropped for a moment. Your account and data are safe.</p>
+              <button onClick={() => window.location.reload()} className="h-11 px-6 rounded-xl bg-[#0095f6] text-white text-sm font-bold cursor-pointer">Try again</button>
+              <button onClick={closeSettingsHub} className="text-sm text-zinc-300 cursor-pointer">Close</button>
+            </div>
+          }
+        >
+          <React.Suspense fallback={<LazyFallback />}>
+            <SettingsHub ctx={settingsContext} onClose={closeSettingsHub} />
+          </React.Suspense>
+        </ErrorBoundary>
       )}
 
       {showSuggestionBox && (

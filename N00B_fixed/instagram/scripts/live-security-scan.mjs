@@ -14,12 +14,20 @@ const check = (cond, label, detail = '') => { if (cond) { passed++; console.log(
 console.log('Page security headers');
 const res = await fetch(SITE + '/', { redirect: 'manual', headers: SCAN_HEADERS });
 const h = (n) => res.headers.get(n) || '';
-check(res.status === 200, 'the site answers', `(status ${res.status})`);
-check(/max-age=\d{7,}/.test(h('strict-transport-security')) && /includeSubDomains/i.test(h('strict-transport-security')), 'HTTPS is forced (HSTS, long, all subdomains)');
-check(/default-src 'self'/.test(h('content-security-policy')) && /object-src 'none'/.test(h('content-security-policy')) && /frame-ancestors 'none'/.test(h('content-security-policy')), 'content security policy: own files only, no plug-ins, nobody can frame the site');
-check(!/script-src[^;]*'unsafe-inline'/.test(h('content-security-policy')) && !/script-src[^;]*'unsafe-eval'/.test(h('content-security-policy')), 'no inline or eval scripts allowed');
-check(h('x-content-type-options').toLowerCase() === 'nosniff' && h('x-frame-options').toUpperCase() === 'DENY', 'no sniffing, no clickjacking');
-check(/strict-origin/.test(h('referrer-policy')), 'the address of the page is not leaked to other sites');
+// GitHub's servers are challenged by Cloudflare's Bot Fight Mode (free plan: cannot be skipped by a rule). That is not a security problem of the site, so the page-header checks
+// are skipped with a note instead of failing every week; everything else below (old TLS, public files, email spoofing, Observatory grade) still runs. The same headers are also
+// checked on every push by scripts/guard.mjs.
+const challenged = res.status === 403 && (h('cf-mitigated') === 'challenge' || /cloudflare/i.test(h('server')));
+if (challenged) {
+  console.log('  note  Cloudflare challenged this scan (bot protection), so the page-header checks were skipped this time - not counted as a failure');
+} else {
+  check(res.status === 200, 'the site answers', `(status ${res.status})`);
+  check(/max-age=\d{7,}/.test(h('strict-transport-security')) && /includeSubDomains/i.test(h('strict-transport-security')), 'HTTPS is forced (HSTS, long, all subdomains)');
+  check(/default-src 'self'/.test(h('content-security-policy')) && /object-src 'none'/.test(h('content-security-policy')) && /frame-ancestors 'none'/.test(h('content-security-policy')), 'content security policy: own files only, no plug-ins, nobody can frame the site');
+  check(!/script-src[^;]*'unsafe-inline'/.test(h('content-security-policy')) && !/script-src[^;]*'unsafe-eval'/.test(h('content-security-policy')), 'no inline or eval scripts allowed');
+  check(h('x-content-type-options').toLowerCase() === 'nosniff' && h('x-frame-options').toUpperCase() === 'DENY', 'no sniffing, no clickjacking');
+  check(/strict-origin/.test(h('referrer-policy')), 'the address of the page is not leaked to other sites');
+}
 
 console.log('\nEncryption: old TLS versions must be refused');
 const oldTls = (v) => new Promise((resolve) => {

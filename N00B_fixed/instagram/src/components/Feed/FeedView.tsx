@@ -946,36 +946,33 @@ export const FeedView: React.FC<FeedViewProps> = ({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-[340px] p-4 rounded-3xl bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-950 border border-noob/40 shadow-2xl shadow-black/60">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-noob/20 border border-noob/30 flex items-center justify-center shrink-0">
-                <Coins className="w-4.5 h-4.5 text-noob" />
+          <div data-testid="bonus-offer-popup" className="w-full max-w-[320px] rounded-2xl bg-zinc-800 text-center overflow-hidden shadow-2xl shadow-black/60">
+            <div className="px-6 pt-6 pb-5">
+              <div className="mx-auto w-16 h-16 rounded-full p-[3px] bg-[linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)]">
+                <div className="w-full h-full rounded-full bg-zinc-800 flex items-center justify-center">
+                  <Coins className="w-7 h-7 text-white" />
+                </div>
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-[11px] text-zinc-400 font-semibold">You've been offered</p>
-                <p className="text-lg font-black text-noob leading-tight tracking-tight">
-                  {bonusOfferAmount.toLocaleString()} <span className="text-xs font-bold text-zinc-300">NOOB Points</span>
-                </p>
-              </div>
+              <p className="mt-3 text-sm text-zinc-400">You've been offered</p>
+              <p className="mt-0.5 text-2xl font-bold text-white leading-tight tracking-tight">{bonusOfferAmount.toLocaleString()}</p>
+              <p className="text-sm font-semibold text-white">NOOB Points</p>
+              <p className="mt-2 text-sm text-zinc-400 leading-snug">Post a Post, Reel or Video now and it's credited instantly.</p>
             </div>
-            <p className="text-[11px] text-zinc-400 mt-2">Post a Post, Reel or Video now and it's credited instantly.</p>
-            <div className="flex items-center gap-2 mt-3">
-              <button
-                onClick={() => {
-                  setIsEarnPointsBannerDismissed(true);
-                  onOpenPostCreation();
-                }}
-                className="flex-1 py-2 rounded-xl bg-noob text-black text-xs font-extrabold cursor-pointer hover:bg-noob/90 transition-colors"
-              >
-                Accept &amp; Post
-              </button>
-              <button
-                onClick={() => setIsEarnPointsBannerDismissed(true)}
-                className="px-4 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs font-bold cursor-pointer hover:text-white transition-colors"
-              >
-                Reject
-              </button>
-            </div>
+            <button
+              onClick={() => {
+                setIsEarnPointsBannerDismissed(true);
+                onOpenPostCreation();
+              }}
+              className="block w-full py-3 border-t border-zinc-700 text-sm font-bold text-[#0095f6] cursor-pointer active:bg-white/5"
+            >
+              Accept &amp; Post
+            </button>
+            <button
+              onClick={() => setIsEarnPointsBannerDismissed(true)}
+              className="block w-full py-3 border-t border-zinc-700 text-sm text-white cursor-pointer active:bg-white/5"
+            >
+              Reject
+            </button>
           </div>
         </div>
       )}

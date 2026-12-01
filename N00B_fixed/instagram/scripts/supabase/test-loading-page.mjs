@@ -101,7 +101,7 @@ for (const [p, step] of [['userP', 'account'], ['postsP', 'posts'], ['trayP', 's
 }
 check(/resetLoadProgress\(\);/.test(app) && /finishLoadProgress\(\);/.test(app), 'a new start-up resets the steps and the finished app completes them');
 check(/const \[user, pList, trayData, rList, notifRes\] = await Promise\.all\(\[userP, postsP, trayP, reelsP, notifP\]\);/.test(app) && /const earlyUser = await userP;/.test(app), 'the data logic is untouched (same promises, same Promise.all)');
-check(/if \(initialLoadFailed\) \{[\s\S]{0,200}<SystemPage kind="down" onRetry=\{loadInitialData\} \/>/.test(app), 'the failure page with its Retry button is unchanged');
+check(/if \(initialLoadFailed\) \{[\s\S]{0,200}<SystemPage kind="down" onRetry=\{loadInitialData\}/.test(app), 'the failure page with its Retry button is unchanged');
 
 section('7. House rules');
 const mine = [loader, css, qsrc, read('src/utils/loadProgress.ts'), read('src/components/Common/LoadingPages.tsx')].join('\n');

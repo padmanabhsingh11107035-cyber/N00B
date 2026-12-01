@@ -17,6 +17,8 @@ interface SystemPageProps {
   retryEverySeconds?: number;
   /** "not-found" shown over a page (a sign-in button that could not start): a button that simply closes it, in place of "Go back" */
   onClose?: () => void;
+  /** "down": the real reason the first load failed, in small grey text (so a problem on one phone can be told apart from a problem with NOOB) */
+  detail?: string;
 }
 
 const COPY: Record<SystemPageKind, { stamp: string; note: string; title: string; body: string }> = {
@@ -40,7 +42,7 @@ const COPY: Record<SystemPageKind, { stamp: string; note: string; title: string;
   }
 };
 
-export const SystemPage: React.FC<SystemPageProps> = ({ kind, onRetry, retryEverySeconds = 20, onClose }) => {
+export const SystemPage: React.FC<SystemPageProps> = ({ kind, onRetry, retryEverySeconds = 20, onClose, detail }) => {
   const c = COPY[kind];
   const [left, setLeft] = useState(retryEverySeconds);
   const [offline, setOffline] = useState(typeof navigator !== 'undefined' && navigator.onLine === false);
@@ -102,6 +104,7 @@ export const SystemPage: React.FC<SystemPageProps> = ({ kind, onRetry, retryEver
                   <span className="relative">Try again</span>
                 </button>
                 <p className="text-[11px] text-zinc-500" aria-live="polite" data-testid="system-countdown">Trying again by itself in {left}s</p>
+                {detail && <p className="text-[10px] text-zinc-600 break-words" data-testid="system-detail">{detail}</p>}
               </div>
             )}
           </div>

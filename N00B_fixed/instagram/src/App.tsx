@@ -529,6 +529,7 @@ export default function App() {
   // console.error — a logged-in user would see it as being signed out "for
   // no reason" and have no way to recover except guessing to reload.
   const [initialLoadFailed, setInitialLoadFailed] = useState(false);
+  const [loadFailReason, setLoadFailReason] = useState('');
 
   // Active Modals & Selected items
   const [activeStoryViewerIndex, setActiveStoryViewerIndex] = useState<number | null>(null);
@@ -1118,7 +1119,15 @@ export default function App() {
       setInitialLoadFailed(false);
       // Everything starts at once, but Home no longer waits for the slowest request: as soon as the signed-in account is known, the feed and story tray
       // it saw last time (utils/feedCache.ts, this account's own copy) are shown, and the fresh ones replace them when they arrive.
-      const userP = loadSignedInUser(); // a failed request is an error (Retry screen), not "logged out"
+      // a failed request is an error (Retry screen), not "logged out". It is asked up to 3 times first: on a phone's mobile network one dropped or slow answer is common
+      // and must not put the whole app on the "short break" page.
+      const userP = (async () => {
+        let lastErr: unknown;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try { return await loadSignedInUser(); } catch (e) { lastErr = e; if (attempt < 2) await new Promise((r) => window.setTimeout(r, 1500 * (attempt + 1))); }
+        }
+        throw lastErr;
+      })();
       const postsP = feedPager ? feedPager.first().catch(() => [] as Post[]) : fetchPosts();   // (paged: 40 posts; a failed request is an empty list, as with fetchPosts)
       const trayP = fetchHomeStoryTray();
       const reelsP = fetchReels();
@@ -1175,6 +1184,7 @@ export default function App() {
       }
     } catch (err) {
       console.error('Failed to load initial data:', err);
+      setLoadFailReason(String((err as { message?: string } | null)?.message || err || 'unknown').slice(0, 160));
       setInitialLoadFailed(true);
     } finally {
       setLoading(false);
@@ -1855,7 +1865,7 @@ export default function App() {
 
   if (initialLoadFailed) {
     // NOOB could not reach its servers: only the "short break" page is shown, and it tries again by itself
-    return <SystemPage kind="down" onRetry={loadInitialData} />;
+    return <SystemPage kind="down" onRetry={loadInitialData} detail={loadFailReason ? `Reason: ${loadFailReason}` : undefined} />;
   }
 
   // If no user is logged in, present the main Login / Sign Up Page

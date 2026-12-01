@@ -55,7 +55,7 @@ for (const f of ['src/components/Feed/PostCard.tsx', 'src/components/Feed/FeedVi
   check(/<SharePostSheet [^>]*currentUser=\{currentUser\} itemId=/.test(s) && !/SharePostToChatModal/.test(s), `${f.split('/').pop()} opens the new sheet`);
 }
 check(!fs.existsSync('src/components/Common/SharePostToChatModal.tsx'), 'the old two-step "Send in Chat" window is gone');
-check(reels.includes('<ReelFriendsStrip currentUser={currentUser} reelId={reel.id} />') && reels.indexOf('<ReelFriendBubbles') < reels.indexOf('<ReelFriendsStrip') && reels.indexOf('<ReelFriendsStrip') < reels.indexOf('rv-chips'), 'the faces float on the video of each reel, under the friend bubbles and above the Interested chips');
+check(!reels.includes('<ReelFriendsStrip') && !reels.includes('ReelFriendsStrip from'), 'the row of four faces is no longer on the Reels page (removed on request); the bubbles of people you follow still float');
 check(/topFriends\(friendsFromChats\(chats, currentUser\.id\), 4\)/.test(strip) && /sharedPostId: reelId, sharedPostType: 'reel'/.test(strip) && /if \(busy \|\| sent\[key\]\) return;/.test(strip), 'four faces; a tap sends the reel on the screen, once');
 
 {

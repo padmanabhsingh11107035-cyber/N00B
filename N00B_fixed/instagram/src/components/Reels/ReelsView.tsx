@@ -54,7 +54,6 @@ import { SharePostSheet } from '../Common/SharePostSheet';
 import { safeExternalUrl } from '../../utils/safeUrl';
 import { AdBanner } from '../Ads/AdBanner';
 import { ReelsAdHost } from '../Ads/ReelsAdHost';
-import { ReelFriendsStrip } from './ReelFriendsStrip';
 import { contentUrl } from '../../utils/routes';
 import confetti from 'canvas-confetti';
 import { useScreenshotAlert } from '../../utils/useScreenshotAlert';
@@ -1239,7 +1238,6 @@ export const ReelsView: React.FC<ReelsViewProps> = ({
           <div className="rv-scrim" aria-hidden="true" />
           <div className="rv-info absolute left-4 right-[72px] bottom-[26px] z-10 pointer-events-none [&_button]:pointer-events-auto [&_a]:pointer-events-auto text-white">
             {isCur && <ReelFriendBubbles reelId={reel.id} onOpenProfile={goToProfile} />}
-            {isCur && <div className="rv-strip relative pointer-events-auto"><ReelFriendsStrip currentUser={currentUser} reelId={reel.id} /></div>}
             {isCur && !own && (
               <div className="rv-chips pointer-events-auto">
                 <button type="button" data-testid="reel-chip-interested" onClick={(e) => { e.stopPropagation(); setInterest('reel', reel.id, 'yes'); setReelNote('Thanks. We will show you more reels like this.'); window.setTimeout(() => setReelNote(''), 2600); }}><CircleCheck className="w-4 h-4" /> Interested</button>

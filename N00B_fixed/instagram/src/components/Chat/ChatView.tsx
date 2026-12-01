@@ -575,23 +575,8 @@ export const ChatView: React.FC<ChatViewProps> = ({
 
   // Initial load
   useEffect(() => {
-    // 1. Instant optimistic restore from local persistence
-    try {
-      const cachedChats = localStorage.getItem(CACHE_KEY_CHATS);
-      const savedAt = Number(localStorage.getItem(CACHE_KEY_CHATS + '_at') || 0);
-      if (cachedChats && Date.now() - savedAt < CHATS_CACHE_FRESH_MS) {
-        const parsed = JSON.parse(cachedChats);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setConversations(parsed);
-          if (!activeChatIdRef.current) {
-            setActiveChatId(parsed[0].id);
-          }
-        }
-      }
-    } catch (e) {
-      // Ignore cache parse error
-    }
-
+    // The chat LIST is never drawn from a saved copy first: an old copy shows chats that are gone or changed, then jumps to the real list.
+    // The list shows grey placeholder rows until the real one arrives. The saved copy is only an offline fallback (see loadChats).
     loadChats();
     loadAllUsers();
 
@@ -746,9 +731,21 @@ export const ChatView: React.FC<ChatViewProps> = ({
   const chatRetryRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (chatRetryRef.current) clearTimeout(chatRetryRef.current); }, []);
   // A failed fetch (no session yet, a dropped connection, a slow server) never empties the list: what is on screen stays, and the list is asked for again (2, 4, 8 ... seconds).
+  // Offline fallback only: after two failed asks (no connection), the last saved list is better than an empty page. Only if saved in the last 10 minutes.
+  const restoreCachedChats = () => {
+    try {
+      const raw = localStorage.getItem(CACHE_KEY_CHATS);
+      const savedAt = Number(localStorage.getItem(CACHE_KEY_CHATS + '_at') || 0);
+      if (!raw || Date.now() - savedAt > CHATS_CACHE_FRESH_MS) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) setConversations((cur) => (cur.length ? cur : parsed));
+    } catch { /* no usable copy */ }
+  };
+
   const loadChats = async (attempt = 0): Promise<void> => {
     const data = await fetchChatsStrict();
     if (data === null) {
+      if (attempt === 2) restoreCachedChats();
       if (attempt < 8) {
         if (chatRetryRef.current) clearTimeout(chatRetryRef.current);
         chatRetryRef.current = setTimeout(() => { chatRetryRef.current = null; void loadChats(attempt + 1); }, Math.min(30000, 1500 * 2 ** attempt));

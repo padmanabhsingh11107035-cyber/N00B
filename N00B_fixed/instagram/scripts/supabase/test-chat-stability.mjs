@@ -19,7 +19,12 @@ check(app.includes("visitedTabs.current.tabs.add('feed')") && app.includes('(min
 const ml = read('src/components/Chat/MessagesList.tsx');
 check(cv.includes('useLayoutEffect(() => {\n    if (!activeChatId) return;') && cv.includes('setMessages(cached);') && cv.includes('setMessagesLoading(cached.length === 0)'), 'opening a chat swaps to that chat\'s own messages (or a skeleton) before drawing, never the previous chat\'s');
 check(cv.includes("prev.filter((m) => !m.chatId || m.chatId === currentActiveId)"), 'the live refresh only merges into the open chat\'s own messages');
-check(cv.includes('CHATS_CACHE_FRESH_MS') && cv.includes("CACHE_KEY_CHATS + '_at'") && !cv.includes('safeLocalStorageSet(CACHE_KEY_CHATS, safeJsonStringify(cacheSafeChats(realChats)))'), 'a saved chat list older than 10 minutes is not drawn (no stale list flashing, then jumping)');
+check(cv.includes('const restoreCachedChats') && cv.includes('if (attempt === 2) restoreCachedChats();') && !cv.includes('setActiveChatId(parsed[0].id)') && ml.includes('{chatsLoaded && filteredFriendsWithoutChat.length > 0'), 'the chat list is never drawn from a saved copy first (placeholder rows until the real list arrives); the saved copy is only an offline fallback');
 check(ml.includes('data-testid="chats-skeleton"') && cv.includes('data-testid="chat-skeleton"'), 'skeleton rows / bubbles while a list or chat loads');
+const upd = read('src/components/Common/UpdateAvailableBanner.tsx'), updCss = read('src/components/Common/updateScreen.css');
+check(upd.includes('data-testid="update-screen"') && upd.includes('hardReload') && upd.includes('Later') && upd.includes('Refresh now'), 'the update page has Refresh now (reloads) and Later');
+check(updCss.includes('position: fixed; inset: 0') && updCss.includes('#F8CB46') && updCss.includes('safe-area-inset-bottom'), 'the update page is a full yellow screen on every device, inside the safe areas');
+const mcss = read('src/components/Chat/messagesList.css');
+check(ml.includes('data-testid="messages-wordmark"') && mcss.includes('noob-wordmark-mask.png') && mcss.includes('background-color: var(--head-ink') && fs.existsSync('public/brand/noob-wordmark-mask.png'), 'the Chat page title is the real NOOB logo letters with no box, black or white to suit the header colour');
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

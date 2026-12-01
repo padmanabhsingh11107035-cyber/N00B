@@ -100,3 +100,7 @@ html.phone-edge .msg-page { --msg-top: 10px; }
 @layer base {
   html .msg-page .msg-scroll { background: linear-gradient(to bottom, var(--head) 0, var(--head) 50%, var(--panel) 50%, var(--panel) 100%) !important; }
 }
+
+/* The page title: the real NOOB logo letters (public/brand/noob-wordmark-mask.png, the eyes are cut out of it), painted in the header's own readable colour: black on a light header, white on a dark one. */
+.msg-page .msg-wordmark { display: block; width: 114px; height: 32px; background-color: var(--head-ink, #fff);
+  -webkit-mask: url(/brand/noob-wordmark-mask.png) left center / contain no-repeat; mask: url(/brand/noob-wordmark-mask.png) left center / contain no-repeat; }

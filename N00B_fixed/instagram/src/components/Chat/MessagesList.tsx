@@ -185,8 +185,10 @@ export function MessagesList(p: MessagesListProps) {
           <div className="msg-head force-dark shrink-0 px-5 pb-[calc(20px+var(--msg-r))]" data-testid="messages-header">
             {/* title row: "Messages" with the number of chats; the menu (back, calls, new group, settings ...) is the three dots at the right */}
             <div className="flex items-end gap-2.5 h-[38px]">
-              <h1 className="min-w-0 text-[33px] leading-[38px] font-bold text-white tracking-[-0.5px]">
-                <span className="block truncate">Messages</span>
+              {/* the page title is the NOOB wordmark (the real NOOB logo letters, no box: black or white to suit the header colour), not the word "Messages" */}
+              <h1 className="min-w-0 leading-none" data-testid="messages-title">
+                <span className="sr-only">Messages</span>
+                <span className="msg-wordmark" aria-hidden="true" data-testid="messages-wordmark" />
               </h1>
               <span className="shrink-0 mb-[-5px] h-6 min-w-[26px] px-2.5 rounded-full bg-[var(--mint)] text-[#033b2a] text-[13px] leading-6 font-bold text-center tabular-nums">
                 {visibleConversations.length + friendsWithoutConversation.length}
@@ -345,7 +347,7 @@ export function MessagesList(p: MessagesListProps) {
 
           {/* Chat List Rows */}
           <div data-testid="messages-rows" className="pb-2">
-            {finalFilteredConversations.length === 0 && filteredFriendsWithoutChat.length === 0 && (
+            {finalFilteredConversations.length === 0 && (!chatsLoaded || filteredFriendsWithoutChat.length === 0) && (
               chatsLoaded ? (
               <div className="p-8 text-center text-zinc-500 text-sm space-y-2">
                 <MessageCircle className="w-8 h-8 text-zinc-600 mx-auto opacity-50" />
@@ -475,7 +477,7 @@ export function MessagesList(p: MessagesListProps) {
             })}
 
             {/* Direct Friends who don't have a chat thread yet */}
-            {filteredFriendsWithoutChat.length > 0 && (
+            {chatsLoaded && filteredFriendsWithoutChat.length > 0 && (
               <div className="px-[14px] pt-3 space-y-2">
                 <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5 px-1">
                   <UserCheck className="w-3.5 h-3.5 text-[var(--mint)]" /> Start a new chat ({filteredFriendsWithoutChat.length})

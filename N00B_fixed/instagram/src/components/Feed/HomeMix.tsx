@@ -11,6 +11,9 @@ import {
   uploadMediaFile,
   reportAnonMessage,
   adminRemoveAnonMessage,
+  fetchMyAnonPosts,
+  deleteMyAnonPost,
+  removeMyAnonPicture,
   fetchPolls,
   fetchLongVideos,
   fetchLiveStreams,
@@ -171,18 +174,65 @@ export const anonPicKeys = (m: AnonMessage): string[] => (m.mediaKeys && m.media
 export const ANON_MAX_PICS = 10;
 
 // The pictures of an anonymous post: one is shown plain; several are swiped sideways, with "2 / 5" in the corner and dots underneath.
-const AnonPics: React.FC<{ keys: string[] }> = ({ keys }) => {
+// Which anonymous posts are mine: asked in ONE request for all the cards that appear close together; the answer only ever concerns the caller's own posts.
+const mineKnown = new Set<string>();
+const mineAsked = new Set<string>();
+const minePending = new Set<string>();
+let mineTimer: ReturnType<typeof setTimeout> | null = null;
+const mineWaiters: Array<() => void> = [];
+function askMine(id: string): Promise<boolean> {
+  if (mineAsked.has(id)) return Promise.resolve(mineKnown.has(id));
+  minePending.add(id);
+  return new Promise((resolve) => {
+    mineWaiters.push(() => resolve(mineKnown.has(id)));
+    if (mineTimer) return;
+    mineTimer = setTimeout(() => {
+      mineTimer = null;
+      const ids = [...minePending]; minePending.clear();
+      const waiters = mineWaiters.splice(0);
+      void fetchMyAnonPosts(ids).then((mine) => { ids.forEach((i) => mineAsked.add(i)); mine.forEach((i) => mineKnown.add(i)); }).finally(() => waiters.forEach((w) => w()));
+    }, 30);
+  });
+}
+const useIsMyAnonPost = (id: string): boolean => {
+  const [mine, setMine] = useState(mineKnown.has(id));
+  useEffect(() => { let alive = true; void askMine(id).then((v) => { if (alive) setMine(v); }); return () => { alive = false; }; }, [id]);
+  return mine;
+};
+
+// The pictures of an anonymous post: one is shown plain; several are swiped sideways (one at a time, snapping), with "2 / 5" in the corner and dots underneath.
+// The author sees a small bin on each picture to delete just that one.
+const AnonPics: React.FC<{ keys: string[]; canRemove?: boolean; busy?: boolean; onRemovePic?: (key: string) => void }> = ({ keys, canRemove, busy, onRemovePic }) => {
   const [at, setAt] = useState(0);
+  const [armedKey, setArmedKey] = useState<string | null>(null);
+  const strip = useRef<HTMLDivElement>(null);
   const onScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
     const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
     if (i !== at) setAt(Math.min(keys.length - 1, Math.max(0, i)));
   };
-  if (keys.length === 1) return <img src={resolveMedia(keys[0])} alt="" loading="lazy" decoding="async" className="hm-pic" data-testid="home-anon-pic" />;
+  useEffect(() => { if (at > keys.length - 1) setAt(Math.max(0, keys.length - 1)); setArmedKey(null); }, [keys.length]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const bin = (k: string) => canRemove && onRemovePic ? (
+    <button type="button" disabled={busy} data-no-hit="1" className={`hm-pic-del ${armedKey === k ? 'is-warn' : ''}`} aria-label={armedKey === k ? 'Tap again to delete this picture' : 'Delete this picture'}
+      onClick={(e) => { e.stopPropagation(); if (armedKey === k) { setArmedKey(null); onRemovePic(k); } else { setArmedKey(k); window.setTimeout(() => setArmedKey((x) => (x === k ? null : x)), 3000); } }}>
+      <Trash2 className="w-4 h-4" aria-hidden="true" />{armedKey === k && <span>Tap again</span>}
+    </button>
+  ) : null;
+  if (keys.length === 1) return (
+    <div className="hm-pics-wrap" data-testid="home-anon-pics-one">
+      <img src={resolveMedia(keys[0])} alt="" loading="lazy" decoding="async" className="hm-pic" data-testid="home-anon-pic" />
+      {bin(keys[0])}
+    </div>
+  );
   return (
     <div className="hm-pics-wrap" data-testid="home-anon-pics">
-      <div className="hm-pics" onScroll={onScroll}>
-        {keys.map((k) => <img key={k} src={resolveMedia(k)} alt="" loading="lazy" decoding="async" className="hm-pic" data-testid="home-anon-pic" />)}
+      <div className="hm-pics" ref={strip} onScroll={onScroll}>
+        {keys.map((k) => (
+          <div key={k} className="hm-slide">
+            <img src={resolveMedia(k)} alt="" loading="lazy" decoding="async" className="hm-pic" data-testid="home-anon-pic" draggable={false} />
+            {bin(k)}
+          </div>
+        ))}
       </div>
       <span className="hm-pics-n" aria-hidden="true">{at + 1} / {keys.length}</span>
       <div className="hm-dots" aria-hidden="true">{keys.map((k, i) => <i key={k} className={i === at ? 'is-on' : ''} />)}</div>
@@ -332,7 +382,8 @@ const MixComments: React.FC<{ kind: MixKind; id: string; title: string; canManag
 
 export const AnonCard: React.FC<{ m: AnonMessage; currentUser: User | null; canManage: boolean; onRemoved: () => void }> = ({ m, currentUser, canManage, onRemoved }) => {
   const admin = isMainAdmin(currentUser);
-  const pics = anonPicKeys(m);
+  const [pics, setPics] = useState<string[]>(() => anonPicKeys(m));
+  const mine = useIsMyAnonPost(m.id);
   const [reporting, setReporting] = useState(false);
   const [reported, setReported] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -351,6 +402,19 @@ export const AnonCard: React.FC<{ m: AnonMessage; currentUser: User | null; canM
     setBusy(true);
     try { await adminRemoveAnonMessage(m.id, false); onRemoved(); } catch (e) { setNote(friendly(e, 'Could not remove it.')); } finally { setBusy(false); }
   };
+  const deleteWhole = async () => {
+    if (!press()) return;
+    setBusy(true);
+    try { await deleteMyAnonPost(m.id); onRemoved(); } catch (e) { setNote(friendly(e, 'Could not delete the post.')); } finally { setBusy(false); }
+  };
+  const deletePic = async (key: string) => {
+    setBusy(true);
+    try {
+      const r = await removeMyAnonPicture(m.id, key);
+      if (r.deleted) onRemoved();
+      else { setPics(r.mediaKeys); setNote('Picture deleted.'); }
+    } catch (e) { setNote(friendly(e, 'Could not delete the picture.')); } finally { setBusy(false); }
+  };
   return (
     <article className="hm-card hm-anon" data-testid="home-anon-card" aria-label="Anonymous thought">
       <header className="hm-head">
@@ -359,14 +423,16 @@ export const AnonCard: React.FC<{ m: AnonMessage; currentUser: User | null; canM
           <span className="hm-who">Anonymous</span>
           <span className="hm-sub">{pics.length ? 'Post' : 'Thought'} · {ago(m.createdAt)}</span>
         </span>
-        {admin
+        {mine
+          ? <button type="button" onClick={() => void deleteWhole()} disabled={busy} className={`hm-act ${armed ? 'is-warn' : ''}`} data-testid="anon-delete-post"><Trash2 className="w-3.5 h-3.5" aria-hidden="true" />{armed ? 'Tap again' : 'Delete post'}</button>
+          : admin
           ? <button type="button" onClick={() => void remove()} disabled={busy} className={`hm-act ${armed ? 'is-warn' : ''}`}><Trash2 className="w-3.5 h-3.5" aria-hidden="true" />{armed ? 'Tap again' : 'Remove'}</button>
           : reported
             ? <span className="hm-done"><Check className="w-3.5 h-3.5" aria-hidden="true" />Reported</span>
             : <button type="button" onClick={() => setReporting((v) => !v)} aria-expanded={reporting} aria-label="Report this thought" className="hm-ib"><Flag className="w-4 h-4" /></button>}
       </header>
       {/* drawn as plain text: nothing in it can run as HTML or script */}
-      {pics.length > 0 && <AnonPics keys={pics} />}
+      {pics.length > 0 && <AnonPics keys={pics} canRemove={mine} busy={busy} onRemovePic={(k) => void deletePic(k)} />}
       {m.body && <p className="hm-body whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{m.body}</p>}
       <MixBar kind="anon" id={m.id} title="An anonymous thought on NOOB" text={m.body ? m.body.slice(0, 140) : 'An anonymous post on NOOB'} url={funShareUrl({ feature: 'thought', target: m.id })} canManage={admin || canManage} onNote={setNote} />
       {reporting && (

@@ -7375,3 +7375,15 @@ export async function fetchReelFriendActivity(id: string, kind: 'reel' | 'post' 
     return rows.slice(0, 3).map((r) => ({ id: r.id, username: r.username, avatar: resolveMedia(r.avatar), kind: r.kind === 'repost' ? 'repost' : 'like' }));
   } catch { return []; }
 }
+
+// ---- Anonymous posts: the author deletes the whole post or one picture (the app never learns who anyone is; it only learns "this one is mine") ----
+export async function fetchMyAnonPosts(ids: string[]): Promise<string[]> {
+  try { const r = await rpc<string[]>('anon_my_posts', { p_ids: ids }); return Array.isArray(r) ? r : []; } catch { return []; }
+}
+export async function deleteMyAnonPost(id: string): Promise<void> {
+  await rpc('anon_post_delete', { p_id: id });
+}
+export async function removeMyAnonPicture(id: string, key: string): Promise<{ deleted: boolean; mediaKeys: string[] }> {
+  const r = await rpc<{ deleted?: boolean; mediaKeys?: string[] }>('anon_post_remove_media', { p_id: id, p_key: key });
+  return { deleted: !!r?.deleted, mediaKeys: Array.isArray(r?.mediaKeys) ? r.mediaKeys : [] };
+}

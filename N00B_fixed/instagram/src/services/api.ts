@@ -567,6 +567,9 @@ export {
   reportAnonMessage,
   fetchAnonMessagesAdmin,
   adminRemoveAnonMessage,
+  fetchMyAnonPosts,
+  deleteMyAnonPost,
+  removeMyAnonPicture,
   adminDismissAnonMessageReports,
   isAccountSuspended
 } from './supabaseApi';

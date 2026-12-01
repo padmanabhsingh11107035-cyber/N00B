@@ -321,7 +321,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
   const [inputText, setInputText] = useState('');
   // @mention: the text after an "@" that is being typed (null when no one is being mentioned), and where that "@" is
   const [mention, setMention] = useState<{ q: string; at: number } | null>(null);
-  const composerInputRef = useRef<HTMLInputElement>(null);
+  const composerInputRef = useRef<HTMLTextAreaElement>(null);
   // Why the last message could not be sent (shown above the message box for a few seconds).
   const [sendError, setSendError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -769,6 +769,15 @@ export const ChatView: React.FC<ChatViewProps> = ({
     }
   };
 
+  // Safety net: the same message can arrive by two routes at once (the send answer and the live update). One id is shown once.
+  useEffect(() => {
+    setMessages((prev) => {
+      const seen = new Set<string>();
+      const out = prev.filter((m) => (seen.has(m.id) ? false : (seen.add(m.id), true)));
+      return out.length === prev.length ? prev : out;
+    });
+  }, [messages]);
+
   // Fast live sync across all tabs & devices
   // The chat LIST (every chat, its last message, and up to 500 people for the everyone-included Lounge) is the heavy part of this
   // refresh, and a busy chat fires a refresh for every message. So the list is downloaded at most once every few seconds (a burst of
@@ -820,6 +829,9 @@ export const ChatView: React.FC<ChatViewProps> = ({
         setMessages((prev) => {
           const byId = new Map<string, Message>(prev.map((m) => [m.id, m]));
           for (const m of delta) byId.set(m.id, m);
+          // my own message that is still "sending" (temp_...) and has just arrived from the server: keep the real one only
+          const mineNow = delta.filter((d) => d.senderId === currentUser.id);
+          if (mineNow.length) for (const [id, m] of Array.from(byId)) if (id.startsWith('temp_') && mineNow.some((d) => d.text === m.text && (d.mediaUrl || '') === (m.mediaUrl || ''))) byId.delete(id);
           for (const id of hiddenIds) byId.delete(id);   // deleted for me on another device
           return Array.from(byId.values()).sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
         });
@@ -1065,7 +1077,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
     const pos = mention.at + 1 + (u.username || '').length + 1;
     window.setTimeout(() => { try { el?.focus(); el?.setSelectionRange(pos, pos); } catch { /* ignore */ } }, 0);
   };
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setInputText(e.target.value);
     updateMention(e.target.value, e.target.selectionStart);
     if (!activeChat) return;
@@ -1087,6 +1099,13 @@ export const ChatView: React.FC<ChatViewProps> = ({
     }
   };
 
+  // The message box grows with what is typed (up to about 6 lines) so the whole message is always visible; it shrinks back when sent.
+  useEffect(() => {
+    const el = composerInputRef.current; if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+  }, [inputText]);
+
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!inputText.trim() || !activeChat) return;
@@ -1107,7 +1126,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
 
     // Ultra-fast instant optimistic message with delivered state
     const optimisticMsg: Message = {
-      id: `temp_${Date.now()}`,
+      id: `temp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       chatId: activeChat.id,
       senderId: currentUser.id || 'u_me',
       senderUsername: currentUser.username,
@@ -1172,7 +1191,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
     if (!activeChat) return;
     setShowEmojiPicker(false);
     const optimisticMsg: Message = {
-      id: `temp_${Date.now()}`,
+      id: `temp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       chatId: activeChat.id,
       senderId: currentUser.id,
       senderUsername: currentUser.username,
@@ -1232,7 +1251,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
     if (!activeChat) return;
     setShowEmojiPicker(false);
     const optimisticMsg: Message = {
-      id: `temp_${Date.now()}`,
+      id: `temp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       chatId: activeChat.id,
       senderId: currentUser.id,
       senderUsername: currentUser.username,
@@ -1271,7 +1290,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
     if (!activeChat) return;
     setShowEmojiPicker(false);
     const optimisticMsg: Message = {
-      id: `temp_${Date.now()}`,
+      id: `temp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       chatId: activeChat.id,
       senderId: currentUser.id,
       senderUsername: currentUser.username,
@@ -1315,7 +1334,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
   const sendMediaMessage = async (mediaUrl: string, mediaType: 'image' | 'video' | 'audio', audioDuration?: string, sealed?: Message['sealed']) => {
     if (!activeChat) return;
     const optimisticMsg: Message = {
-      id: `temp_${Date.now()}`,
+      id: `temp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       chatId: activeChat.id,
       senderId: currentUser.id,
       senderUsername: currentUser.username,
@@ -1510,11 +1529,14 @@ export const ChatView: React.FC<ChatViewProps> = ({
   const handleDeleteMsg = async (msgId: string) => {
     if (!activeChat) return;
     if (cs['chat.confirmDelete'] && !window.confirm('Delete this message for everyone?')) return;
+    if (msgId.startsWith('temp_')) { showNotice('That message is still sending. Try again in a moment.'); return; }
     try {
-      await deleteMessage(activeChat.id, msgId);
-      setMessages(messages.filter((m) => m.id !== msgId));
+      const ok = await deleteMessage(activeChat.id, msgId);
+      if (!ok) { showNotice('Could not delete that message. Please check your connection and try again.'); return; }
+      setMessages((prev) => prev.filter((m) => m.id !== msgId));
     } catch (err) {
       console.error(err);
+      showNotice('Could not delete that message. Please try again.');
     }
   };
 
@@ -3030,7 +3052,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                 </button>
               </div>
             ) : (
-            <form onSubmit={handleSendMessage} className="flex items-center gap-1.5 relative rounded-full bg-zinc-900/90 border border-white/10 px-1.5 py-1.5" data-testid="chat-composer">
+            <form onSubmit={handleSendMessage} className="flex items-end gap-1.5 relative rounded-[26px] bg-zinc-900/90 border border-white/10 px-1.5 py-1.5" data-testid="chat-composer">
               {mention && (() => {
                 const q = mention.q.toLowerCase();
                 const list = (activeChat?.participants || [])
@@ -3101,17 +3123,26 @@ export const ChatView: React.FC<ChatViewProps> = ({
                 </>
               )}
 
-              <div className="chat-pill flex-1 min-w-0 flex items-center bg-black/60 border border-white/10 rounded-full pl-4 pr-1 py-1 focus-within:border-white/40 transition-colors">
-                <input
+              <div className="chat-pill flex-1 min-w-0 flex items-end bg-black/60 border border-white/10 rounded-[22px] pl-4 pr-1 py-1 focus-within:border-white/40 transition-colors">
+                <textarea
                   ref={composerInputRef}
-                  type="text"
+                  rows={1}
                   placeholder="Aa"
                   aria-label="Message"
+                  data-testid="chat-input"
                   value={inputText}
                   onChange={handleInputChange}
+                  onKeyDown={(e) => {
+                    // Enter sends (Shift+Enter = new line). On a phone the Enter key stays a new line; the Send button sends.
+                    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia('(pointer: fine)').matches) {
+                      e.preventDefault();
+                      if (inputText.trim()) e.currentTarget.form?.requestSubmit();
+                    }
+                  }}
                   onKeyUp={(e) => { if (e.key !== 'Enter') updateMention(e.currentTarget.value, e.currentTarget.selectionStart); }}
                   onClick={(e) => updateMention(e.currentTarget.value, e.currentTarget.selectionStart)}
-                  className="w-full min-w-0 bg-transparent text-[15px] text-white placeholder-zinc-500 focus:outline-none py-1.5"
+                  className="chat-input-grow w-full min-w-0 bg-transparent text-[15px] text-white placeholder-zinc-500 focus:outline-none py-1.5 resize-none leading-snug"
+                  style={{ maxHeight: 140, overflowY: 'auto' }}
                 />
                 <button
                   type="button"

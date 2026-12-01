@@ -74,7 +74,11 @@ export function bindMessages(e2ee: E2ee) {
     // any other stored file (a custom sticker) has never been lockable: it goes as before
     if (!sealed && !plainFile && isFile) return null;
     let info;
-    try { info = await e2ee.chatCryptoForSend(chatId); } catch { throw new Error("Could not check this chat's encryption. Please try again."); }
+    // a slow or dropping network must not fail the message at once: ask up to 3 times. If it still can not be asked, the message is NOT sent (never sent readable instead).
+    for (let attempt = 0; attempt < 3 && !info; attempt++) {
+      try { info = await e2ee.chatCryptoForSend(chatId); } catch { if (attempt < 2) await new Promise((r) => setTimeout(r, 700 * (attempt + 1))); }
+    }
+    if (!info) throw new Error("Could not check this chat's privacy because the connection is slow. Nothing was sent. Please try again.");
     if (!info.encryptable && !info.mustLock) {
       if (sealed) throw new Error('This chat can no longer be locked, so the locked attachment was not sent. Please send it again.');
       return null;

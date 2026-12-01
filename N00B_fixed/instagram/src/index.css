@@ -1481,8 +1481,8 @@ html body.light [class*="bg-noob"]:not([class*="bg-noob/"]):hover, html body.lig
 @layer base {
   html body.light .chat-pill { background-color: #e9e9ec !important; border-color: #d8d8dc !important; }
   html body.light .chat-pill:focus-within { border-color: #9a9aa2 !important; }
-  html body.light .chat-pill input, html body.light .chat-pill input.text-white { color: #0a0a0a !important; }
-  html body.light .chat-pill input::placeholder { color: #7a7a82 !important; }
+  html body.light .chat-pill input, html body.light .chat-pill input.text-white, html body.light .chat-pill textarea { color: #0a0a0a !important; }
+  html body.light .chat-pill input::placeholder, html body.light .chat-pill textarea::placeholder { color: #7a7a82 !important; }
 }
 
 /* Light mode: the chat page is white, the doodle only a whisper on it */

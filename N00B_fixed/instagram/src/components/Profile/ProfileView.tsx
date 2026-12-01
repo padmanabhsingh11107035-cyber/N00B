@@ -7,7 +7,7 @@ import { forceStripColour } from '../../utils/statusStrip';
 import { usePageHidden } from '../../utils/pageLayers';
 import { ProfileSuggestions } from './ProfileSuggestions';
 import './profileExtras.css';
-import { ProfileAskCard, ProfileMoodChip } from './ProfileFunCards';
+import { ProfileAskCard, ProfileAnonCard, ProfileMoodChip } from './ProfileFunCards';
 import type { FunLocation } from '../../utils/funRoutes';
 import { isStaff } from '../../adminAccess';
 import {
@@ -1375,6 +1375,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
       {/* The Fun pages' cards: Ask Me Anything (and, on someone's profile, the answers they published) */}
       {!isTargetBlocked && <ProfileAskCard profileUser={targetUser} isOwnProfile={isOwnProfile} onOpenFunPage={onOpenFunPage} />}
+      {!isTargetBlocked && <ProfileAnonCard isOwnProfile={isOwnProfile} onOpenFunPage={onOpenFunPage} />}
 
       {/* Someone else's profile: ten people to follow, right under the Ask card */}
       {!isOwnProfile && !isTargetBlocked && <ProfileSuggestions currentUser={currentUser} targetUser={targetUser} allUsers={allUsers} onToggleFollowUser={onToggleFollowUser} onOpenProfile={onNavigateToUserProfile} />}

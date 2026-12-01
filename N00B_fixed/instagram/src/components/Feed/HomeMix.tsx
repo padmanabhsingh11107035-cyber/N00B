@@ -119,14 +119,19 @@ export function useHomeMix(anonOn: boolean, pollsOn: boolean, refreshKey: number
     ]).then(([anon, polls, videos, lives]) => {
       if (!alive) return;
       // thoughts and polls are shuffled together, so each refresh of Home brings them in a different order
-      setItems(shuffled([
-        ...anon.map((m): MixItem => ({ kind: 'anon', at: m.createdAt, anon: m })),
+      // an anonymous post from the last 48 hours always comes first (newest first) so everybody sees it near the top of Home on every device; the rest is shuffled as before
+      const FRESH_MS = 48 * 3600 * 1000;
+      const fresh = anon.filter((m) => Date.now() - new Date(m.createdAt).getTime() < FRESH_MS).sort((x, y) => (x.createdAt < y.createdAt ? 1 : -1));
+      const older = anon.filter((m) => !fresh.includes(m));
+      const freshItems = fresh.map((m): MixItem => ({ kind: 'anon', at: m.createdAt, anon: m }));
+      setItems([...freshItems, ...shuffled([
+        ...older.map((m): MixItem => ({ kind: 'anon', at: m.createdAt, anon: m })),
         ...polls.map((p): MixItem => ({ kind: 'poll', at: p.createdAt, poll: p })),
         ...videos.map((v): MixItem => ({ kind: 'video', at: v.createdAt, video: v })),
         ...lives.map((st): MixItem => ({ kind: 'live', at: st.startedAt, stream: st })),
         ...(featuredOn ? FEATURED_POSTS.map((f): MixItem => ({ kind: 'featured', at: f.at, featured: f })) : []),
         ...(adsOn ? AD_SLOT_IDS.map((adId): MixItem => ({ kind: 'ad', at: new Date().toISOString(), adId })) : [])   // Google ads (Android app only): see Ads/AdSlot.tsx
-      ]));
+      ])]);
       let at = Math.floor(Math.random() * 3);   // the first one comes after the 1st, 2nd or 3rd post
       const next: number[] = [];
       for (let n = 0; n < anon.length + polls.length + videos.length + lives.length + (featuredOn ? FEATURED_POSTS.length : 0) + (adsOn ? AD_SLOT_IDS.length : 0); n++) { next.push(at); at += 2 + Math.floor(Math.random() * 3); }   // then 2 to 4 posts between them
@@ -380,6 +385,9 @@ const MixComments: React.FC<{ kind: MixKind; id: string; title: string; canManag
   );
 };
 
+// The writer's own name on their anonymous post. Kept OUT of AnonCard on purpose: the card itself never touches a name. Only shown when the post is mine (the server said so).
+const OwnerTag: React.FC<{ mine: boolean; user: User | null }> = ({ mine, user }) => (mine && user ? <span className="hm-you" data-testid="anon-you">You · @{user.username}<em> · only you see this</em></span> : null);
+
 export const AnonCard: React.FC<{ m: AnonMessage; currentUser: User | null; canManage: boolean; onRemoved: () => void }> = ({ m, currentUser, canManage, onRemoved }) => {
   const admin = isMainAdmin(currentUser);
   const [pics, setPics] = useState<string[]>(() => anonPicKeys(m));
@@ -421,6 +429,7 @@ export const AnonCard: React.FC<{ m: AnonMessage; currentUser: User | null; canM
         <span className="hm-ava" aria-hidden="true"><VenetianMask className="w-5 h-5" /></span>
         <span className="min-w-0 flex-1">
           <span className="hm-who">Anonymous</span>
+          <OwnerTag mine={mine} user={currentUser} />
           <span className="hm-sub">{pics.length ? 'Post' : 'Thought'} · {ago(m.createdAt)}</span>
         </span>
         {mine

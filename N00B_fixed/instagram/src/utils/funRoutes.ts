@@ -6,7 +6,7 @@ import { MAIN_SITE } from './siteUrl.ts';
 export type FunFeature = 'this-or-that' | 'ask' | 'mood' | 'polls';
 
 /** One anonymous thought on its own page: /thought/<id> (what the Share button of a thought sends) */
-export type ThoughtFeature = 'thought';
+export type ThoughtFeature = 'thought' | 'my-anonymous';   // 'my-anonymous' = the page of the anonymous posts I wrote: /my-anonymous
 export interface FunLocation {
   feature: FunFeature | ThoughtFeature;
   /** Ask: the username whose page is shown; Polls: the id of the poll that is open */
@@ -27,6 +27,7 @@ export const isPollId = (s: string): boolean => UUID.test(s);
 export const isUsername = (s: string): boolean => USERNAME.test(s);
 
 export function funPath(loc: FunLocation): string {
+  if (loc.feature === 'my-anonymous') return '/my-anonymous';
   if (loc.feature === 'thought') return loc.target && isPollId(loc.target) ? `/thought/${loc.target}` : '/';
   const base = FUN_FEATURES.find((f) => f.id === loc.feature)?.path ?? '/';
   if (loc.feature === 'ask' && loc.target && isUsername(loc.target)) return `${base}/${encodeURIComponent(loc.target)}`;
@@ -39,6 +40,7 @@ export function parseFunPath(pathname: string): FunLocation | null {
   const parts = pathname.split('/').filter(Boolean);
   if (parts.length === 0) return null;
   const head = parts[0].toLowerCase();
+  if (head === 'my-anonymous') return parts.length === 1 ? { feature: 'my-anonymous' } : null;
   if (head === 'thought') return parts.length === 2 && isPollId(parts[1]) ? { feature: 'thought', target: parts[1].toLowerCase() } : null;
   const feature = FUN_FEATURES.find((f) => f.path === `/${head}`)?.id;
   if (!feature) return null;

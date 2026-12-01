@@ -568,6 +568,7 @@ export {
   fetchAnonMessagesAdmin,
   adminRemoveAnonMessage,
   fetchMyAnonPosts,
+  fetchMyAnonFeed,
   deleteMyAnonPost,
   removeMyAnonPicture,
   adminDismissAnonMessageReports,

@@ -7387,3 +7387,8 @@ export async function removeMyAnonPicture(id: string, key: string): Promise<{ de
   const r = await rpc<{ deleted?: boolean; mediaKeys?: string[] }>('anon_post_remove_media', { p_id: id, p_key: key });
   return { deleted: !!r?.deleted, mediaKeys: Array.isArray(r?.mediaKeys) ? r.mediaKeys : [] };
 }
+/** The anonymous posts the signed-in person wrote (only theirs), newest first. */
+export async function fetchMyAnonFeed(opts: { limit?: number; before?: { createdAt: string; id: string } } = {}): Promise<AnonPage<AnonMessage>> {
+  const res = await rpc<AnonPage<AnonMessage>>('anon_my_feed', { p_limit: opts.limit ?? 20, p_before: opts.before?.createdAt ?? null, p_before_id: opts.before?.id ?? null });
+  return { messages: Array.isArray(res?.messages) ? res.messages : [], hasMore: !!res?.hasMore };
+}

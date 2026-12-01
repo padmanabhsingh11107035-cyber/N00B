@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { MessageCircleQuestion, ChevronRight, Copy } from 'lucide-react';
+import { MessageCircleQuestion, ChevronRight, Copy, VenetianMask } from 'lucide-react';
 import type { User } from '../../types';
 import { fetchAskProfile, fetchAskPublicAnswers, fetchAskInbox, fetchMyMood, fetchUserMood, type AskPublicAnswer, type MoodStatus } from '../../services/api';
 import { moodInfo } from '../../utils/moods';
@@ -141,5 +141,20 @@ export const ProfileMoodChip: React.FC<{ userId: string; isOwnProfile: boolean; 
         <span role="status" aria-label={`Mood: ${info.label}${mood.note ? `, ${mood.note}` : ''}`} className={cls}>{body}</span>
       )}
     </div>
+  );
+};
+
+// My own profile only: a way to the page of the anonymous posts I wrote. Nobody else sees this row, and nobody else can learn the posts are mine.
+export const ProfileAnonCard: React.FC<{ isOwnProfile: boolean; onOpenFunPage?: (loc: FunLocation) => void }> = ({ isOwnProfile, onOpenFunPage }) => {
+  if (!isOwnProfile || !onOpenFunPage) return null;
+  return (
+    <button type="button" onClick={() => onOpenFunPage({ feature: 'my-anonymous' })} data-testid="profile-anon-card" className="no-doodle mb-5 w-full text-left rounded-3xl bg-zinc-900 border border-zinc-800 p-4 flex items-center gap-3 cursor-pointer">
+      <span className="w-10 h-10 rounded-full bg-zinc-800 text-white flex items-center justify-center shrink-0"><VenetianMask className="w-5 h-5" aria-hidden="true" /></span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-black">My anonymous posts</span>
+        <span className="block text-xs text-zinc-400">Everything you posted anonymously. Only you can see your name on it.</span>
+      </span>
+      <ChevronRight className="w-5 h-5 text-zinc-500 shrink-0" aria-hidden="true" />
+    </button>
   );
 };

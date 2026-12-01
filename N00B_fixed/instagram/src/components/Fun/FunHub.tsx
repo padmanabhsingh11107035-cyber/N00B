@@ -15,6 +15,7 @@ const AskPage = React.lazy(() => import('./AskPage'));
 const MoodPage = React.lazy(() => import('./MoodPage'));
 const PollsPage = React.lazy(() => import('./PollsPage'));
 const ThoughtPage = React.lazy(() => import('./ThoughtPage'));
+const MyAnonymousPage = React.lazy(() => import('./MyAnonymousPage'));
 
 const ICONS: Record<FunFeature, React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>> = {
   'this-or-that': Zap,
@@ -49,6 +50,14 @@ export const FunHub: React.FC<Props> = ({ currentUser, location, onNavigate, onB
   useEffect(() => { scrollRef.current?.scrollTo({ top: 0 }); }, [location.feature, location.target]);
 
   const pageProps: FunPageProps = { currentUser, target: location.target, onLogin, onOpenProfile, onOpenFeature: onNavigate };
+  // The anonymous posts I wrote (opened from my profile)
+  if (location.feature === 'my-anonymous') {
+    return (
+      <React.Suspense fallback={<div className="fixed inset-0 z-[96] bg-page" />}>
+        <MyAnonymousPage currentUser={currentUser} onBack={onBack} onHome={onHome} onLogin={onLogin} />
+      </React.Suspense>
+    );
+  }
   // One anonymous thought on its own page (the link its Share button sends)
   if (location.feature === 'thought' && location.target) {
     return (

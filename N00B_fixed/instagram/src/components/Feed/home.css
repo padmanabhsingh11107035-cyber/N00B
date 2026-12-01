@@ -339,3 +339,7 @@ header.hv-top .hv-seg button { flex: 1 1 0 !important; min-width: 0; text-align:
 .hm-dots i.is-on { background: #0095f6; transform: scale(1.2); }
 .hm-pic-del { position: absolute; left: 10px; top: 10px; display: inline-flex; align-items: center; gap: 6px; height: 32px; min-width: 32px; padding: 0 8px; justify-content: center; border: 0; border-radius: 999px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
 .hm-pic-del.is-warn { background: #ed4956; }
+
+/* the writer's own name on their anonymous post: shown to them only (nobody else's screen ever gets it) */
+.hm-you { display: block; font-size: 12px; font-weight: 600; color: #0095f6; margin-top: 1px; }
+.hm-you em { font-style: normal; font-weight: 400; color: var(--hv-text-2, #8e8e8e); }

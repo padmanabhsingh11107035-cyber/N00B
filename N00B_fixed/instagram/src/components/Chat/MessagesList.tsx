@@ -190,9 +190,6 @@ export function MessagesList(p: MessagesListProps) {
                 <span className="sr-only">Messages</span>
                 <span className="msg-wordmark" aria-hidden="true" data-testid="messages-wordmark" />
               </h1>
-              <span className="shrink-0 mb-[-5px] h-6 min-w-[26px] px-2.5 rounded-full bg-[var(--mint)] text-[#033b2a] text-[13px] leading-6 font-bold text-center tabular-nums">
-                {visibleConversations.length + friendsWithoutConversation.length}
-              </span>
               <div className="ml-auto relative shrink-0 self-center -mr-2" ref={leftMenuRef}>
                 <button
                   onClick={(e) => {

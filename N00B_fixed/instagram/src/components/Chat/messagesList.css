@@ -104,3 +104,7 @@ html.phone-edge .msg-page { --msg-top: 10px; }
 /* The page title: the real NOOB logo letters (public/brand/noob-wordmark-mask.png, the eyes are cut out of it), painted in the header's own readable colour: black on a light header, white on a dark one. */
 .msg-page .msg-wordmark { display: block; width: 114px; height: 32px; background-color: var(--head-ink, #fff);
   -webkit-mask: url(/brand/noob-wordmark-mask.png) left center / contain no-repeat; mask: url(/brand/noob-wordmark-mask.png) left center / contain no-repeat; }
+
+/* iPhone only (-webkit-touch-callout exists only there): the phone blurs the strip under the clock and fades that blur out over the next stretch, which left the NOOB title and the three dots
+   looking blurred. They sit a little lower there. Android and computers are unchanged. */
+@supports (-webkit-touch-callout: none) { html.phone-edge .msg-page .msg-head { padding-top: calc(var(--msg-sat) + 26px); } }

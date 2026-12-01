@@ -2,7 +2,8 @@ import { EmptyState } from '../Common/EmptyState';
 import { createPortal } from 'react-dom';
 import { RepostButton } from '../Common/RepostButton';
 import { ReelFriendBubbles } from './ReelFriendBubbles';
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { isIos, currentPushEnv } from '../../utils/pushSupport';
 import { linkify } from '../Common/Linkified';
 import { EditCaptionSheet } from '../Common/EditCaptionSheet';
 import { announceCaptionEdited, onCaptionEdited } from '../../utils/captionEvents';
@@ -341,6 +342,7 @@ export const ReelsView: React.FC<ReelsViewProps> = ({
     const onTime = () => {
       const t = video.currentTime;
       if (progressRef.current && video.duration > 0) progressRef.current.style.width = `${Math.min(100, (t / video.duration) * 100)}%`;
+      if (timeRef.current && video.duration > 0) timeRef.current.textContent = `${fmtTime(t)} / ${fmtTime(video.duration)}`;
       if (songUrlRef.current && t + 0.4 < lastTime) loadSong(songUrlRef.current, true);   // the video started over: so does its song
       lastTime = t;
     };
@@ -757,6 +759,8 @@ export const ReelsView: React.FC<ReelsViewProps> = ({
   const pagerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement | null>(null);
+  const timeRef = useRef<HTMLSpanElement | null>(null);
+  const onIos = useMemo(() => isIos(currentPushEnv()), []);   // iPhone: the strips behind the clock and the home bar are a little blurred; Android: not
   const animatingRef = useRef(false);
   const wheelLockRef = useRef(0);
   const anyModalOpen = showComments || showReelOptionsMenu || showLikesViewsSheet || adOpen;
@@ -1232,8 +1236,16 @@ export const ReelsView: React.FC<ReelsViewProps> = ({
           </div>
 
           {/* who posted it, the caption and the sound, at the bottom left */}
-          <div className="rv-glass rv-info absolute left-4 right-[72px] bottom-[26px] z-10 pointer-events-none [&_button]:pointer-events-auto [&_a]:pointer-events-auto text-white">
+          <div className="rv-scrim" aria-hidden="true" />
+          <div className="rv-info absolute left-4 right-[72px] bottom-[26px] z-10 pointer-events-none [&_button]:pointer-events-auto [&_a]:pointer-events-auto text-white">
             {isCur && <ReelFriendBubbles reelId={reel.id} onOpenProfile={goToProfile} />}
+            {isCur && <div className="rv-strip relative pointer-events-auto"><ReelFriendsStrip currentUser={currentUser} reelId={reel.id} /></div>}
+            {isCur && !own && (
+              <div className="rv-chips pointer-events-auto">
+                <button type="button" data-testid="reel-chip-interested" onClick={(e) => { e.stopPropagation(); setInterest('reel', reel.id, 'yes'); setReelNote('Thanks. We will show you more reels like this.'); window.setTimeout(() => setReelNote(''), 2600); }}><CircleCheck className="w-4 h-4" /> Interested</button>
+                <button type="button" data-testid="reel-chip-not-interested" onClick={(e) => { e.stopPropagation(); setAskingReel(true); }}><CircleX className="w-4 h-4" /> Not interested</button>
+              </div>
+            )}
             <div className="flex items-center gap-2.5 pointer-events-auto">
               <button
                 type="button"
@@ -1300,7 +1312,12 @@ export const ReelsView: React.FC<ReelsViewProps> = ({
               )}
             </div>
 
-            {isCur && <ContentAiBadge kind="reel" id={reel.id} className="mt-2 pointer-events-auto" />}
+            {isCur && (
+              <div className="rv-chiprow pointer-events-auto">
+                {pinnedItems.some((p) => p.kind === 'reel' && p.itemId === reel.id) && <span className="rv-chip" data-testid="reel-pinned-chip"><Pin className="w-3.5 h-3.5" /> Pinned</span>}
+                <ContentAiBadge kind="reel" id={reel.id} className="pointer-events-auto" />
+              </div>
+            )}
 
             {reel.caption && (
               <p translate="no" className="rv-caption mt-2.5 text-[15px] leading-snug text-white line-clamp-2 pointer-events-auto">
@@ -1347,6 +1364,10 @@ export const ReelsView: React.FC<ReelsViewProps> = ({
             </div>
           </div>
 
+          <div className="rv-meta" data-testid={isCur ? 'reel-meta' : undefined}>
+            <span ref={isCur ? timeRef : undefined} className="rv-time tabular-nums">0:00 / 0:00</span>
+          </div>
+
           {/* how far the video has played: a thin line on the bottom edge (touch it to move through the video) */}
           <div
             data-reel-seek
@@ -1355,7 +1376,7 @@ export const ReelsView: React.FC<ReelsViewProps> = ({
             aria-label="Move through this reel"
             aria-valuemin={0}
             aria-valuemax={100}
-            className="absolute inset-x-0 bottom-0 z-20 py-[9px] -mb-[7px] touch-none cursor-pointer select-none"
+            className="rv-seek absolute inset-x-0 bottom-0 z-20 py-[9px] -mb-[7px] touch-none cursor-pointer select-none"
             onPointerDown={isCur ? beginSeek : undefined}
             onPointerMove={isCur ? moveSeek : undefined}
             onPointerUp={isCur ? endSeek : undefined}
@@ -1385,7 +1406,7 @@ export const ReelsView: React.FC<ReelsViewProps> = ({
         `calc(100vh-80px)` on a normally-flowing element only avoids the
         floating bottom nav if that element starts at y=0, which it doesn't
         here, so it still overlapped the nav until this switched to `fixed`. */}
-    <div data-noob-keep="1" className="edge-own fixed inset-0 z-30 bg-[#0f0f11] media-dark flex items-center justify-center pb-[var(--nav-h)]">
+    <div data-noob-keep="1" data-ios={onIos ? '1' : undefined} className="rv-root edge-own fixed inset-0 z-30 bg-[#0f0f11] media-dark flex items-center justify-center">
       {/* the bottom of the Reels page (where the bottom bar is on the other pages): one big comment bar, like the reply bar of a story */}
       <div className="rv-cbar-wrap">
         <button
@@ -1403,9 +1424,11 @@ export const ReelsView: React.FC<ReelsViewProps> = ({
       </div>
       <div
         id="reels-page-container"
-        className="relative w-full h-full sm:max-h-[860px] sm:max-w-[440px] mx-auto bg-[#0f0f11] sm:rounded-2xl overflow-hidden select-none sm:shadow-2xl sm:border border-neutral-800"
+        data-ios={onIos ? '1' : undefined}
+        className="rv-page relative w-full h-full sm:max-h-[860px] sm:max-w-[440px] mx-auto bg-[#0f0f11] sm:rounded-2xl overflow-hidden select-none sm:shadow-2xl sm:border border-neutral-800"
       >
       {/* the title bar floats over the top of the video */}
+      <div className="rv-safe-top" aria-hidden="true" data-testid="reels-safe-top" />
       <div className="absolute top-0 inset-x-0 z-30" data-testid="reels-topbar" style={{ paddingTop: 'max(0px, calc(var(--sat, env(safe-area-inset-top, 0px)) - 2px))' }}>
       <LiveStreamBar onOpenLive={(s) => setLiveOverlay({ stream: s })} />
 
@@ -1420,7 +1443,6 @@ export const ReelsView: React.FC<ReelsViewProps> = ({
           <h2 className="rv-glass rv-title leading-none text-white">Reels</h2>
         </div>
         <div className="flex items-center gap-3 shrink-0">
-        <ReelFriendsStrip currentUser={currentUser} reelId={currentReel?.id} />
         <button
           type="button"
           onClick={toggleSound}

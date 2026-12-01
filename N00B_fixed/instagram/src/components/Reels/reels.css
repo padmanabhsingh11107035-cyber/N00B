@@ -62,3 +62,41 @@
 .rad-box { width: min(420px, calc(100% - 32px)); }
 .rad-skip { position: absolute; top: calc(max(var(--sat, 0px), env(safe-area-inset-top, 0px)) + 14px); right: 14px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.16); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; z-index: 2; }
 .rad-hint { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); display: flex; align-items: center; justify-content: center; gap: 6px; color: rgba(255, 255, 255, 0.7); font-size: 13px; font-weight: 600; pointer-events: none; }
+
+/* ===== Reels, full-screen redesign (2026-12-02) =====
+   The video fills the whole screen, also behind the comment bar. Title in the middle, back and sound as round buttons, one slim rail on the right, and everything else floats straight on the
+   video over a soft dark fade (no card). iPhone: the strip behind the clock / network / battery and the strip behind the home bar are a little blurred. Android: no blur strips. */
+.rv-root { --rv-nav: var(--nav-h, 64px); }
+.rv-glass.rv-title { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); height: auto; padding: 0; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 21px !important; font-weight: 800 !important; text-shadow: 0 1px 10px rgba(0, 0, 0, .6); pointer-events: none; gap: 0; }
+.rv-title::before { display: none; }
+.rv-round { background: rgba(20, 20, 24, .42); border-color: rgba(255, 255, 255, .14); box-shadow: none; }
+
+.rv-rail { bottom: calc(var(--rv-nav) + 66px) !important; right: 12px !important; padding: 12px 6px !important; gap: 14px !important; border-radius: 30px; background: rgba(22, 22, 26, .42); border: 1px solid rgba(255, 255, 255, .12); box-shadow: none; }
+.rv-rail .rv-liked svg, .rv-rail .rv-saved svg { filter: none; }
+
+.rv-scrim { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; z-index: 5; pointer-events: none; background: linear-gradient(to top, rgba(0, 0, 0, .82), rgba(0, 0, 0, .46) 42%, rgba(0, 0, 0, 0)); }
+.rv-info { left: 14px !important; right: 86px !important; bottom: calc(var(--rv-nav) + 20px) !important; padding: 0 !important; border-radius: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.rv-strip { margin-top: 8px; }
+.rv-strip [data-testid="reel-friends"] { gap: 8px; }
+.rv-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+.rv-chips button, .rv-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: 9999px; background: rgba(255, 255, 255, .14); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, .12); color: #fff; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.rv-chips button:active { transform: scale(.96); }
+.rv-chiprow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.rv-chiprow:empty { display: none; }
+.rv-chiprow .rv-chip { cursor: default; height: 28px; font-size: 12.5px; padding: 0 12px; }
+.rv-follow, .rv-follow.rv-follow { background: #1877f2 !important; box-shadow: none !important; }
+.rv-follow.rv-following { background: rgba(255, 255, 255, .18) !important; }
+.rv-follow:not(.rv-following)::before { content: "+ "; white-space: pre; }
+.rv-sound { background: rgba(255, 255, 255, .14); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, .1); }
+.rv-meta { position: absolute; right: 14px; bottom: calc(var(--rv-nav) + 20px); z-index: 21; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
+.rv-spons { padding: 5px 12px; border-radius: 9999px; background: rgba(40, 40, 46, .62); color: #fff; font-size: 13px; font-weight: 600; }
+.rv-time { color: rgba(255, 255, 255, .92); font-size: 14px; font-weight: 600; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+.rv-seek { bottom: var(--rv-nav) !important; }
+.rv-fill { height: 100%; }
+
+/* the bottom bar: the video runs behind it; Android = a plain dark fade, iPhone = a little blur */
+.rv-cbar-wrap { background: linear-gradient(to top, rgba(0, 0, 0, .86), rgba(0, 0, 0, 0)); }
+.rv-cbar { background: rgba(30, 30, 34, .55); border-color: rgba(255, 255, 255, .16); }
+.rv-root[data-ios="1"] .rv-cbar-wrap { background: rgba(10, 10, 12, .4); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.rv-safe-top { display: none; }
+.rv-root[data-ios="1"] .rv-safe-top { display: block; position: absolute; top: 0; left: 0; right: 0; height: calc(var(--sat, env(safe-area-inset-top, 0px)) + 4px); z-index: 29; pointer-events: none; -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); background: linear-gradient(rgba(0, 0, 0, .3), rgba(0, 0, 0, .06)); -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }

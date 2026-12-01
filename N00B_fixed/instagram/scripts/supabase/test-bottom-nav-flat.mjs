@@ -37,7 +37,7 @@ const chat = read('src/components/Chat/ChatView.tsx');
 const reels = read('src/components/Reels/ReelsView.tsx');
 const mini = read('src/components/Music/FloatingMiniPlayer.tsx');
 check(!/calc\(100vh-80px\)/.test(chat) && (chat.match(/calc\(100d?vh-var\(--nav-h\)\)/g) || []).length === 1 && /h-\[calc\(100vh-var\(--nav-h\)\)\]/.test(app), 'the chat list and its placeholder end exactly at the bar');
-check((reels.match(/pb-\[var\(--nav-h\)\]/g) || []).length === 2 && !/pb-20/.test(reels), 'the Reels page ends exactly at the bar');
+check(reels.split('pb-[var(--nav-h)]').length - 1 === 1 && !reels.includes('pb-20') && fs.readFileSync('src/components/Reels/reels.css', 'utf8').includes('.rv-seek { bottom: var(--rv-nav)'),'the Reels video fills the whole screen (also behind the comment bar); its buttons and text sit just above the bar');
 check(/bottom-\[calc\(var\(--nav-h\)\+0\.5rem\)\]/.test(mini), 'the little music player floats just above the bar');
 
 section('4. The pages that are not on the bar');

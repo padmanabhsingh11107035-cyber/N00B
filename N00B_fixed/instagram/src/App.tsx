@@ -1957,6 +1957,8 @@ export default function App() {
   const otherUsers = registeredUsers.filter((u) => u.id !== currentUser.id && u.username !== currentUser.username);
   if (visitedTabs.current.uid !== currentUser.id) visitedTabs.current = { uid: currentUser.id, tabs: new Set<NavTab>() };   // another account: nothing of the last one is kept
   if (KEEP_ALIVE_TABS.includes(activeTab)) visitedTabs.current.tabs.add(activeTab);
+  // On a tablet / laptop the strip lists the NOOB menu pages that Home publishes, so Home is kept loaded (hidden) from the start: opening NOOB on Chat or Profile shows the same full strip.
+  if (!visitedTabs.current.tabs.has('feed') && KEEP_ALIVE_TABS.includes('feed') && window.matchMedia('(min-width: 768px)').matches) visitedTabs.current.tabs.add('feed');
   const kept = visitedTabs.current.tabs;
   // the page that is really showing: a profile layer counts as the Profile page for the layout
   const pageTab: NavTab = pageLayers.layers.length > 0 ? 'profile' : activeTab;

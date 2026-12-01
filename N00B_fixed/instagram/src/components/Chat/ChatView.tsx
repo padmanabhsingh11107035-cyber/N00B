@@ -1103,8 +1103,9 @@ export const ChatView: React.FC<ChatViewProps> = ({
   useEffect(() => {
     const el = composerInputRef.current; if (!el) return;
     el.style.height = 'auto';
-    el.style.height = Math.min(el.scrollHeight, 140) + 'px';
-  }, [inputText]);
+    // never 0: measured while the chat is still hidden / not laid out yet, the box used to stay 0 px tall and the first click did nothing
+    el.style.height = Math.max(32, Math.min(el.scrollHeight, 140)) + 'px';
+  }, [inputText, activeChat?.id]);
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -3074,7 +3075,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                   </div>
                 );
               })()}
-              <div className="relative">
+              <div className="relative mb-[3px]">
                 <button
                   type="button"
                   onClick={() => setShowAttachMenu((v) => !v)}
@@ -3111,13 +3112,13 @@ export const ChatView: React.FC<ChatViewProps> = ({
 
               {!inputText.trim() && (
                 <>
-                  <button type="button" onClick={() => chatPhotoInputRef.current?.click()} disabled={isUploadingAttachment} className="w-9 h-9 rounded-full flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/10 cursor-pointer disabled:opacity-50 shrink-0" title="Take or choose a photo" aria-label="Photo" data-testid="composer-camera">
+                  <button type="button" onClick={() => chatPhotoInputRef.current?.click()} disabled={isUploadingAttachment} className="w-9 h-9 mb-[5px] rounded-full flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/10 cursor-pointer disabled:opacity-50 shrink-0" title="Take or choose a photo" aria-label="Photo" data-testid="composer-camera">
                     <Camera className="w-[22px] h-[22px]" />
                   </button>
-                  <button type="button" onClick={() => chatPhotoInputRef.current?.click()} disabled={isUploadingAttachment} className="w-9 h-9 rounded-full flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/10 cursor-pointer disabled:opacity-50 shrink-0" title="Choose a picture" aria-label="Picture" data-testid="composer-gallery">
+                  <button type="button" onClick={() => chatPhotoInputRef.current?.click()} disabled={isUploadingAttachment} className="w-9 h-9 mb-[5px] rounded-full flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/10 cursor-pointer disabled:opacity-50 shrink-0" title="Choose a picture" aria-label="Picture" data-testid="composer-gallery">
                     <Image className="w-[22px] h-[22px]" />
                   </button>
-                  <button type="button" onClick={startRecordingVoice} disabled={isUploadingAttachment} className="w-9 h-9 rounded-full flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/10 cursor-pointer disabled:opacity-50 shrink-0" title="Record a voice message" aria-label="Voice message" data-testid="composer-mic">
+                  <button type="button" onClick={startRecordingVoice} disabled={isUploadingAttachment} className="w-9 h-9 mb-[5px] rounded-full flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/10 cursor-pointer disabled:opacity-50 shrink-0" title="Record a voice message" aria-label="Voice message" data-testid="composer-mic">
                     <Mic className="w-[22px] h-[22px]" />
                   </button>
                 </>
@@ -3141,8 +3142,8 @@ export const ChatView: React.FC<ChatViewProps> = ({
                   }}
                   onKeyUp={(e) => { if (e.key !== 'Enter') updateMention(e.currentTarget.value, e.currentTarget.selectionStart); }}
                   onClick={(e) => updateMention(e.currentTarget.value, e.currentTarget.selectionStart)}
-                  className="chat-input-grow w-full min-w-0 bg-transparent text-[15px] text-white placeholder-zinc-500 focus:outline-none py-1.5 resize-none leading-snug"
-                  style={{ maxHeight: 140, overflowY: 'auto' }}
+                  className="chat-input-grow w-full min-w-0 bg-transparent text-[15px] text-white placeholder-zinc-500 focus:outline-none py-1.5 mb-[2px] resize-none leading-snug"
+                  style={{ minHeight: 32, maxHeight: 140, overflowY: 'auto' }}
                 />
                 <button
                   type="button"
@@ -3158,7 +3159,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
               {inputText.trim() && (
                 <button
                   type="submit"
-                  className="w-10 h-10 rounded-full flex items-center justify-center text-white shadow-md cursor-pointer shrink-0"
+                  className="w-10 h-10 mb-[3px] rounded-full flex items-center justify-center text-white shadow-md cursor-pointer shrink-0"
                   style={{ background: bubbleStyle(activeTheme).background }}
                   aria-label="Send"
                   data-testid="composer-send"

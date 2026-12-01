@@ -16,5 +16,10 @@ check(cc.includes('known.get(chatId)') && cc.includes('retry < 4'), 'the privacy
 const app = read('src/App.tsx');
 check(cv.includes('Math.max(32, Math.min(el.scrollHeight, 140))') && cv.includes('minHeight: 32'), 'the message box is never 0 px tall (the first click used to do nothing)');
 check(app.includes("visitedTabs.current.tabs.add('feed')") && app.includes('(min-width: 768px)'), 'on a tablet / laptop Home stays loaded so the side strip always lists every page');
+const ml = read('src/components/Chat/MessagesList.tsx');
+check(cv.includes('useLayoutEffect(() => {\n    if (!activeChatId) return;') && cv.includes('setMessages(cached);') && cv.includes('setMessagesLoading(cached.length === 0)'), 'opening a chat swaps to that chat\'s own messages (or a skeleton) before drawing, never the previous chat\'s');
+check(cv.includes("prev.filter((m) => !m.chatId || m.chatId === currentActiveId)"), 'the live refresh only merges into the open chat\'s own messages');
+check(cv.includes('CHATS_CACHE_FRESH_MS') && cv.includes("CACHE_KEY_CHATS + '_at'") && !cv.includes('safeLocalStorageSet(CACHE_KEY_CHATS, safeJsonStringify(cacheSafeChats(realChats)))'), 'a saved chat list older than 10 minutes is not drawn (no stale list flashing, then jumping)');
+check(ml.includes('data-testid="chats-skeleton"') && cv.includes('data-testid="chat-skeleton"'), 'skeleton rows / bubbles while a list or chat loads');
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

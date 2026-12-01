@@ -346,10 +346,21 @@ export function MessagesList(p: MessagesListProps) {
           {/* Chat List Rows */}
           <div data-testid="messages-rows" className="pb-2">
             {finalFilteredConversations.length === 0 && filteredFriendsWithoutChat.length === 0 && (
+              chatsLoaded ? (
               <div className="p-8 text-center text-zinc-500 text-sm space-y-2">
                 <MessageCircle className="w-8 h-8 text-zinc-600 mx-auto opacity-50" />
-                <p>{chatsLoaded ? 'No conversations found' : 'Loading your chats…'}</p>
+                <p>No conversations found</p>
               </div>
+              ) : (
+              <div className="px-4 py-2 space-y-4" data-testid="chats-skeleton" aria-hidden="true">
+                {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+                  <div key={i} className="flex items-center gap-3 animate-pulse">
+                    <div className="w-12 h-12 rounded-full bg-white/10 shrink-0" />
+                    <div className="flex-1 space-y-2"><div className="h-3 w-1/2 rounded bg-white/10" /><div className="h-3 w-3/4 rounded bg-white/10" /></div>
+                  </div>
+                ))}
+              </div>
+              )
             )}
 
             {finalFilteredConversations.map((c) => {

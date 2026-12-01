@@ -405,6 +405,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
   // Mirrors the newest message's createdAt currently on screen — the cursor the next sync passes to
   // fetchMessages so it only asks for what's new/changed since then, not the whole history again.
   const latestMessageAtRef = useRef<string | undefined>(undefined);
+  const [messagesLoading, setMessagesLoading] = useState(false);
   const chatActionsMenuRef = useRef<HTMLDivElement>(null);
   const leftMenuRef = useRef<HTMLDivElement>(null);
   const menuPanelRef = useRef<HTMLDivElement>(null);
@@ -565,13 +566,20 @@ export const ChatView: React.FC<ChatViewProps> = ({
   // Local Storage persistence cache key
   const CACHE_KEY_CHATS = `noob_chats_cache_${currentUser.id}`;
   const CACHE_KEY_MSGS = `noob_msgs_cache_${currentUser.id}`;
+  // The saved chat list is only trusted for 10 minutes: an older copy shows people and chats that have since changed, then jumps to the real list.
+  const CHATS_CACHE_FRESH_MS = 10 * 60 * 1000;
+  const saveChatsCache = (list: ChatConversation[]) => {
+    safeLocalStorageSet(CACHE_KEY_CHATS, safeJsonStringify(cacheSafeChats(list)));
+    safeLocalStorageSet(CACHE_KEY_CHATS + '_at', String(Date.now()));
+  };
 
   // Initial load
   useEffect(() => {
     // 1. Instant optimistic restore from local persistence
     try {
       const cachedChats = localStorage.getItem(CACHE_KEY_CHATS);
-      if (cachedChats) {
+      const savedAt = Number(localStorage.getItem(CACHE_KEY_CHATS + '_at') || 0);
+      if (cachedChats && Date.now() - savedAt < CHATS_CACHE_FRESH_MS) {
         const parsed = JSON.parse(cachedChats);
         if (Array.isArray(parsed) && parsed.length > 0) {
           setConversations(parsed);
@@ -603,6 +611,16 @@ export const ChatView: React.FC<ChatViewProps> = ({
       stopInterval();
     };
   }, []);
+
+  // Before the screen is drawn: swap to the new chat's own saved messages (or an empty chat with a skeleton). The previous chat's messages must never stay on screen
+  // while the new ones are on their way (that was the flash of "other chats" when opening a chat).
+  useLayoutEffect(() => {
+    if (!activeChatId) return;
+    let cached: Message[] = [];
+    try { const c = localStorage.getItem(`${CACHE_KEY_MSGS}_${activeChatId}`); if (c) { const p = JSON.parse(c); if (Array.isArray(p)) cached = p; } } catch { /* no saved copy */ }
+    setMessages(cached);
+    setMessagesLoading(cached.length === 0);
+  }, [activeChatId]);
 
   useEffect(() => {
     if (activeChatId) {
@@ -747,7 +765,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
         !c.participants?.some((p: any) => p.isAi)
     );
     setConversations(realChats);
-    safeLocalStorageSet(CACHE_KEY_CHATS, safeJsonStringify(cacheSafeChats(realChats)));
+    saveChatsCache(realChats);
     // timed mutes: remember the end times, and show a mute whose time has passed as not muted (the server switches it off too)
     void fetchChatMuteUntil().then((m) => {
       setMuteUntil(m);
@@ -806,7 +824,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
           !c.participants?.some((p: any) => p.isAi)
       );
       setConversations(realChats);
-      safeLocalStorageSet(CACHE_KEY_CHATS, safeJsonStringify(cacheSafeChats(realChats)));
+      saveChatsCache(realChats);
       } else if (!listRefreshTimerRef.current) {
         // too soon: do the list refresh once the gap is over (a single trailing refresh covers every event in between)
         listRefreshTimerRef.current = setTimeout(() => { listRefreshTimerRef.current = null; void syncLiveChatData(); }, CHAT_LIST_MIN_GAP_MS - sinceList + 50);
@@ -827,7 +845,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
         // overwrite whatever chat is actually on screen right now.
         if (activeChatIdRef.current !== currentActiveId || (delta.length === 0 && hiddenIds.length === 0)) return;
         setMessages((prev) => {
-          const byId = new Map<string, Message>(prev.map((m) => [m.id, m]));
+          const byId = new Map<string, Message>(prev.filter((m) => !m.chatId || m.chatId === currentActiveId).map((m) => [m.id, m]));
           for (const m of delta) byId.set(m.id, m);
           // my own message that is still "sending" (temp_...) and has just arrived from the server: keep the real one only
           const mineNow = delta.filter((d) => d.senderId === currentUser.id);
@@ -865,6 +883,8 @@ export const ChatView: React.FC<ChatViewProps> = ({
       safeLocalStorageSet(`${CACHE_KEY_MSGS}_${chatId}`, safeJsonStringify(cacheSafeMessages(data)));
     } catch (err) {
       console.error(err);
+    } finally {
+      if (activeChatIdRef.current === chatId) setMessagesLoading(false);
     }
   };
 
@@ -928,7 +948,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
       setConversations((prev) => {
         if (prev.some((c) => c.id === newChat.id)) return prev;
         const updated = [newChat, ...prev];
-        safeLocalStorageSet(CACHE_KEY_CHATS, safeJsonStringify(cacheSafeChats(updated)));
+        saveChatsCache(updated);
         return updated;
       });
       setActiveChatId(newChat.id);
@@ -1168,7 +1188,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
             ? { ...c, lastMessage: { ...response, status: 'delivered' } }
             : c
         );
-        safeLocalStorageSet(CACHE_KEY_CHATS, safeJsonStringify(cacheSafeChats(next)));
+        saveChatsCache(next);
         return next;
       });
 
@@ -1239,7 +1259,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
               }
             : c
         );
-        safeLocalStorageSet(CACHE_KEY_CHATS, safeJsonStringify(cacheSafeChats(next)));
+        saveChatsCache(next);
         return next;
       });
     } catch (err) {
@@ -1379,7 +1399,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
             ? { ...c, lastMessage: { ...response, mediaUrl: sealed ? undefined : response?.mediaUrl || mediaUrl, sealed: undefined, status: 'delivered', text: label } }
             : c
         );
-        safeLocalStorageSet(CACHE_KEY_CHATS, safeJsonStringify(cacheSafeChats(next)));
+        saveChatsCache(next);
         return next;
       });
     } catch (err) {
@@ -2174,6 +2194,14 @@ export const ChatView: React.FC<ChatViewProps> = ({
                 </span>
               </div>
             </div>
+            )}
+
+            {messagesLoading && filteredMessages.length === 0 && !inChatSearchQuery && (
+              <div className="space-y-3 pt-2" data-testid="chat-skeleton" aria-hidden="true">
+                {[['w-40', false], ['w-56', true], ['w-32', false], ['w-48', true], ['w-24', false]].map(([w, mine], i) => (
+                  <div key={i} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}><div className={`${w} h-10 rounded-2xl bg-white/10 animate-pulse`} /></div>
+                ))}
+              </div>
             )}
 
             {filteredMessages.length === 0 && inChatSearchQuery && (

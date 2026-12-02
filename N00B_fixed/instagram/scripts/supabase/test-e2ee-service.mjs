@@ -121,6 +121,11 @@ const floTablet = device(flo, { label: 'Flo tablet' });
 const rFlo3 = await floTablet.svc.ensure(flo, 'a completely wrong password');
 check(rFlo3.ok && (await floTablet.store.load()).current !== (await floPhone.store.load()).current, 'the wrong password can not open the shared backup, so that device falls back to making its own key instead of failing outright');
 
+await floTablet.svc.ensure(flo, floPW);   // a later login with the real password: the older key comes onto this device by itself
+const tabletRing = await floTablet.store.load(), phoneKid = (await floPhone.store.load()).current;
+check(tabletRing.keys.some((k) => k.kid === phoneKid) && tabletRing.current !== phoneKid, 'a later login with the right password adds the account key to a device that had made its own (its own key stays the current one)');
+check((await list(floTablet, dmFlo.id)).find((m) => m.id === beforeLaptop.message.id)?.text === 'sent before your laptop ever logged in', 'and that device now opens the older locked messages, nothing typed, no Restore button');
+
 section('2. A direct chat: locking, opening, the server sees nothing');
 const dm = (await asUser(db, ann, async () => (await db.query(`select public.create_chat(array[$1::uuid], false, null, null, null) as r`, [bob])).rows[0].r)).chat;
 const info = await annPhone.svc.chatCrypto(dm.id);

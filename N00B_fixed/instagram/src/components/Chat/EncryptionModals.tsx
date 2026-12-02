@@ -222,8 +222,8 @@ export const EncryptionSettingsModal: React.FC<EncryptionSettingsModalProps> = (
                 <section>
                   <p className="pm-eyebrow">Restore on this device</p>
                   <div className="pm-card pm-stack">
-                    <p style={{ color: '#c3c1d4' }}>On a new device, enter your passphrase to open your older messages here.</p>
-                    <input type="password" autoComplete="current-password" value={restorePass} onChange={(e) => setRestorePass(e.target.value)} placeholder="Your backup passphrase" className="pm-input" />
+                    <p style={{ color: '#c3c1d4' }}>On a new device, enter your backup passphrase, or the password you log in with, to open your older messages here.</p>
+                    <input type="password" autoComplete="current-password" value={restorePass} onChange={(e) => setRestorePass(e.target.value)} placeholder="Backup passphrase or login password" className="pm-input" />
                     <button type="button" disabled={busy || !restorePass} onClick={restore} className="pm-btn ghost block">{busy ? 'Working…' : 'Restore keys'}</button>
                   </div>
                 </section>

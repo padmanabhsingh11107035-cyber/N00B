@@ -1257,6 +1257,7 @@ export async function updateCurrentUser(userData: Partial<User>): Promise<User> 
   if (userData.password) {
     const { error } = await supabase.auth.updateUser({ password: userData.password });
     if (error) throw new Error(error.message);
+    void e2ee.rewrapBackup(userData.password).catch(() => undefined);
   }
   if (Object.keys(patch).length === 0) {
     const current = await fetchCurrentUser();

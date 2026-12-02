@@ -106,6 +106,51 @@ export function createE2ee(deps: E2eeDeps) {
   // matter how many devices are signed in, without anybody ever seeing a "device list" or manually restoring a backup for it. A session
   // simply resuming on a device that already has its key (the ordinary case: reopening the app) never needs this at all.
   async function ensure(userId: string, password?: string): Promise<Ready> {
+    const r = await ensureCore(userId, password);
+    // Right after a real password login: bring the account's older keys onto this device and keep the shared backup complete (never blocks, never fails loudly)
+    if (password && r.ok) { try { await syncBackup(userId, password); } catch { /* the next login tries again */ } }
+    return r;
+  }
+
+  // Older locked messages open on every device the person signs in on, with nothing to type: the account's shared backup (locked with the login password) is opened with the password
+  // just used, its keys are added to this device, and a backup that lacks one of this device's keys is completed. A backup this password can not open (the password was reset) is
+  // never touched or replaced - it may be the only copy of older keys; "Restore my key backup" opens it with the old password.
+  async function syncBackup(userId: string, password: string): Promise<void> {
+    await lock(`noob-e2ee-${userId}`, async () => {
+      const store = deps.storeFor(userId);
+      const ring = await store.load();
+      if (!ring.keys.length) return;
+      let res: any;
+      try { res = await deps.rpc('get_chat_key_backup'); } catch { return; }
+      const secret = accountSecret(userId, password);
+      if (!res?.backup) { await deps.rpc('save_chat_key_backup', { p_blob: await C.makeBackup(ring.keys, secret) }); return; }
+      let restored: DeviceKey[];
+      try { restored = await C.readBackup(res.backup, secret); } catch { return; }
+      const merged = mergeRings(ring, { v: 1, current: null, keys: restored });
+      merged.current = ring.current;
+      if (merged.keys.length > ring.keys.length) {
+        await store.save(merged);
+        const s = state(userId);
+        s.ring = await store.load();
+        opened.clear();
+      }
+      const have = new Set(restored.map((k) => k.kid));
+      if (merged.keys.some((k) => !have.has(k.kid))) await deps.rpc('save_chat_key_backup', { p_blob: await C.makeBackup(merged.keys, secret) });
+    });
+  }
+
+  // After the login password was changed on this (signed-in) device: the shared backup is locked again with the NEW password, so the next device opens it by itself.
+  async function rewrapBackup(newPassword: string): Promise<void> {
+    const me = await deps.userId();
+    if (!me) return;
+    await lock(`noob-e2ee-${me}`, async () => {
+      const ring = await deps.storeFor(me).load();
+      if (!ring.keys.length) return;
+      await deps.rpc('save_chat_key_backup', { p_blob: await C.makeBackup(ring.keys, accountSecret(me, newPassword)) });
+    });
+  }
+
+  async function ensureCore(userId: string, password?: string): Promise<Ready> {
     const s = state(userId);
     if (s.ready && (s.ready.ok || now() - s.at < RETRY_MS)) return s.ready;
     if (s.pending) return s.pending; // several calls at once share one set-up (never two keys)
@@ -128,9 +173,11 @@ export function createE2ee(deps: E2eeDeps) {
         ring = await store.load();
         if (!currentKey(ring)) {
           let restored: DeviceKey[] | null = null;
+          let backupExists = true;   // (unknown until the server answered) a backup that is already there (even one this password can not open) is never replaced by a new one: it may hold the only copy of older keys
           if (password) {
             try {
               const backupRes: any = await deps.rpc('get_chat_key_backup');
+              backupExists = !!backupRes?.backup;
               if (backupRes?.backup) restored = await C.readBackup(backupRes.backup, accountSecret(userId, password));
             } catch {
               // no backup yet, or this password does not open it (e.g. it changed via a forgot-password
@@ -148,7 +195,7 @@ export function createE2ee(deps: E2eeDeps) {
             ring.current = key.kid;
             await store.save(ring);
             ring = await store.load();
-            if (password) {
+            if (password && !backupExists) {
               try {
                 const backup = await C.makeBackup([key], accountSecret(userId, password));
                 await deps.rpc('save_chat_key_backup', { p_blob: backup });
@@ -378,7 +425,11 @@ export function createE2ee(deps: E2eeDeps) {
     if (!me) throw new C.E2eeError('bad-input', 'Please log in.');
     const res = await deps.rpc('get_chat_key_backup');
     if (!res?.backup) throw new C.E2eeError('bad-input', 'There is no key backup for this account.');
-    const restored = await C.readBackup(res.backup, passphrase);
+    // the passphrase of a backup the person made themselves, or - for the automatic backup - their login password
+    let restored: DeviceKey[];
+    try { restored = await C.readBackup(res.backup, passphrase); } catch (err) {
+      try { restored = await C.readBackup(res.backup, accountSecret(me, passphrase)); } catch { throw err; }
+    }
     const store = deps.storeFor(me);
     const before = await store.load();
     const merged = mergeRings(before, { v: 1, current: null, keys: restored });
@@ -395,7 +446,7 @@ export function createE2ee(deps: E2eeDeps) {
   }
 
   return {
-    ensure, chatCrypto, chatCryptoForSend, acknowledge, encrypt, open, payloadOf, status, removeDevice, saveBackup, restoreBackup, deleteBackup,
+    ensure, chatCrypto, chatCryptoForSend, acknowledge, encrypt, open, payloadOf, status, removeDevice, saveBackup, restoreBackup, deleteBackup, rewrapBackup,
     invalidate: (chatId?: string) => { if (chatId) chatCache.delete(chatId); else chatCache.clear(); },
     // for tests
     _peek: () => ({ opened: opened.size, chats: chatCache.size })

@@ -1715,6 +1715,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           currentUser={currentUser}
           onClose={() => setShowQrScannerPage(false)}
           onOpenProfile={(user) => { setShowQrScannerPage(false); onNavigateToUserProfile?.(user); }}
+          onMyQr={() => { setShowQrScannerPage(false); setShowProfileQrModal(true); }}
         />
       )}
 

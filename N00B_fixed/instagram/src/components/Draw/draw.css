@@ -219,7 +219,7 @@ html.phone-edge .dr-root.dr-root[data-noob-page] { padding: 0 !important; backgr
 /* ------------------------------------------------------------------ the reel */
 .dr-reel { position: relative; overflow: hidden; width: 100%; padding: 16px 0; border-radius: 12px; border: 1px solid var(--dr-line); background: var(--dr-soft); }
 .dr-reel-strip { display: flex; position: relative; z-index: 1; }
-.dr-reel-line { position: absolute; z-index: 0; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; pointer-events: none; background: var(--dr-green-text); }
+.dr-reel-line { position: absolute; z-index: 2; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; pointer-events: none; background: var(--dr-green-text); }
 .dr-reel-fade { display: none; }
 
 .dr-card { position: relative; flex: none; overflow: hidden; border-radius: 12px; border: 1px solid var(--dr-line); background: var(--dr-card); display: flex; flex-direction: column; }

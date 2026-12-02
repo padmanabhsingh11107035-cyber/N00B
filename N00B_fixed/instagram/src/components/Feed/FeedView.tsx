@@ -318,12 +318,18 @@ export const FeedView: React.FC<FeedViewProps> = ({
   const [showFilter, setShowFilter] = useState(false);
   // Zomato-style details: a "Back to top" pill shows after a long scroll
   const [showTop, setShowTop] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [scrolled, setScrolled] = useState(false);   // the frosted panel is showing: it comes down while you scroll down, and goes away at the first little scroll up
+  const [headH, setHeadH] = useState(58);
   useEffect(() => {
+    let lastY = window.scrollY || 0;
     const onScroll = () => {
       const y = window.scrollY || document.documentElement.scrollTop || 0;
       setShowTop((v) => (v ? y > 500 : y > 1400));
-      setScrolled(y > 8);
+      const dy = y - lastY;
+      if (y <= 8) setScrolled(false);
+      else if (dy > 3) setScrolled(true);
+      else if (dy < -3) setScrolled(false);
+      if (Math.abs(dy) > 3) lastY = y;
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -784,9 +790,26 @@ export const FeedView: React.FC<FeedViewProps> = ({
         </div>
       </div>
       {/* frosted glass over the top quarter of the screen once the page has moved: the stories and posts blur under the top bar and fade out below it */}
-      <div className={`hs-glass${scrolled ? ' is-on' : ''}`} aria-hidden="true" />
+      <div className={`hs-glass${scrolled ? ' is-on' : ''}`} style={{ paddingTop: headH }} aria-hidden={!scrolled} data-testid="home-glass">
+        <div className="hs-g-row hs-g-hello">
+          <span className="hs-g-greet">{new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 17 ? 'Good afternoon' : 'Good evening'}, <b>{(currentUser.displayName || currentUser.username || '').split(' ')[0]}</b></span>
+          <span className="hs-g-count">{storyTray.items.filter((i) => i.kind === 'story').length} stories to watch</span>
+        </div>
+        <div className="hs-g-row hs-g-stories no-scrollbar">
+          {storyTray.items.filter((i) => i.kind === 'story').slice(0, 12).map((i) => (
+            <button key={i.userId} type="button" tabIndex={scrolled ? 0 : -1} className={`hs-g-ava${i.ring === 'seen' ? ' is-seen' : ''}`} onClick={() => onOpenStoryViewer(i.startIndex)} aria-label={`View ${i.username}'s story`}>
+              <img src={i.avatar} alt="" loading="lazy" draggable={false} />
+            </button>
+          ))}
+        </div>
+        <div className="hs-g-row hs-g-chips no-scrollbar">
+          {categories.map((c) => (
+            <button key={c.id} type="button" tabIndex={scrolled ? 0 : -1} className={`hs-g-chip${activeCategory === c.id ? ' is-on' : ''}`} onClick={() => setActiveCategory(c.id)}>{c.label}</button>
+          ))}
+        </div>
+      </div>
       {/* 1. Minimalist Top Header */}
-      <header ref={headerRef} className={`hv-top sticky top-0 z-40 w-full px-2.5 py-2.5 flex items-center gap-1.5${scrolled ? ' hv-scrolled' : ''}`}>
+      <header ref={(el) => { headerRef.current = el; if (el && el.offsetHeight && el.offsetHeight !== headH) setHeadH(el.offsetHeight); }} className={`hv-top sticky top-0 z-40 w-full px-2.5 py-2.5 flex items-center gap-1.5${scrolled ? ' hv-scrolled' : ''}`}>
         {/* Brand Wordmark + menu — the hamburger opens NOOB's extra features (Daily NOOB, Rooms) */}
         <div className="flex items-center gap-1 shrink-0">
           <button

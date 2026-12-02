@@ -357,3 +357,13 @@ header.hv-top .hv-seg button { flex: 1 1 0 !important; min-width: 0; text-align:
 .hs-heading span { padding: 1px 7px; border-radius: 999px; background: var(--hv-surface-2); color: var(--hv-text); letter-spacing: 0; font-size: 11px; }
 .hs-top { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h, 64px) + 18px + env(safe-area-inset-bottom)); z-index: 60; display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--hv-line); background: var(--hv-text); color: var(--page, #000); font-size: 13px; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.35); animation: hs-in .25s ease both; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .hs-word, .hs-top { animation: none; } }
+
+/* header: slides away going down, back going up, thin line once the page has moved */
+header.hv-top { transition: transform .28s ease, box-shadow .2s ease; will-change: transform; }
+header.hv-top.hv-hide { transform: translateY(-100%); }
+header.hv-top.hv-scrolled { box-shadow: 0 1px 0 var(--hv-line) !important; }
+/* posts fade up as they arrive */
+.hv-feed > article.hv-card { animation: hs-up .45s ease both; }
+@keyframes hs-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.hv-card:active { transition: transform .12s; }
+@media (prefers-reduced-motion: reduce) { header.hv-top { transition: none; } .hv-feed > article.hv-card { animation: none; } }

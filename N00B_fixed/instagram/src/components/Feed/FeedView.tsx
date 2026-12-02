@@ -320,9 +320,17 @@ export const FeedView: React.FC<FeedViewProps> = ({
   const SEARCH_HINTS = ['people', 'reels', '#hashtags', 'music', 'videos', 'friends'];
   const [hintIdx, setHintIdx] = useState(0);
   const [showTop, setShowTop] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [headerHidden, setHeaderHidden] = useState(false);
   useEffect(() => { const t = window.setInterval(() => setHintIdx((i) => (i + 1) % 6), 2600); return () => window.clearInterval(t); }, []);
   useEffect(() => {
-    const onScroll = () => { const y = window.scrollY || document.documentElement.scrollTop || 0; setShowTop((v) => (v ? y > 500 : y > 1400)); };
+    let lastY = window.scrollY || 0;
+    const onScroll = () => {
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      setShowTop((v) => (v ? y > 500 : y > 1400));
+      setScrolled(y > 8);
+      if (Math.abs(y - lastY) > 10) { setHeaderHidden(y > 140 && y > lastY); lastY = y; }   // the header slides away going down and comes back going up
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -782,7 +790,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
         </div>
       </div>
       {/* 1. Minimalist Top Header */}
-      <header ref={headerRef} className="hv-top sticky top-0 z-40 w-full px-2.5 py-2.5 flex items-center gap-1.5">
+      <header ref={headerRef} className={`hv-top sticky top-0 z-40 w-full px-2.5 py-2.5 flex items-center gap-1.5${scrolled ? ' hv-scrolled' : ''}${headerHidden ? ' hv-hide' : ''}`}>
         {/* Brand Wordmark + menu — the hamburger opens NOOB's extra features (Daily NOOB, Rooms) */}
         <div className="flex items-center gap-1 shrink-0">
           <button

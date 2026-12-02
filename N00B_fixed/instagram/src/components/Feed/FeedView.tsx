@@ -55,6 +55,7 @@ import { captureScroll, restoreScroll, usePageHidden, LAYERS_BACK_EVENT, LAYERS_
 import { markMenuEntry, currentMenuEntry, scrollToMenuEntry } from '../../utils/menuReturn';
 import { useNoobDrawOpen } from '../Draw/drawStore';
 import { Zap, MessageCircleQuestion, Smile, BarChart3 } from 'lucide-react';
+import { Search as SearchIcon, ArrowUp } from 'lucide-react';
 import { FUN_FEATURES, type FunFeature, type FunLocation } from '../../utils/funRoutes';
 import { preloadNoobDraw } from '../Draw/NoobDrawHost';
 import { Post, Reel, Story, User, AppNotification } from '../../types';
@@ -151,7 +152,7 @@ interface FeedViewProps {
   // The Fun pages of the three-line menu (This or That, Ask Me Anything, Mood Status, Public Polls): they open on top of this page.
   onOpenFunPage?: (loc: FunLocation) => void;
   // The pages that do not fit on the bottom bar (the Videos feed and Music) open from the menu here.
-  onOpenTab?: (tab: 'videos' | 'music') => void;   // Music has its own button at the top of this page, so the menu lists only Videos
+  onOpenTab?: (tab: 'videos' | 'music' | 'explore') => void;   // Music has its own button at the top of this page, so the menu lists only Videos
   musicHidden?: boolean;
   onToggleFollowUser?: (userId: string) => Promise<{ success: boolean; isFollowing: boolean; isFollowRequested?: boolean } | void>;
   // Admin Control Panel → Platform switches (both open unless switched off)
@@ -315,6 +316,16 @@ export const FeedView: React.FC<FeedViewProps> = ({
   // the Filters sheet next to the topic pills (utils/homeFilter.ts): kept on this phone, so it is still there the next time Home opens
   const [homeFilter, setHomeFilter] = useState<HomeFilter>(() => { try { return readFilter(JSON.parse(localStorage.getItem('noob_home_filter_v1') || 'null')); } catch { return EMPTY_FILTER; } });
   const [showFilter, setShowFilter] = useState(false);
+  // Zomato-style details: the search hint rotates, and a "Back to top" pill shows after a long scroll
+  const SEARCH_HINTS = ['people', 'reels', '#hashtags', 'music', 'videos', 'friends'];
+  const [hintIdx, setHintIdx] = useState(0);
+  const [showTop, setShowTop] = useState(false);
+  useEffect(() => { const t = window.setInterval(() => setHintIdx((i) => (i + 1) % 6), 2600); return () => window.clearInterval(t); }, []);
+  useEffect(() => {
+    const onScroll = () => { const y = window.scrollY || document.documentElement.scrollTop || 0; setShowTop((v) => (v ? y > 500 : y > 1400)); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   // "Most viewed": how many different people viewed each post, asked from the database only when that order is chosen (once per post)
   const [viewCounts, setViewCounts] = useState<Record<string, number>>({});
   const askedViews = useRef<Set<string>>(new Set());
@@ -977,6 +988,13 @@ export const FeedView: React.FC<FeedViewProps> = ({
         </div>
       )}
 
+      {onOpenTab && (
+        <button type="button" className="hs-search" onClick={() => onOpenTab('explore')} data-testid="home-search-bar" aria-label="Search NOOB">
+          <SearchIcon size={18} strokeWidth={2.3} />
+          <span className="hs-hint">Search <span key={hintIdx} className="hs-word">&ldquo;{SEARCH_HINTS[hintIdx]}&rdquo;</span></span>
+        </button>
+      )}
+
       {/* An ad at the top of Home (NOOB Ads), when one is running here */}
       <AdBanner page="home" className="mx-3 mt-3" />
 
@@ -1021,6 +1039,12 @@ export const FeedView: React.FC<FeedViewProps> = ({
       {showFilter && <HomeFilterSheet value={homeFilter} countFor={countForFilter} onApply={(f) => { setHomeFilter(f); }} onClose={() => setShowFilter(false)} />}
 
       {/* 4. Feed Posts Stack */}
+      {filteredPosts.length > 0 && (
+        <h2 className="hs-heading" data-testid="home-section-heading">
+          {activeFeedFilter === 'following' ? 'From people you follow' : activeFeedFilter === 'favourites' ? 'From your favourites' : 'Posts for you'}
+          <span>{filteredPosts.length}</span>
+        </h2>
+      )}
       <main ref={postListRef} className="hv-feed w-full max-w-[480px] xl:max-w-[640px] px-2 sm:px-3 mt-1 space-y-4">
         {filteredPosts.length === 0 && mixOn && mixView.items.length > 0 ? (
           <>{mixView.items.map((item) => <HomeMixCard key={mixKey(item)} item={item} currentUser={currentUser} canManage={canManagePolls} onRemoved={mix.remove} onPollChanged={mix.updatePoll} onOpenProfile={onNavigateToProfile} onOpenVideo={onNavigateToVideo} onOpenLive={onNavigateToLive} />)}</>
@@ -1071,6 +1095,12 @@ export const FeedView: React.FC<FeedViewProps> = ({
           </>
         )}
       </main>
+
+      {showTop && (
+        <button type="button" className="hs-top" data-testid="home-back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+          <ArrowUp size={15} strokeWidth={2.6} /> Back to top
+        </button>
+      )}
 
       {/* 5. Comments Sheet Modal */}
       {selectedPostForComments && (

@@ -346,3 +346,14 @@ header.hv-top .hv-seg button { flex: 1 1 0 !important; min-width: 0; text-align:
 .hm-you { display: block; font-size: 12px; font-weight: 600; color: #0095f6; margin-top: 1px; }
 .hm-you em { font-style: normal; font-weight: 400; color: var(--hv-text-2, #8e8e8e); }
 
+
+/* Zomato-style details (2026-12-02): rotating search bar, small-caps section heading with a count, Back-to-top pill */
+.hs-search { width: calc(100% - 24px); max-width: 456px; margin: 4px 12px 2px; height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 10px; border-radius: 14px; background: var(--hv-surface); border: 1px solid var(--hv-line); color: var(--hv-muted); cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
+.hs-search:active { transform: scale(.985); }
+.hs-hint { font-size: 14px; font-weight: 500; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hs-word { display: inline-block; animation: hs-in .35s ease both; color: var(--hv-text); }
+@keyframes hs-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.hs-heading { width: 100%; max-width: 480px; padding: 14px 16px 2px; display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--hv-muted); }
+.hs-heading span { padding: 1px 7px; border-radius: 999px; background: var(--hv-surface-2); color: var(--hv-text); letter-spacing: 0; font-size: 11px; }
+.hs-top { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h, 64px) + 18px + env(safe-area-inset-bottom)); z-index: 60; display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--hv-line); background: var(--hv-text); color: var(--page, #000); font-size: 13px; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.35); animation: hs-in .25s ease both; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .hs-word, .hs-top { animation: none; } }

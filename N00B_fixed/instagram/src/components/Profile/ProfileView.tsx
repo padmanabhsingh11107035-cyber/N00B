@@ -251,7 +251,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [showEditProfileModal, setShowEditProfileModal] = useState(false);
   const [inviteNote, setInviteNote] = useState('');
   const runInvite = async () => {
-    const r = await inviteFriends();
+    const r = await inviteFriends(currentUser?.username);
     setInviteNote(r === 'copied' ? 'Invite message copied. Paste it to a friend.' : r === 'failed' ? 'Could not open sharing. Copy the address from your browser instead.' : '');
     if (r === 'copied' || r === 'failed') window.setTimeout(() => setInviteNote(''), 4000);
   };

@@ -191,6 +191,8 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
 
   const renderIcon = (type: NotificationType) => {
     switch (type) {
+      case 'invite_reward':
+        return <Gift className="w-3.5 h-3.5 text-pink-400" />;
       case 'new_device_login':
         return <Smartphone className="w-3.5 h-3.5 text-amber-400" />;
       case 'noob_draw_ready':

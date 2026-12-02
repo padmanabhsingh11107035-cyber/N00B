@@ -173,6 +173,8 @@ import { installContentProtection } from './utils/contentProtection';
 import { applyAccountLanguage, setSignedIn } from './i18n/account.ts';
 import { isMainAdmin } from './adminAccess';
 import { fetchPublicPlatformSettings, recoverPendingSignupAvatar, type PlatformSettings } from './services/api';
+import { claimInviteReward } from './services/api';
+import { claimPendingReferral } from './utils/referral';
 import { setVisibleInterval } from './utils/visibleInterval';
 import { feedCache, clearFeedCache } from './utils/feedCache';
 import { createFeedPager, mergePages, shouldLoadMore, countUnseen, FULL_LIST_CAP } from './utils/feedPaging';
@@ -331,6 +333,8 @@ export default function App() {
   }, [activeTab]);
   const [chatConversationOpenOnMobile, setChatConversationOpenOnMobile] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  // Invite rewards: a link opened before the account existed is asked for once, now that it does (the server decides; a refusal just clears it)
+  useEffect(() => { if (currentUser?.id) void claimPendingReferral((ref) => claimInviteReward(ref)); }, [currentUser?.id]);
   // The icon on the phone's home screen follows the NOOB Pro plan: the Pro icon while a plan that chose it runs, the normal one when it ends (utils/appIcon.ts; only the Android app can change it)
   useEffect(() => { if (currentUser) void applyAppIcon(currentUser.proTier); }, [currentUser?.proTier]);
   // "Feel the Pro privilege": every time somebody buys NOOB Pro (a first plan, or a step up to a bigger one) the Android app offers the special Pro icon. Not when the app merely opens on an account

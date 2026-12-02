@@ -10,6 +10,7 @@ import '@fontsource/dejavu-sans/latin-400.css';
 import '@fontsource/dejavu-sans/latin-700.css';
 import './index.css';
 import './polish.css';
+import { captureReferral } from './utils/referral.ts';
 import { installErrorReporter } from './utils/errorReporter.ts';
 import { ReportProblemHost } from './components/Common/ReportProblemSheet.tsx';
 import { ContentReportHost } from './components/Common/ContentReportSheet.tsx';
@@ -139,6 +140,7 @@ const approvalPage = !oldAddress && !isNativeApp() && cleanPath(window.location.
 const statusPage = !oldAddress && !isNativeApp() && cleanPath(window.location.pathname) === '/status';
 const pageNotFound = !oldAddress && !approvalPage && !statusPage && !isNativeApp() && !isKnownPath(window.location.pathname, [(p) => !!parseFunPath(p)]);
 
+captureReferral();   // an invite link (?ref=name) is remembered; the reward is asked for once the new account exists (see App.tsx)
 installErrorReporter();
 
 createRoot(document.getElementById('root')!).render(

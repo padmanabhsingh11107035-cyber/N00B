@@ -1097,6 +1097,14 @@ export async function checkAndRegisterDevice(deviceId: string, deviceLabel: stri
   }
 }
 
+/** Invite rewards (supabase/migrations/20261203000002_invite_rewards.sql): the new person asks once; the server decides. `null` = could not ask (no network), so the app may try again. */
+export async function claimInviteReward(ref: string): Promise<{ ok: boolean; reason?: string; amount?: number; inviter?: string } | null> {
+  try { return await rpc<{ ok: boolean; reason?: string; amount?: number; inviter?: string }>('claim_invite_reward', { p_ref: ref }); } catch { return null; }
+}
+export async function fetchInviteStats(): Promise<{ friends: number; points: number; cap: number; amount: number } | null> {
+  try { return await rpc<{ friends: number; points: number; cap: number; amount: number }>('my_invite_stats'); } catch { return null; }
+}
+
 /** The "allow 2 devices at once" switch of this account (false when it can not be read). */
 export async function fetchTwoDeviceSetting(): Promise<boolean | null> {
   try { return !!(await rpc<boolean>('my_two_device_setting')); } catch { return null; }

@@ -144,6 +144,8 @@ export {
   fetchHighlights,
   fetchHighlightsOrNull,
   fetchTwoDeviceSetting,
+  claimInviteReward,
+  fetchInviteStats,
   setTwoDeviceSetting,
   deleteHighlight,
   createManualHighlight,

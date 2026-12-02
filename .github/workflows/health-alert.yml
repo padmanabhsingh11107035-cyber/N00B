@@ -1,0 +1,36 @@
+name: Health alert
+
+# Free and automatic: every 15 minutes GitHub asks NOOB's website, sign-in, database and file storage if they answer (scripts/health-alert.mjs). If one does not answer twice in a row, it opens the
+# issue "NOOB is not working" (GitHub e-mails the owner), comments at most once an hour while it stays broken, and closes the issue when everything answers again. Uses the same two secrets as
+# the usage alert. GitHub may start a scheduled job a few minutes late, so this is a watch with minutes of delay, not a second-by-second monitor.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: health-alert
+  cancel-in-progress: false
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: N00B_fixed/instagram
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check and raise or close the alarm
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/health-alert.mjs

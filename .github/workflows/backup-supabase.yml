@@ -62,6 +62,13 @@ jobs:
           node scripts/backup-supabase.mjs --verify "$dir"
           echo "BACKUP_DIR=$dir" >> "$GITHUB_ENV"
 
+      # A backup nobody has restored is not proven. This loads the fresh copy into a throwaway database built from the app's migrations and compares the row counts (prints only counts).
+      # It must NEVER stop the backup from being kept, so a failure here is only noted (continue-on-error); the last step then fails the job AFTER the backup is uploaded, so the owner is e-mailed.
+      - name: Prove the backup restores (throwaway database, counts only)
+        id: restore
+        continue-on-error: true
+        run: node --max-old-space-size=3072 scripts/restore-test.mjs "$BACKUP_DIR"
+
       - name: Pack and encrypt (the plaintext is deleted)
         env:
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
@@ -92,3 +99,9 @@ jobs:
           path: N00B_fixed/instagram/out/*.enc
           retention-days: 30
           if-no-files-found: error
+
+      - name: Report a failed restore test (after the backup was kept)
+        if: always() && steps.restore.outcome == 'failure'
+        run: |
+          echo "::error::The backup was saved, but the restore test FAILED: the copy did not load back cleanly. Open the 'Prove the backup restores' step for the table names. See docs/BACKUP.md (Restore test)."
+          exit 1

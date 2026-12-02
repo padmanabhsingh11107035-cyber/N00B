@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>What's new – NOOB Socials</title>
+<meta name="description" content="What changed in NOOB Socials lately: new features, design improvements and security work, newest first." />
+<link rel="canonical" href="https://noobsocials.com/whats-new" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="theme-color" content="#0a0a0a" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+<link rel="apple-touch-icon" href="/noob-logo-circle.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebPage", "@id": "https://noobsocials.com/whats-new#page", "url": "https://noobsocials.com/whats-new", "name": "What's new – NOOB Socials", "isPartOf": { "@id": "https://noobsocials.com/#website" }, "about": { "@id": "https://noobsocials.com/#org" } },
+    { "@type": "BreadcrumbList", "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "NOOB Socials", "item": "https://noobsocials.com/" },
+      { "@type": "ListItem", "position": 2, "name": "What's new", "item": "https://noobsocials.com/whats-new" } ] }
+  ]
+}
+</script>
+<style>
+  :root { --ink: #fff; --muted: #b9b9b9; --line: rgba(255,255,255,.18); --card: #101010; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background-color: #0a0a0a; color: var(--ink);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; line-height: 1.6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none' stroke='white' stroke-opacity='.12' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 22l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z'/%3E%3Cpath d='M92 30c0-5 7-6 8-1 1-5 8-4 8 1 0 5-8 10-8 10s-8-5-8-10z'/%3E%3Cpath d='M128 96l-6 9h5l-1 7 7-10h-5z'/%3E%3Cpath d='M30 110q6-8 12 0t12 0'/%3E%3Cpath d='M70 82l1.6 3.6 3.8.5-2.8 2.6.7 3.8-3.3-1.8-3.3 1.8.7-3.8-2.8-2.6 3.8-.5z'/%3E%3Cpath d='M118 40v8M114 44h8'/%3E%3Cpath d='M44 140c0-4 6-5 7-1 1-4 7-3 7 1 0 4-7 8-7 8s-7-4-7-8z'/%3E%3C/svg%3E");
+  }
+  a { color: inherit; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 18px; }
+  header.top { padding: 34px 0 10px; text-align: center; }
+  header.top img { width: min(260px, 70vw); height: auto; filter: drop-shadow(0 0 14px rgba(255,255,255,.3)); }
+  .tag { margin: 18px 0 0; font-weight: 800; font-size: clamp(22px, 4.4vw, 34px); letter-spacing: -.01em; }
+  .sub { margin: 10px auto 0; max-width: 560px; color: var(--muted); font-size: clamp(15px, 2.4vw, 18px); }
+  .cta { display: inline-block; margin-top: 22px; padding: 13px 30px; border-radius: 999px; background: #fff; color: #0a0a0a; font-weight: 800; text-decoration: none; box-shadow: 0 3px 0 rgba(255,255,255,.3); position: relative; }
+  .cta::after { content: ""; position: absolute; inset: 3px; border-radius: 999px; border: 1px dashed rgba(10,10,10,.45); pointer-events: none; }
+  nav.links { margin-top: 18px; font-size: 13px; color: var(--muted); }
+  nav.links a { margin: 0 8px; color: var(--muted); }
+  .timeline { margin: 40px 0; display: grid; gap: 18px; position: relative; }
+  .day { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 20px 20px 10px; position: relative; }
+  .day::before { content: ""; position: absolute; inset: 5px; border-radius: 19px; border: 1px dashed rgba(255,255,255,.14); pointer-events: none; }
+  .day h2 { margin: 0 0 12px; font-size: 18px; letter-spacing: -.01em; }
+  .day h2 small { display: block; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+  .day ul { margin: 0 0 8px; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .day li { padding-left: 26px; position: relative; color: #e6e6e6; font-size: 15px; }
+  .day li::before { content: "•"; position: absolute; left: 6px; top: 0; color: #fff; font-weight: 800; }
+  .day li b { color: #fff; }
+  .badge { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 99px; font-size: 11px; font-weight: 800; border: 1px solid var(--line); color: var(--muted); vertical-align: 1px; }
+  .note { text-align: center; color: var(--muted); font-size: 13px; margin: 0 auto; max-width: 520px; }
+  footer { margin: 50px 0 34px; padding-top: 18px; border-top: 1px solid var(--line); text-align: center; color: var(--muted); font-size: 13px; }
+  footer a { margin: 0 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="/" aria-label="NOOB Socials home"><img src="/brand/noob-wordmark.png" width="640" height="207" alt="NOOB" /></a>
+    <h1 class="tag">What's new</h1>
+    <p class="sub">What changed in NOOB lately, newest first. Small fixes are not listed, only what you might notice.</p>
+    <a class="cta" href="/">Open NOOB Socials</a>
+    <nav class="links" aria-label="More"><a href="/security">Security</a> · <a href="/trust">Trust and safety</a> · <a href="/status">Live status</a> · <a href="/about">About</a></nav>
+  </header>
+
+  <main class="timeline">
+    <section class="day" id="d2026-12-03">
+      <h2><small>3 December 2026</small>Safer sign-in, and a reason to invite friends</h2>
+      <ul>
+        <li><b>Allow 2 devices at once.</b> A new switch in Settings lets your account stay signed in on two devices. The second login needs only your ID and password, the first device stays signed in, and you get a notification.</li>
+        <li><b>Invite rewards.</b> Invite a friend with your link: when they make their account through it, you both get 5,000,000 NOOB Points. Your link is in "Invite a friend". Each person can be rewarded for up to 20 friends.</li>
+        <li><b>Security checkup.</b> A short card at the top of Password and security shows which protections are on and takes you to the ones that are off.</li>
+        <li><b>A Security page</b> explains how accounts, chats and data are protected, and what we have not done yet. Find it at <a href="/security">/security</a>.</li>
+        <li><b>Backups are now test-restored.</b> Every week the backup is loaded into a throwaway database to prove it really comes back.</li>
+        <li><b>We watch NOOB for you.</b> An automatic check every 15 minutes tells the team if the website, sign-in, database or file storage stop answering.</li>
+      </ul>
+    </section>
+
+    <section class="day" id="d2026-12-02">
+      <h2><small>2 December 2026</small>A smoother, more detailed feel</h2>
+      <ul>
+        <li><b>Explore is one page of people.</b> "Suggested for you" shows people you may like, shuffled every time, with a search that has a changing hint, voice search and a Verified-only switch.</li>
+        <li><b>Buttons answer your touch.</b> Everything you tap now squeezes slightly and springs back.</li>
+        <li><b>Likes feel alive.</b> The heart pops, the number rolls to its new value, and phones give a short buzz. Follow buttons bounce when they change.</li>
+        <li><b>Smoother changes.</b> Pages slide in from the side, dark and light fade into each other, and pull-to-refresh shows the NOOB mark.</li>
+        <li><b>Nothing looks empty.</b> Loading places shimmer, and empty pages show a small drawing and one clear button.</li>
+        <li><b>Swipe a comment to the right</b> to reply to it.</li>
+        <li><b>A live status page</b> at <a href="/status">/status</a> shows whether the website and sign-in are answering right now.</li>
+        <li><b>Highlights load reliably.</b> They show grey circles while loading and try again by themselves.</li>
+      </ul>
+    </section>
+
+    <section class="day" id="d2026-12-01">
+      <h2><small>1 to 2 December 2026</small>Profile, chat and Home polish</h2>
+      <ul>
+        <li><b>A new profile layout</b> in the Instagram style: a wide cover, your picture with the buttons beside it, and the numbers on one line.</li>
+        <li><b>Message and chat buttons</b> on a profile open the chat on the first tap.</li>
+        <li><b>Locked chat messages fixed.</b> Older messages now unlock on every device you log in to, and your chat key backup can no longer be overwritten by mistake.</li>
+        <li><b>A full-screen "New message" page</b> and a redesigned highlight maker, in dark and light.</li>
+        <li><b>Home posts</b> are rounded boxes close to the screen edge, separated by a thin line.</li>
+      </ul>
+    </section>
+  </main>
+
+  <p class="note">This page lists real changes only. If something here does not work for you, tell us through Customer Support in the app.</p>
+
+  <footer>&copy; NOOB Socials &middot; <a href="/about">About</a> &middot; <a href="/security">Security</a> &middot; <a href="/trust">Trust and safety</a> &middot; <a href="/status">Live status</a> &middot; <a href="/privacy">Privacy Policy</a> &middot; <a href="/terms">Terms &amp; Conditions</a></footer>
+</div>
+</body>
+</html>

@@ -48,6 +48,15 @@ Unzip the artifact, then (OpenSSL is in Git Bash, Linux and macOS):
 
 To restore, insert the rows of each table back from its JSON (for example with the Supabase client `from(table).upsert(rows)` in a script, parents before children). Notes: `auth.users.json` has e-mail, phone and metadata but NOT password hashes (the auth API never gives them out); people would need "forgot password". Media files are not included.
 
+## 4b. Restore test (proves a backup really comes back)
+A backup nobody has restored is not proven, so there is a script that restores one into a throwaway, in-memory Postgres built from the app's own migrations, and compares the row counts with the backup:
+
+    node scripts/restore-test.mjs <backup folder>
+
+It works with the weekly backup (`tables/<table>.json`) and with the full export (`tables/<schema>.<table>.json`), prints only counts (never a person's data), writes nothing to disk and never touches the real project. GitHub runs it every Sunday on the fresh weekly backup, before it is encrypted; if it fails the backup is still kept and the job is marked failed (you get an e-mail).
+
+First proof, 2 December 2026, on the full export of 28 October (236 tables): every table the migrations know (175) loaded with exactly the saved number of rows; 79 accounts, 63 profiles, 91 posts and 378 follows came back, no post was left without its author, and a restored account could call the app's database functions. Tables with no migration (nothing to restore them into): Supabase's own `auth`, `storage`, `vault` and `cron` tables (a new Supabase project already has them; load their files too, and re-create the scheduled jobs) and the 30 `study_*` tables of the Study feature that was removed in November.
+
 ## 5. Honest limits
 - The artifact is public but encrypted; its safety depends on the passphrase being long and secret.
 - Kept 30 days, weekly: the newest copy is at most a week old.

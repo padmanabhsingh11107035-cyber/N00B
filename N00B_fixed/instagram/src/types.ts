@@ -142,6 +142,7 @@ export interface User {
 }
 
 export type NotificationType =
+  | 'invite_reward'
   | 'new_device_login'
   | 'noob_draw_ready'
   | 'admin_broadcast'

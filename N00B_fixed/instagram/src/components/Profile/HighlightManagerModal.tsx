@@ -3,6 +3,7 @@ import { Layers, Plus, Trash2, X, Check, Play, Loader2 } from 'lucide-react';
 import { StoryHighlight } from '../../types';
 import { uploadMediaFile, createManualHighlight, renameHighlight, addToHighlight, removeHighlightItem, deleteHighlight } from '../../services/api';
 import confetti from 'canvas-confetti';
+import './highlightManager.css';
 
 interface HighlightManagerModalProps {
   // Editing an existing highlight (auto-built from stories, or made manually — both can be
@@ -163,163 +164,111 @@ export const HighlightManagerModal: React.FC<HighlightManagerModalProps> = ({ ex
     ? items.map((it) => ({ key: it.id, url: it.mediaUrl, type: it.mediaType, onRemove: () => handleRemoveExisting(it.id) }))
     : pendingNew.map((p, idx) => ({ key: `${p.mediaUrl}_${idx}`, url: p.localPreview, type: p.mediaType, onRemove: () => handleRemovePending(idx) }));
 
+  const canSave = !isSaving && pendingNew.length > 0;
+  const coverUrl = displayItems[0]?.url;
+
   return (
-    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xl flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200">
-      <div className="bg-zinc-950 border border-zinc-800 w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
-        <header className="p-4 sm:p-5 bg-gradient-to-r from-zinc-950 via-zinc-900 to-zinc-950 border-b border-zinc-800 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-noob to-noob-strong p-[2px]">
-              <div className="w-full h-full bg-black rounded-[14px] flex items-center justify-center">
-                <Layers className="w-4 h-4 text-noob" />
-              </div>
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-white">{isEditing ? 'Edit Highlight' : 'New Highlight'}</h2>
-              <p className="text-[11px] text-zinc-400">This never appears as a 24-hour story</p>
-            </div>
-          </div>
-          <button onClick={handleClose} className="w-8 h-8 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 flex items-center justify-center text-zinc-400 hover:text-white transition-colors cursor-pointer">
-            <X className="w-4 h-4" />
-          </button>
+    <div className="hlm-scrim" data-testid="highlight-manager">
+      <div className="hlm-sheet" role="dialog" aria-label={isEditing ? 'Edit highlight' : 'New highlight'}>
+        {/* top bar: close, title, the main action */}
+        <header className="hlm-top">
+          <button type="button" onClick={handleClose} className="hlm-icon" aria-label="Close"><X size={24} strokeWidth={2} /></button>
+          <h2 className="hlm-title">{isEditing ? 'Edit highlight' : 'New highlight'}</h2>
+          {isEditing ? (
+            <button type="button" onClick={handleClose} className="hlm-action">Done</button>
+          ) : (
+            <button type="button" onClick={handleCreate} disabled={!canSave} className="hlm-action" data-testid="highlight-save-top">
+              {isSaving ? <Loader2 className="hlm-spin" size={18} /> : 'Save'}
+            </button>
+          )}
         </header>
 
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
-          {errorMessage && (
-            <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-xs">{errorMessage}</div>
-          )}
+        <div className="hlm-body">
+          {errorMessage && <div className="hlm-error" role="alert">{errorMessage}</div>}
 
-          <div>
-            <label className="text-xs font-bold text-zinc-300 block mb-1.5">
-              Highlight Name{' '}
-              {!isEditing && <span className="text-zinc-500 font-normal">(optional — leave blank for an automatic name)</span>}
-            </label>
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
-                maxLength={40}
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Summer Trip, Gaming Setup..."
-                className="w-full bg-zinc-900 border border-zinc-800 text-sm text-white px-3.5 py-2.5 rounded-2xl focus:border-noob outline-none transition-colors"
-              />
-              {isEditing && title.trim() && title.trim() !== existingHighlight?.title && (
-                <button
-                  type="button"
-                  onClick={handleSaveName}
-                  disabled={isSavingName}
-                  className="shrink-0 px-3 py-2.5 bg-noob text-black text-xs font-bold rounded-xl cursor-pointer disabled:opacity-50"
-                >
-                  {isSavingName ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-bold text-zinc-300">Photos &amp; Videos ({displayItems.length})</label>
-            </div>
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
-              {/* Same trigger mechanism as every other proven-working upload in the app (story
-                  creation, the post composer, chat attachments): a real <button onClick> calls
-                  ref.current.click() on a plain hidden <input type="file">. An earlier version of
-                  this component put the <input> directly on top of the tile (opacity-0, no click()
-                  indirection) on the theory that ref.click() indirection was the problem — it
-                  wasn't; that version still didn't work on the user's real device, and every other
-                  working upload in this app uses ref.click(), so this reverts to matching them
-                  exactly rather than trying another one-off mechanism. One combined button/input
-                  for photos and videos together (`multiple`, up to 50 at a time) — the earlier
-                  split-by-type tiles just made picking mixed media slower for no real benefit once
-                  the actual upload bug (see handlePickFiles) was fixed. */}
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={isUploading}
-                className={`relative aspect-square bg-zinc-900/90 border border-dashed border-zinc-700 hover:border-noob rounded-2xl flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-noob transition-colors group overflow-hidden cursor-pointer disabled:cursor-not-allowed ${isUploading ? 'opacity-50' : ''}`}
-              >
-                {isUploading ? <Loader2 className="w-6 h-6 animate-spin" /> : <Plus className="w-6 h-6 group-hover:scale-110 transition-transform" />}
-                <span className="text-[10px] font-bold text-center px-1">
-                  {isUploading ? `Uploading... ${uploadProgress ? `${uploadProgress.done}/${uploadProgress.total}` : ''}` : 'Add Photos/Videos'}
-                </span>
-              </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*,video/*"
-                multiple
-                onChange={handlePickFiles}
-                className="hidden"
-              />
-
-              {displayItems.map((m, idx) => (
-                <div key={m.key} className="aspect-square relative rounded-2xl overflow-hidden border border-zinc-800 bg-black group">
-                  {m.type === 'video' ? (
-                    <div className="w-full h-full relative flex items-center justify-center bg-zinc-900">
-                      <video src={m.url} className="w-full h-full object-cover opacity-80" />
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <Play className="w-5 h-5 text-white fill-white/80" />
-                      </div>
-                    </div>
-                  ) : (
-                    <img src={m.url} alt="Highlight media" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-                  )}
-                  {idx === 0 && (
-                    <div className="absolute top-1.5 left-1.5 bg-noob text-black text-[9px] font-black px-1.5 py-0.5 rounded shadow">COVER</div>
-                  )}
-                  <button
-                    type="button"
-                    onClick={m.onRemove}
-                    className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/70 hover:bg-red-600 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                    title="Remove"
-                  >
-                    <Trash2 className="w-3 h-3" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="pt-2 flex items-center gap-2 justify-between border-t border-zinc-800">
-            {isEditing && (
-              <div>
-                {!confirmDelete ? (
-                  <button
-                    type="button"
-                    onClick={() => setConfirmDelete(true)}
-                    className="px-3.5 py-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" /> Delete Highlight
-                  </button>
+          {/* the cover: the first picture, in the round frame a highlight has on the profile */}
+          <div className="hlm-cover-wrap">
+            <button type="button" className="hlm-cover" onClick={() => fileInputRef.current?.click()} disabled={isUploading} aria-label="Add photos or videos">
+              <span className="hlm-cover-in">
+                {coverUrl ? (
+                  displayItems[0].type === 'video' ? <video src={coverUrl} muted playsInline /> : <img src={coverUrl} alt="" referrerPolicy="no-referrer" />
                 ) : (
-                  <div className="flex items-center gap-2">
-                    <button type="button" onClick={handleDeleteWhole} className="px-3 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-black rounded-xl flex items-center gap-1.5 cursor-pointer shadow-lg shadow-red-500/30">
-                      <Trash2 className="w-3.5 h-3.5" /> Confirm Delete
-                    </button>
-                    <button type="button" onClick={() => setConfirmDelete(false)} className="px-2.5 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs rounded-xl cursor-pointer">
-                      Cancel
-                    </button>
-                  </div>
+                  <Layers size={34} strokeWidth={1.6} />
                 )}
-              </div>
-            )}
+              </span>
+            </button>
+            <p className="hlm-cover-note">{coverUrl ? 'Cover' : 'Your first picture is the cover'}</p>
+          </div>
 
-            <div className="flex items-center gap-2 ml-auto">
-              <button type="button" onClick={handleClose} className="px-4 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 text-xs font-bold rounded-xl cursor-pointer">
-                {isEditing ? 'Done' : 'Cancel'}
+          {/* the name */}
+          <div className="hlm-name">
+            <input
+              type="text"
+              maxLength={40}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Highlight name"
+              aria-label="Highlight name"
+              className="hlm-input"
+            />
+            {isEditing && title.trim() && title.trim() !== existingHighlight?.title && (
+              <button type="button" onClick={handleSaveName} disabled={isSavingName} className="hlm-rename" aria-label="Save the name">
+                {isSavingName ? <Loader2 className="hlm-spin" size={16} /> : <Check size={16} />}
               </button>
-              {!isEditing && (
-                <button
-                  type="button"
-                  onClick={handleCreate}
-                  disabled={isSaving || pendingNew.length === 0}
-                  className="px-5 py-2.5 bg-noob hover:bg-noob/90 text-black font-extrabold text-xs rounded-xl shadow-lg shadow-noob/20 transition-all cursor-pointer flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} Save Highlight
+            )}
+          </div>
+          {!isEditing && <p className="hlm-hint">Optional. Leave it empty for an automatic name. A highlight never appears as a 24-hour story.</p>}
+
+          {/* the pictures */}
+          <div className="hlm-sec">
+            <span>Photos &amp; videos</span><b>{displayItems.length}</b>
+          </div>
+          <div className="hlm-grid">
+            <button type="button" onClick={() => fileInputRef.current?.click()} disabled={isUploading} className="hlm-add" data-testid="highlight-add-media">
+              {isUploading ? <Loader2 className="hlm-spin" size={24} /> : <Plus size={28} strokeWidth={1.8} />}
+              <span>{isUploading ? `Uploading ${uploadProgress ? `${uploadProgress.done}/${uploadProgress.total}` : ''}` : 'Add'}</span>
+            </button>
+            <input ref={fileInputRef} type="file" accept="image/*,video/*" multiple onChange={handlePickFiles} className="hidden" />
+
+            {displayItems.map((m, idx) => (
+              <div key={m.key} className="hlm-tile">
+                {m.type === 'video' ? (
+                  <>
+                    <video src={m.url} muted playsInline />
+                    <Play className="hlm-play" size={20} fill="currentColor" />
+                  </>
+                ) : (
+                  <img src={m.url} alt="Highlight media" referrerPolicy="no-referrer" />
+                )}
+                {idx === 0 && <span className="hlm-badge">Cover</span>}
+                <button type="button" onClick={m.onRemove} className="hlm-remove" title="Remove" aria-label="Remove">
+                  <X size={14} strokeWidth={2.6} />
                 </button>
+              </div>
+            ))}
+          </div>
+
+          {isEditing && (
+            <div className="hlm-danger">
+              {!confirmDelete ? (
+                <button type="button" onClick={() => setConfirmDelete(true)} className="hlm-delete"><Trash2 size={16} /> Delete highlight</button>
+              ) : (
+                <div className="hlm-confirm">
+                  <button type="button" onClick={handleDeleteWhole} className="hlm-delete is-sure"><Trash2 size={16} /> Yes, delete it</button>
+                  <button type="button" onClick={() => setConfirmDelete(false)} className="hlm-keep">Keep</button>
+                </div>
               )}
             </div>
-          </div>
+          )}
         </div>
+
+        {!isEditing && (
+          <footer className="hlm-foot">
+            <button type="button" onClick={handleCreate} disabled={!canSave} className="hlm-primary" data-testid="highlight-save">
+              {isSaving ? <Loader2 className="hlm-spin" size={18} /> : <Check size={18} strokeWidth={2.6} />} Save highlight
+            </button>
+          </footer>
+        )}
       </div>
     </div>
   );

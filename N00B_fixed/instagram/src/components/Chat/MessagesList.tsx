@@ -354,8 +354,8 @@ export function MessagesList(p: MessagesListProps) {
               <div className="px-4 py-2 space-y-4" data-testid="chats-skeleton" aria-hidden="true">
                 {[0, 1, 2, 3, 4, 5, 6].map((i) => (
                   <div key={i} className="flex items-center gap-3 animate-pulse">
-                    <div className="w-12 h-12 rounded-full bg-white/10 shrink-0" />
-                    <div className="flex-1 space-y-2"><div className="h-3 w-1/2 rounded bg-white/10" /><div className="h-3 w-3/4 rounded bg-white/10" /></div>
+                    <div className="w-12 h-12 rounded-full msg-skel shrink-0" />
+                    <div className="flex-1 space-y-2"><div className="h-3 w-1/2 rounded msg-skel" /><div className="h-3 w-3/4 rounded msg-skel" /></div>
                   </div>
                 ))}
               </div>

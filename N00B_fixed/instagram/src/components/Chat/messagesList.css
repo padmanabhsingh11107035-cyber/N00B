@@ -108,3 +108,7 @@ html.phone-edge .msg-page { --msg-top: 10px; }
 /* iPhone only (-webkit-touch-callout exists only there): the phone blurs the strip under the clock and fades that blur out over the next stretch, which left the NOOB title and the three dots
    looking blurred. They sit a little lower there. Android and computers are unchanged. */
 @supports (-webkit-touch-callout: none) { html.phone-edge .msg-page .msg-head { padding-top: calc(var(--msg-sat) + 26px); } }
+
+/* the grey loading bars of the chat list: visible on white (Light) and on black (Dark) */
+.msg-skel { background: rgba(255, 255, 255, .10); }
+:root[data-theme="light"] .msg-skel { background: #e3e3e6; }

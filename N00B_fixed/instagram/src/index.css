@@ -1904,3 +1904,6 @@ html.phone-edge.auth-open .doodle-wallpaper-login.auth-v2 { padding-top: var(--s
 
 /* The Messages list's coloured top on a phone: the page colour behind the clock is that colour, but ONLY while the page is Chat (the name is set in the same frame as the page, App.tsx). */
 html.phone-edge[data-page="chat"][data-chat-top="1"], html.phone-edge[data-page="chat"][data-chat-top="1"] body { background-color: var(--chat-head-colour) !important; }
+
+/* Reels is a dark page in Dark AND Light mode: the page behind it (and so the strip under the clock on a phone) is black, never white. */
+html[data-page="reels"], html[data-page="reels"] body { background-color: #000 !important; background-image: none; }

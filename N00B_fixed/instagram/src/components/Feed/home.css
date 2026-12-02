@@ -349,9 +349,7 @@ header.hv-top .hv-seg button { flex: 1 1 0 !important; min-width: 0; text-align:
 
 /* Zomato-style details (2026-12-02): small-caps section heading with a count, Back-to-top pill */
 @keyframes hs-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.hs-top { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h, 64px) + 18px + env(safe-area-inset-bottom)); z-index: 60; display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--hv-line); background: var(--hv-text); color: var(--page, #000); font-size: 13px; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.35); animation: hs-in .25s ease both; cursor: pointer; }
-@media (prefers-reduced-motion: reduce) { .hs-top { animation: none; } }
-
+@media (prefers-reduced-motion: reduce) { 
 /* posts fade up as they arrive */
 .hv-feed > article.hv-card { animation: hs-up .45s ease both; }
 @keyframes hs-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }

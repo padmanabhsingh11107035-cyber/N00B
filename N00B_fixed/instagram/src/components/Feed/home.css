@@ -58,9 +58,11 @@ header.hv-top [data-testid="noob-menu-button"] { background: var(--hv-surface); 
 .hv-chip { background: var(--hv-surface) !important; color: var(--hv-muted) !important; border: 0 !important; box-shadow: none !important; font-size: 12.5px !important; padding: 7px 14px !important; }
 .hv-chip.hv-on { background: var(--hv-grad) !important; color: #fff !important; box-shadow: 0 8px 18px -8px rgba(255, 77, 141, .7) !important; }
 
-/* ---- a post: no box. The name row, a big rounded picture, a row of round buttons, then the words ---- */
-article.hv-card { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; overflow: visible !important; margin-bottom: 26px !important; }
-.hv-card .hv-head { border: 0 !important; padding: 6px 14px 10px !important; }
+/* ---- a post is a rounded box (2026-12-02): the name row, a rounded picture, a row of round buttons, then the words, all inside one box with curved edges; a thin line between one post and the next ---- */
+article.hv-card { position: relative; background: var(--hv-surface) !important; border: 1px solid var(--hv-line) !important; box-shadow: 0 18px 40px -28px rgba(0, 0, 0, .55) !important; border-radius: 28px !important; overflow: visible !important; padding: 10px 10px 14px !important; margin: 0 0 38px !important; width: auto !important; }
+.hv-feed > article.hv-card:not(:last-child)::after { content: ""; position: absolute; right: auto; left: 50%; width: calc(100vw - var(--doodle-l, 0px) - var(--doodle-r, 0px)); transform: translateX(-50%); bottom: -19px; height: 1px; background: var(--hv-line); pointer-events: none; }
+.hv-feed { padding-left: 4px !important; padding-right: 4px !important; }
+.hv-card .hv-head { border: 0 !important; padding: 2px 6px 10px !important; }
 .hv-card .hv-ring { width: 38px; height: 38px; padding: 0; background: none !important; border-radius: 9999px; overflow: hidden; }
 .hv-card .hv-ring img, .hv-card .hv-ring video { border: 0; }
 .hv-card .hv-follow { height: 32px; padding: 0 16px; border-radius: 9px; background: var(--hv-surface); color: var(--hv-text); font-size: 13.5px; font-weight: 800; letter-spacing: -.01em; cursor: pointer; transition: transform .15s; }
@@ -70,8 +72,8 @@ article.hv-card { background: transparent !important; border: 0 !important; box-
 .hv-card .hv-music { font-size: 12.5px !important; color: var(--hv-text) !important; opacity: .85; }
 .hv-card .hv-who { font-size: 15.5px !important; font-weight: 800 !important; text-decoration: none !important; color: var(--hv-text) !important; letter-spacing: -.01em; }
 .hv-card .hv-sub { font-size: 11.5px !important; color: var(--hv-muted) !important; }
-.hv-card .hv-media { margin: 0; width: 100% !important; border-radius: 24px; box-shadow: none; }
-.hv-card .hv-body { padding: 12px 14px 0 !important; }
+.hv-card .hv-media { margin: 0; width: 100% !important; border-radius: 20px; box-shadow: none; }
+.hv-card .hv-body { padding: 12px 6px 0 !important; }
 .hv-card .hv-actions > div:first-child { gap: 18px !important; align-items: center; }
 .hv-card .hv-actions button { min-width: 30px; height: 36px; display: inline-flex; align-items: center; gap: 6px; background: none; color: var(--hv-text) !important; font-size: 16px; font-weight: 800; transition: transform .15s; }
 .hv-card .hv-actions svg { width: 28px; height: 28px; }
@@ -344,5 +346,3 @@ header.hv-top .hv-seg button { flex: 1 1 0 !important; min-width: 0; text-align:
 .hm-you { display: block; font-size: 12px; font-weight: 600; color: #0095f6; margin-top: 1px; }
 .hm-you em { font-style: normal; font-weight: 400; color: var(--hv-text-2, #8e8e8e); }
 
-/* Laptop, PC, tablet: the thin line between two posts runs across the whole middle box (edge to edge), not only as wide as the post. The side panels sit above it, so it stops at them. */
-@media (min-width: 768px) { .hv-feed > *:not(:last-child)::after { box-shadow: -100vw 0 0 var(--hv-line), 100vw 0 0 var(--hv-line); } }

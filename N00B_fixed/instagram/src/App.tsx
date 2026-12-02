@@ -2215,6 +2215,8 @@ export default function App() {
               onGoBack={handleReelsGoBack}
               onNavigateToProfile={handleNavigateToUserProfile}
               onUseSound={(sound) => { setCreateSound(sound); setCreateKind('reel'); }}
+              onCreateReel={() => setCreateKind('reel')}
+              onOpenSearch={() => handleSelectNavTab('explore')}
             /></React.Suspense>
           </div>
           </KeepAliveTab>

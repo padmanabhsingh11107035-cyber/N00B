@@ -4,6 +4,7 @@ import { RepostButton } from '../Common/RepostButton';
 import { ReelFriendBubbles } from './ReelFriendBubbles';
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { isIos, currentPushEnv } from '../../utils/pushSupport';
+import { Camera as CameraIcon, Search as SearchIcon } from 'lucide-react';
 import { linkify } from '../Common/Linkified';
 import { EditCaptionSheet } from '../Common/EditCaptionSheet';
 import { announceCaptionEdited, onCaptionEdited } from '../../utils/captionEvents';
@@ -83,6 +84,9 @@ interface ReelsViewProps {
   onNavigateToProfile?: (user: User) => void;
   // "Use this sound": open the reel creator with this reel's song already chosen
   onUseSound?: (sound: { title: string; artist?: string; coverUrl?: string; audioUrl?: string; trackId?: string }) => void;
+  // the camera at the top left (make a reel) and the magnifier at the top right (search)
+  onCreateReel?: () => void;
+  onOpenSearch?: () => void;
 }
 
 // Fisher-Yates shuffle — used to randomize reel order and to reshuffle
@@ -104,7 +108,9 @@ export const ReelsView: React.FC<ReelsViewProps> = ({
   onToggleFollowUser,
   onGoBack,
   onNavigateToProfile,
-  onUseSound
+  onUseSound,
+  onCreateReel,
+  onOpenSearch
 }) => {
   const commentsDrag = useSheetDrag(() => setShowComments(false));   // drag the grey bar or the title down to close
   const hideOthersCounts = useSetting('likes.hideOthers');
@@ -1030,7 +1036,7 @@ export const ReelsView: React.FC<ReelsViewProps> = ({
           )}
 
           {/* Like / comment / share / save / menu: plain icons down the right edge */}
-          <div className="rv-glass rv-rail absolute right-3 bottom-[26px] z-20 flex flex-col items-center gap-[18px] text-white" data-testid="reel-actions">
+          <div className="rv-rail absolute right-3 bottom-[26px] z-20 flex flex-col items-center gap-[18px] text-white" data-testid="reel-actions">
             <div className="flex flex-col items-center gap-1">
               <button
                 type="button"
@@ -1447,9 +1453,14 @@ export const ReelsView: React.FC<ReelsViewProps> = ({
               <ArrowLeft className="w-6 h-6" />
             </button>
           )}
+          {onCreateReel && (
+            <button type="button" onClick={onCreateReel} className="rv-glass rv-round text-white cursor-pointer" title="Make a reel" aria-label="Make a reel" data-testid="reels-camera">
+              <CameraIcon className="w-6 h-6" />
+            </button>
+          )}
           <h2 className="rv-glass rv-title leading-none text-white">Reels</h2>
         </div>
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-1 shrink-0">
         <button
           type="button"
           onClick={toggleSound}
@@ -1460,6 +1471,11 @@ export const ReelsView: React.FC<ReelsViewProps> = ({
         >
           {soundWanted && !soundBlocked ? <Volume2 className="w-6 h-6" /> : <VolumeX className="w-6 h-6" />}
         </button>
+        {onOpenSearch && (
+          <button type="button" onClick={onOpenSearch} className="rv-glass rv-round text-white cursor-pointer" title="Search" aria-label="Search" data-testid="reels-search">
+            <SearchIcon className="w-6 h-6" />
+          </button>
+        )}
         </div>
       </div>
       </div>

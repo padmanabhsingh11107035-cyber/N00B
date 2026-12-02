@@ -100,3 +100,23 @@
 .rv-root[data-ios="1"] .rv-cbar-wrap { background: rgba(10, 10, 12, .4); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 .rv-safe-top { display: none; }
 .rv-root[data-ios="1"] .rv-safe-top { display: block; position: absolute; top: 0; left: 0; right: 0; height: calc(var(--sat, env(safe-area-inset-top, 0px)) + 4px); z-index: 29; pointer-events: none; -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); background: linear-gradient(rgba(0, 0, 0, .3), rgba(0, 0, 0, .06)); -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+
+/* ===== Reels, Instagram look (2026-12-02, second design) =====
+   Plain white icons straight on the video, no glass: a camera at the top left, "Reels" in the middle, a magnifier at the top right; counts under the icons on the right with the song's square
+   picture at the bottom; the small ringed picture, the name and an outlined Follow button at the bottom left, the song as plain text. The comment bar replaces the navigation bar. */
+.rv-glass.rv-round { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; width: 42px; height: 42px; }
+.rv-round svg { width: 28px; height: 28px; filter: drop-shadow(0 1px 5px rgba(0, 0, 0, .55)); }
+.rv-glass.rv-title { font-size: 19px !important; font-weight: 800 !important; text-shadow: 0 1px 8px rgba(0, 0, 0, .55); }
+.rv-rail { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; padding: 0 !important; gap: 20px !important; right: 12px !important; bottom: calc(var(--rv-nav) + 14px) !important; }
+.rv-rail svg { width: 30px; height: 30px; filter: drop-shadow(0 1px 5px rgba(0, 0, 0, .55)); }
+.rv-count { font-size: 13px !important; font-weight: 600 !important; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+.rv-disc { border-radius: 9px !important; width: 36px !important; height: 36px !important; animation: none !important; box-shadow: 0 0 0 2px rgba(255, 255, 255, .95) !important; }
+.rv-meta { display: none !important; }
+.rv-info { bottom: calc(var(--rv-nav) + 14px) !important; }
+.rv-av img, .rv-av video { width: 44px !important; height: 44px !important; }
+.rv-name { font-size: 15px !important; font-weight: 700 !important; }
+.rv-follow.rv-follow { background: transparent !important; border: 1.5px solid rgba(255, 255, 255, .85) !important; color: #fff !important; height: 30px !important; padding: 0 14px !important; border-radius: 8px !important; font-size: 14px !important; font-weight: 600 !important; box-shadow: none !important; }
+.rv-follow.rv-follow.rv-following { border-color: rgba(255, 255, 255, .5) !important; color: rgba(255, 255, 255, .85) !important; }
+.rv-follow:not(.rv-following)::before { content: none !important; }
+.rv-caption { font-size: 14px !important; }
+.rv-sound { background: none !important; border: 0 !important; padding: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }

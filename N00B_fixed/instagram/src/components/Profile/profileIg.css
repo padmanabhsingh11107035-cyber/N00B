@@ -11,8 +11,14 @@
 .pfx-o3 { order: 3; }
 .pfx-identity { order: 4; }
 .pfx-o5 { order: 5; }
-.pfx-card { order: 6; padding-top: 10px; }
+/* The details card holds the name, the numbers, the bio, the mood chip, the cards AND the button row. It takes no box of its own (display: contents): each of its parts is placed in the
+   column by its own order, so the button row can come up beside the picture and nothing lands on top of anything else. */
+.pfx-card { display: contents; }
+.pfx-card > * { order: 6; }
+.pfx-card > :first-child { margin-top: 10px; }
+.pfx-o5 { order: 5; }
 .pfx-o7 { order: 7; } .pfx-o8 { order: 8; } .pfx-o9 { order: 9; } .pfx-o10 { order: 10; }
+.pfx-card > [data-testid="profile-invite"], .pfx-card > p[role="status"] { order: 10; }
 .pfx-root > :not(.pfx-top):not(.pfx-cover):not(.pfx-o3):not(.pfx-identity):not(.pfx-o5):not(.pfx-card):not(.pfx-o7):not(.pfx-o8):not(.pfx-o9) { order: 10; }
 
 /* top bar */
@@ -61,3 +67,8 @@
 .pfx-tabs { border-bottom: 1px solid var(--pfx-line); margin-top: 6px; }
 .pfx-tab { padding: 12px 16px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: transparent; color: var(--pfx-mute); font: inherit; font-size: 15px; font-weight: 600; }
 .pfx-tab.is-on { color: var(--pfx-fg); border-bottom-color: var(--pfx-fg); font-weight: 800; }
+
+/* The tabs row, the highlights row and the other rows that scroll sideways on this page move ONLY sideways. An element that scrolls sideways is also allowed to scroll up and down by the phone's
+   rules, so on an iPhone a drag on it bounced it vertically (the tabs jumped up and down under the finger). Vertical scrolling is shut off on them; a vertical drag goes to the page. */
+.pfx-tabs, .pfx-hl, .pfx [class*="overflow-x-auto"] { overflow-y: hidden !important; overscroll-behavior: contain; touch-action: pan-x pan-y; }
+.pfx-tabs { -webkit-overflow-scrolling: touch; }

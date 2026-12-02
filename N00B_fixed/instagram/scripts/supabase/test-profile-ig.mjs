@@ -12,5 +12,8 @@ check(pv.includes('<div className="pfx-stats" data-testid="profile-stats">') && 
 check(pv.includes("{t.label}\n          </button>") && pv.includes('pfx-tab flex-1') && css.includes('.pfx-tab.is-on'), 'tabs are text with an underline under the open one');
 check(pv.includes('<span className="whitespace-nowrap">{last}{targetUser.isVerified && <VerifiedBadge'), 'the verified tick is still glued to the last word of the name');
 check(css.includes(':root[data-theme="light"] .pfx') && css.includes('--pfx-pri-bg: #f5f5f5') && css.includes('--pfx-pri-bg: #262626'), 'dark and light mode both have their colours');
+check(css.includes('.pfx-card { display: contents; }') && css.includes('.pfx-card > * { order: 6; }') && css.indexOf('.pfx-card > * { order: 6; }') < css.lastIndexOf('.pfx-o5 { order: 5; }') && css.includes('.pfx-card > [data-testid="profile-invite"]'), 'nothing overlaps: the details card takes no box of its own, so the button row (inside it) is placed beside the picture and every other block stacks below');
+check(css.includes('.pfx-tabs, .pfx-hl, .pfx [class*="overflow-x-auto"] { overflow-y: hidden !important; overscroll-behavior: contain; touch-action: pan-x pan-y; }'), 'the tabs row and the other sideways rows of the profile page move only sideways (they no longer bounce up and down under a drag)');
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
+

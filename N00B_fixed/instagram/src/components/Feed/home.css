@@ -363,3 +363,10 @@ header.hv-top.hv-scrolled { box-shadow: 0 1px 0 var(--hv-line) !important; }
 @keyframes hs-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .hv-card:active { transition: transform .12s; }
 @media (prefers-reduced-motion: reduce) { header.hv-top { transition: none; } .hv-feed > article.hv-card { animation: none; } }
+
+/* The top bar turns into frosted glass once the page has moved, and drops in again when you scroll up (Zomato-style): the posts blur underneath, a thin colour line glides along its lower edge */
+header.hv-top.hv-scrolled { background: color-mix(in srgb, var(--page) 62%, transparent) !important; -webkit-backdrop-filter: blur(22px) saturate(1.7) !important; backdrop-filter: blur(22px) saturate(1.7) !important; box-shadow: 0 10px 30px -18px rgba(0, 0, 0, .55) !important; }
+header.hv-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: var(--hv-grad); background-size: 220% 100%; opacity: 0; transition: opacity .3s ease; pointer-events: none; animation: hs-glide 4s linear infinite; }
+header.hv-top.hv-scrolled::after { opacity: .75; }
+@keyframes hs-glide { from { background-position: 0 0; } to { background-position: 220% 0; } }
+@media (prefers-reduced-motion: reduce) { header.hv-top::after { animation: none; } }

@@ -38,6 +38,8 @@ import { ServiceGate } from './components/Common/ServiceGate.tsx';
 
 // The page the two buttons of the "Is this you?" login email open (/login-approval): fetched only there, the app itself is not started
 const LoginApprovalPage = lazy(() => import('./components/Auth/LoginApprovalPage.tsx'));
+// /status: a public live check of the website and the sign-in / data service (no login, the app is not started)
+const StatusPage = lazy(() => import('./components/Public/StatusPage.tsx'));
 
 // The app's `/api/...` calls are written as relative paths, which only
 // resolve correctly when the frontend is served from the same origin as
@@ -134,7 +136,8 @@ const oldAddress = movedNoticeBlocksApp();
 
 // An address that is not a page of NOOB shows only the "page not found" page: the app is not even started (no sign-in screen, no loading, no browser error page).
 const approvalPage = !oldAddress && !isNativeApp() && cleanPath(window.location.pathname) === '/login-approval';
-const pageNotFound = !oldAddress && !approvalPage && !isNativeApp() && !isKnownPath(window.location.pathname, [(p) => !!parseFunPath(p)]);
+const statusPage = !oldAddress && !isNativeApp() && cleanPath(window.location.pathname) === '/status';
+const pageNotFound = !oldAddress && !approvalPage && !statusPage && !isNativeApp() && !isKnownPath(window.location.pathname, [(p) => !!parseFunPath(p)]);
 
 installErrorReporter();
 
@@ -145,6 +148,8 @@ createRoot(document.getElementById('root')!).render(
         <MovedNotice />
       ) : approvalPage ? (
         <Suspense fallback={null}><LoginApprovalPage /></Suspense>
+      ) : statusPage ? (
+        <Suspense fallback={null}><StatusPage /></Suspense>
       ) : pageNotFound ? (
         <SystemPage kind="not-found" />
       ) : (
@@ -163,7 +168,7 @@ createRoot(document.getElementById('root')!).render(
 );
 
 // The pages that are not the app itself (new-home card, login approval, page not found) are ready as soon as they are drawn; the app calls ready() itself when it has loaded.
-if (oldAddress || approvalPage || pageNotFound) noobSplash?.ready();
+if (oldAddress || approvalPage || statusPage || pageNotFound) noobSplash?.ready();
 
 // Tells public/boot-guard.js that the app started (if it does not, that file shows the "NOOB is taking a short break" page by itself).
 (window as unknown as { __noobBooted?: boolean }).__noobBooted = true;

@@ -31,9 +31,12 @@
     window.clearTimeout(minTimer); window.clearTimeout(maxTimer);
     var el = document.getElementById('noob-splash');
     if (!el) { restore(); return; }
+    // The yellow page background and the yellow theme colour go FIRST, while the yellow screen still covers everything (nothing can be seen change), and only then the screen fades.
+    // (They used to go after the fade: the strip behind the clock stayed yellow for a few frames behind the app, which showed as a yellow flash.)
+    restore();
     el.style.opacity = '0';
     el.style.pointerEvents = 'none';
-    window.setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); restore(); }, FADE_MS + 20);
+    window.setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, FADE_MS + 20);
   }
   function check() {
     if (done) return;

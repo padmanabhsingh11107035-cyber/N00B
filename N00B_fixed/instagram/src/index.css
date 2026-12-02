@@ -1901,3 +1901,6 @@ html.phone-edge[data-page="music"] [data-testid="music-hub"] > section:first-of-
    open, and the page takes the clock's height as its own top padding, so everything stays where it was. */
 html.phone-edge.auth-open body { padding-top: 0 !important; }
 html.phone-edge.auth-open .doodle-wallpaper-login.auth-v2 { padding-top: var(--sat, 0px) !important; }
+
+/* The Messages list's coloured top on a phone: the page colour behind the clock is that colour, but ONLY while the page is Chat (the name is set in the same frame as the page, App.tsx). */
+html.phone-edge[data-page="chat"][data-chat-top="1"], html.phone-edge[data-page="chat"][data-chat-top="1"] body { background-color: var(--chat-head-colour) !important; }

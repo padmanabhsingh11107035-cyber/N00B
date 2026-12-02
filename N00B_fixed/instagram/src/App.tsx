@@ -1,7 +1,7 @@
 import { LoginApprovalNudge } from './components/Common/LoginApprovalNudge';
 import { showErrorDialog } from './utils/errorDialog';
 import { SignupSourceCard } from './components/Common/SignupSourceCard';
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
 import {
   Home,
   Compass,
@@ -266,7 +266,8 @@ export default function App() {
   const pageLayers = usePageLayers<AppLayer>(activeTab);
   // the page that is open, for the laptop / computer rules in index.css (where the doodle shows, the colour of the middle box). (Kept up here, before any early return: a hook below one would crash the app when somebody logs in.)
   const openPageName: NavTab = pageLayers.layers.length > 0 ? 'profile' : activeTab;
-  useEffect(() => { document.documentElement.setAttribute('data-page', openPageName); window.dispatchEvent(new Event('noob-page')); return () => { document.documentElement.removeAttribute('data-page'); }; }, [openPageName]);
+  // (a LAYOUT effect: the page name changes in the same frame as the page itself, never one frame later. Colours that belong to one page - the Messages list's coloured top - are tied to this name, so they can not flash on the next page.)
+  useLayoutEffect(() => { document.documentElement.setAttribute('data-page', openPageName); window.dispatchEvent(new Event('noob-page')); return () => { document.documentElement.removeAttribute('data-page'); }; }, [openPageName]);
   const clearPageLayers = pageLayers.clear;
   // Any jump to a page (a bottom-bar tab, "open this post", "message this person"...) closes the profile layers first.
   const setActiveTab = useCallback((tab: NavTab) => { clearPageLayers({ restore: false }); setActiveTabState(tab); }, [clearPageLayers]);

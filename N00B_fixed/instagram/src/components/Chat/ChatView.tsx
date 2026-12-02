@@ -1806,9 +1806,12 @@ export const ChatView: React.FC<ChatViewProps> = ({
   useLayoutEffect(() => {
     const check = () => { const el = document.getElementById('chat-view-container'); setStripOn(!!el && el.getClientRects().length > 0 && !document.hidden); };
     check();
+    // leaving or entering the Chat page is noticed in the SAME frame (the page name changes, see App.tsx), not up to a quarter of a second later: the strip colour of this page must be gone the moment another page shows
+    const onPage = () => { check(); if (document.documentElement.getAttribute('data-page') !== 'chat') forceStripColour(null); };
     const id = window.setInterval(check, 250);
     document.addEventListener('visibilitychange', check);
-    return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', check); };
+    window.addEventListener('noob-page', onPage);
+    return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', check); window.removeEventListener('noob-page', onPage); };
   }, []);
   useLayoutEffect(() => {
     const light = document.documentElement.getAttribute('data-theme') === 'light';
@@ -1820,14 +1823,11 @@ export const ChatView: React.FC<ChatViewProps> = ({
     const root = document.documentElement;
     // Light AND Dark: in Dark mode the page colour behind the clock was left dark, so the phone put a dark shade over the top of the coloured header. Now both modes show the header's own colour there.
     const on = stripOn && mobileView !== 'chat' && root.classList.contains('phone-edge');
-    if (on) {
-      root.style.setProperty('background-color', headColour, 'important');
-      document.body.style.setProperty('background-color', headColour, 'important');
-    } else {
-      root.style.removeProperty('background-color');
-      document.body.style.removeProperty('background-color');
-    }
-    return () => { root.style.removeProperty('background-color'); document.body.style.removeProperty('background-color'); };
+    // The page colour is not written onto the page any more (that stayed on for a moment after leaving Chat and the next page flashed blue). It is a variable plus a mark, and index.css paints
+    // it only while the page name is "chat" (html[data-page="chat"][data-chat-top]): the instant another page opens, the colour is gone with no code having to run.
+    if (on) { root.style.setProperty('--chat-head-colour', headColour); root.setAttribute('data-chat-top', '1'); }
+    else { root.removeAttribute('data-chat-top'); }
+    return () => { root.removeAttribute('data-chat-top'); root.style.removeProperty('--chat-head-colour'); };
   }, [mobileView, stripOn, headColour]);
   useEffect(() => () => forceStripColour(null), []);
   // coming back from a chat on a phone: the page itself may have been left scrolled by the chat's keyboard

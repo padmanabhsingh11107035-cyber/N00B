@@ -12,5 +12,6 @@ check(v.includes('ref={isCur ? timeRef : undefined}') && v.includes('timeRef.cur
 check(!v.includes('pb-[var(--nav-h)]" ') || v.split('pb-[var(--nav-h)]').length - 1 === 1, 'the video fills the whole screen, also behind the comment bar');
 check(v.includes('isIos(currentPushEnv())') && css.includes('.rv-root[data-ios="1"] .rv-safe-top') && css.includes('.rv-root[data-ios="1"] .rv-cbar-wrap') && !/(?<!\] )\.rv-cbar-wrap \{[^}]*backdrop-filter/.test(css), 'iPhone: blurred strips behind the clock and the home bar; Android: none');
 check(v.includes('data-testid="reel-sound-button"') && v.includes('data-testid="reel-like-button"') && v.includes('data-testid="reels-comment-bar"') && v.includes('data-testid="reel-actions"'), 'like, comment, sound and the rail are all still there');
+check(v.includes('const chipsWanted = (id: string): boolean') && v.includes('h % 4 === 0') && v.includes('isCur && !own && chipsWanted(reel.id)') && v.includes("setInterest('reel', reel.id, 'yes'); answerChips(reel.id);") && v.includes('answerChips(currentReel.id); setAskingReel(false);'), 'Interested / Not interested buttons: only on some reels (about one in four), never on an answered reel, and they disappear when the person answers (the thank-you message shows)');
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

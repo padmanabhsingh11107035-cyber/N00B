@@ -19,7 +19,7 @@ import { Heart, MessageCircle, Send, Bookmark, Music, ExternalLink, Sparkles, Gl
 import { Reel, User } from '../../types';
 import { openContentReport } from '../Common/ContentReportSheet';
 import { OptionsSheet } from '../Common/OptionsSheet';
-import { setInterest, notInterestedIds, saveReasons, hiddenAuthorIds } from '../../utils/feedInterest';
+import { setInterest, notInterestedIds, saveReasons, hiddenAuthorIds, interested as isInterested, notInterested as isNotInterested } from '../../utils/feedInterest';
 import { NotInterestedSheet } from '../Common/NotInterestedSheet';
 const dropNotInterested = <T extends { id: string; userId?: string }>(list: T[]): T[] => { const no = notInterestedIds('reel'); const authors = hiddenAuthorIds(); return no.size || authors.size ? list.filter((r) => !no.has(r.id) && !(r.userId && authors.has(r.userId))) : list; };
 import { ContentAiBadge } from '../Common/ContentAiBadge';
@@ -129,6 +129,15 @@ export const ReelsView: React.FC<ReelsViewProps> = ({
   const [reelMenuView, setReelMenuView] = useState<'menu' | 'why'>('menu');
   const [askingReel, setAskingReel] = useState(false);   // "Not interested": asking why
   const [reelNote, setReelNote] = useState('');
+  // The "Interested / Not interested" buttons are asked on only some reels (about one in four, always the same ones for the same reel), never on a reel that was already answered, and they go away
+  // the moment the person answers (the thank-you message shows instead).
+  const [answeredChips, setAnsweredChips] = useState<Set<string>>(() => new Set());
+  const chipsWanted = (id: string): boolean => {
+    if (answeredChips.has(id) || isInterested('reel', id) || isNotInterested('reel', id)) return false;
+    let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+    return h % 4 === 0;
+  };
+  const answerChips = (id: string) => setAnsweredChips((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
   const [showLikesViewsSheet, setShowLikesViewsSheet] = useState(false);
   const [likesViewsInitialTab, setLikesViewsInitialTab] = useState<'likes' | 'views'>('likes');
   const [showShareSheet, setShowShareSheet] = useState(false);
@@ -1228,7 +1237,7 @@ export const ReelsView: React.FC<ReelsViewProps> = ({
                     </div>)}
                 </OptionsSheet>
               )}
-              {isCur && askingReel && currentReel && <NotInterestedSheet what="reel" onClose={() => setAskingReel(false)} onDone={(r) => { setInterest('reel', currentReel.id, 'no'); saveReasons('reel', currentReel.id, r, currentReel.userId); setAskingReel(false); setReelNote('Thanks. You will see fewer reels like this.'); window.setTimeout(() => setReelNote(''), 2600); }} />}
+              {isCur && askingReel && currentReel && <NotInterestedSheet what="reel" onClose={() => setAskingReel(false)} onDone={(r) => { setInterest('reel', currentReel.id, 'no'); saveReasons('reel', currentReel.id, r, currentReel.userId); answerChips(currentReel.id); setAskingReel(false); setReelNote('Thanks. You will see fewer reels like this.'); window.setTimeout(() => setReelNote(''), 2600); }} />}
               {isCur && reelNote && createPortal(<div className="pm-toast" role="status" data-testid="reel-interest-note">{reelNote}</div>, document.body)}
             </div>
             {soundCover('rv-disc w-[38px] h-[38px]')}
@@ -1238,9 +1247,9 @@ export const ReelsView: React.FC<ReelsViewProps> = ({
           <div className="rv-scrim" aria-hidden="true" />
           <div className="rv-info absolute left-4 right-[72px] bottom-[26px] z-10 pointer-events-none [&_button]:pointer-events-auto [&_a]:pointer-events-auto text-white">
             {isCur && <ReelFriendBubbles reelId={reel.id} onOpenProfile={goToProfile} />}
-            {isCur && !own && (
+            {isCur && !own && chipsWanted(reel.id) && (
               <div className="rv-chips pointer-events-auto">
-                <button type="button" data-testid="reel-chip-interested" onClick={(e) => { e.stopPropagation(); setInterest('reel', reel.id, 'yes'); setReelNote('Thanks. We will show you more reels like this.'); window.setTimeout(() => setReelNote(''), 2600); }}><CircleCheck className="w-4 h-4" /> Interested</button>
+                <button type="button" data-testid="reel-chip-interested" onClick={(e) => { e.stopPropagation(); setInterest('reel', reel.id, 'yes'); answerChips(reel.id); setReelNote('Thanks. We will show you more reels like this.'); window.setTimeout(() => setReelNote(''), 2600); }}><CircleCheck className="w-4 h-4" /> Interested</button>
                 <button type="button" data-testid="reel-chip-not-interested" onClick={(e) => { e.stopPropagation(); setAskingReel(true); }}><CircleX className="w-4 h-4" /> Not interested</button>
               </div>
             )}

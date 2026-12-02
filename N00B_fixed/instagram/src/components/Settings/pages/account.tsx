@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { BadgeCheck, Download, Eye, KeyRound, Lock, Smartphone, Star, Trash2, UserPlus, Users, Briefcase, Ban } from 'lucide-react';
 import { LoginApprovalRow } from '../LoginApprovalRow';
 import { TwoDevicesRow } from '../TwoDevicesRow';
+import { SecurityCheckup } from '../SecurityCheckup';
 import { PageShell, Section, Row, ToggleRow, Choice, Note, Spinner, Empty, PeopleList, Avatar, SmallButton, useFlash } from '../kit';
 import type { PageProps } from '../types';
 import type { User } from '../../../types';
@@ -25,6 +26,7 @@ export const AccountPage: React.FC<PageProps> = ({ ctx, go, back }) => {
         <Row label="Email" value={u.email || 'Not added'} />
         <Row label="Phone" value={u.mobileNumber ? `${u.countryCode || ''} ${u.mobileNumber}`.trim() : 'Not added'} />
       </Section>
+      <SecurityCheckup userId={u.id} email={u.email} onChangePassword={() => go('password')} onOpenLock={() => go('app-lock')} />
       <Section title="Password and security">
         <Row icon={KeyRound} label="Change password" onClick={() => go('password')} testId="account-password" />
         <LoginApprovalRow />

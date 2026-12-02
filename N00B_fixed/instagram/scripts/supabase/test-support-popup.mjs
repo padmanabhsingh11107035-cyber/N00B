@@ -21,5 +21,6 @@ check(/setGuestSeed\(text\); closeGuestPopup\(\); setGuestHelpOpen\(true\)/.test
 check(/initialMessage\?: string/.test(guest) && /step === 'issue' && !busy/.test(guest) && /void submitIssue\(text, 'other'\)/.test(guest) && /seed\.current = ''/.test(guest), 'the help chat keeps that message, asks for the email first, then sends it as the problem once');
 check(/open && !low/.test(pop), 'on the login page the box does not take the cursor from the login form');
 
+check(/const TOPICS = \[/.test(pop) && /useTypedHint\(open && !text\)/.test(pop) && /placeholder=\{hint\}/.test(pop) && /prefers-reduced-motion/.test(pop), 'the empty box types out problem topics one after another as its hint, and stops while the person types');
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

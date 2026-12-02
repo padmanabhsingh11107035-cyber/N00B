@@ -349,24 +349,17 @@ header.hv-top .hv-seg button { flex: 1 1 0 !important; min-width: 0; text-align:
 
 /* Zomato-style details (2026-12-02): small-caps section heading with a count, Back-to-top pill */
 @keyframes hs-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.hs-heading { width: 100%; max-width: 480px; padding: 14px 16px 2px; display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--hv-muted); }
-.hs-heading span { padding: 1px 7px; border-radius: 999px; background: var(--hv-surface-2); color: var(--hv-text); letter-spacing: 0; font-size: 11px; }
 .hs-top { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h, 64px) + 18px + env(safe-area-inset-bottom)); z-index: 60; display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--hv-line); background: var(--hv-text); color: var(--page, #000); font-size: 13px; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.35); animation: hs-in .25s ease both; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .hs-top { animation: none; } }
 
-/* header: slides away going down, back going up, thin line once the page has moved */
-header.hv-top { transition: transform .28s ease, box-shadow .2s ease; will-change: transform; }
-header.hv-top.hv-hide { transform: translateY(-100%); }
-header.hv-top.hv-scrolled { box-shadow: 0 1px 0 var(--hv-line) !important; }
 /* posts fade up as they arrive */
 .hv-feed > article.hv-card { animation: hs-up .45s ease both; }
 @keyframes hs-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .hv-card:active { transition: transform .12s; }
 @media (prefers-reduced-motion: reduce) { header.hv-top { transition: none; } .hv-feed > article.hv-card { animation: none; } }
 
-/* The top bar turns into frosted glass once the page has moved, and drops in again when you scroll up (Zomato-style): the posts blur underneath, a thin colour line glides along its lower edge */
-header.hv-top.hv-scrolled { background: color-mix(in srgb, var(--page) 62%, transparent) !important; -webkit-backdrop-filter: blur(22px) saturate(1.7) !important; backdrop-filter: blur(22px) saturate(1.7) !important; box-shadow: 0 10px 30px -18px rgba(0, 0, 0, .55) !important; }
-header.hv-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: var(--hv-grad); background-size: 220% 100%; opacity: 0; transition: opacity .3s ease; pointer-events: none; animation: hs-glide 4s linear infinite; }
-header.hv-top.hv-scrolled::after { opacity: .75; }
-@keyframes hs-glide { from { background-position: 0 0; } to { background-position: 220% 0; } }
-@media (prefers-reduced-motion: reduce) { header.hv-top::after { animation: none; } }
+/* Frosted glass over the top 25% of the screen once the page has moved (only over the middle column on a laptop). The top bar sits on it; stories and posts blur beneath and fade out toward its lower edge. */
+.hs-glass { position: fixed; top: 0; left: var(--doodle-l, 0px); right: var(--doodle-r, 0px); height: 25vh; z-index: 30; pointer-events: none; opacity: 0; transition: opacity .35s ease; background: linear-gradient(to bottom, color-mix(in srgb, var(--page) 78%, transparent) 0%, color-mix(in srgb, var(--page) 38%, transparent) 60%, transparent 100%); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); }
+.hs-glass.is-on { opacity: 1; }
+header.hv-top.hv-scrolled { background: transparent !important; box-shadow: none !important; }
+@media (prefers-reduced-motion: reduce) { .hs-glass { transition: none; } }

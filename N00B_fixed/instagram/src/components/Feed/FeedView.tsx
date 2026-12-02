@@ -319,14 +319,11 @@ export const FeedView: React.FC<FeedViewProps> = ({
   // Zomato-style details: a "Back to top" pill shows after a long scroll
   const [showTop, setShowTop] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [headerHidden, setHeaderHidden] = useState(false);
   useEffect(() => {
-    let lastY = window.scrollY || 0;
     const onScroll = () => {
       const y = window.scrollY || document.documentElement.scrollTop || 0;
       setShowTop((v) => (v ? y > 500 : y > 1400));
       setScrolled(y > 8);
-      if (Math.abs(y - lastY) > 10) { setHeaderHidden(y > 140 && y > lastY); lastY = y; }   // the header slides away going down and comes back going up
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -786,8 +783,10 @@ export const FeedView: React.FC<FeedViewProps> = ({
           )}
         </div>
       </div>
+      {/* frosted glass over the top quarter of the screen once the page has moved: the stories and posts blur under the top bar and fade out below it */}
+      <div className={`hs-glass${scrolled ? ' is-on' : ''}`} aria-hidden="true" />
       {/* 1. Minimalist Top Header */}
-      <header ref={headerRef} className={`hv-top sticky top-0 z-40 w-full px-2.5 py-2.5 flex items-center gap-1.5${scrolled ? ' hv-scrolled' : ''}${headerHidden ? ' hv-hide' : ''}`}>
+      <header ref={headerRef} className={`hv-top sticky top-0 z-40 w-full px-2.5 py-2.5 flex items-center gap-1.5${scrolled ? ' hv-scrolled' : ''}`}>
         {/* Brand Wordmark + menu — the hamburger opens NOOB's extra features (Daily NOOB, Rooms) */}
         <div className="flex items-center gap-1 shrink-0">
           <button
@@ -1037,12 +1036,6 @@ export const FeedView: React.FC<FeedViewProps> = ({
       {showFilter && <HomeFilterSheet value={homeFilter} countFor={countForFilter} onApply={(f) => { setHomeFilter(f); }} onClose={() => setShowFilter(false)} />}
 
       {/* 4. Feed Posts Stack */}
-      {filteredPosts.length > 0 && (
-        <h2 className="hs-heading" data-testid="home-section-heading">
-          {activeFeedFilter === 'following' ? 'From people you follow' : activeFeedFilter === 'favourites' ? 'From your favourites' : 'Posts for you'}
-          <span>{filteredPosts.length}</span>
-        </h2>
-      )}
       <main ref={postListRef} className="hv-feed w-full max-w-[480px] xl:max-w-[640px] px-2 sm:px-3 mt-1 space-y-4">
         {filteredPosts.length === 0 && mixOn && mixView.items.length > 0 ? (
           <>{mixView.items.map((item) => <HomeMixCard key={mixKey(item)} item={item} currentUser={currentUser} canManage={canManagePolls} onRemoved={mix.remove} onPollChanged={mix.updatePoll} onOpenProfile={onNavigateToProfile} onOpenVideo={onNavigateToVideo} onOpenLive={onNavigateToLive} />)}</>

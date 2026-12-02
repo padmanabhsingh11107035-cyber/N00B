@@ -343,3 +343,6 @@ header.hv-top .hv-seg button { flex: 1 1 0 !important; min-width: 0; text-align:
 /* the writer's own name on their anonymous post: shown to them only (nobody else's screen ever gets it) */
 .hm-you { display: block; font-size: 12px; font-weight: 600; color: #0095f6; margin-top: 1px; }
 .hm-you em { font-style: normal; font-weight: 400; color: var(--hv-text-2, #8e8e8e); }
+
+/* Laptop, PC, tablet: the thin line between two posts runs across the whole middle box (edge to edge), not only as wide as the post. The side panels sit above it, so it stops at them. */
+@media (min-width: 768px) { .hv-feed > *:not(:last-child)::after { box-shadow: -100vw 0 0 var(--hv-line), 100vw 0 0 var(--hv-line); } }

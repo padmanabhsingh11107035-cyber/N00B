@@ -183,6 +183,15 @@ async function boot() {
         h(ChatView, { currentUser, onMobileViewChange: noop, onUserUpdated: noop, onNavigateToProfile: (u) => console.info('[harness] profile', u?.username) })),
       // a stand-in for the bottom bar (the real one is fixed, z-40, --nav-h tall)
       h('nav', { id: 'floating-bottom-nav', className: 'fixed bottom-0 left-1/2 -translate-x-1/2 z-40 w-full max-w-[480px] md:hidden', style: { color: '#888', textAlign: 'center', fontSize: 12, paddingTop: 20 } }, 'bottom bar (stand-in)'));
+  } else if (page === 'home') {
+    // Home (FeedView) with a few made-up posts and stories, to scroll and look at the frosted glass
+    await import('../src/components/Feed/home.css');
+    const { FeedView } = await import('../src/components/Feed/FeedView.tsx');
+    const mk = (i: number) => ({ id: 'hp' + i, userId: 'u' + (i % 4), username: 'person' + (i % 4), displayName: 'Person ' + (i % 4), userAvatar: '', isVerified: i % 2 === 0, caption: 'Post number ' + i, category: 'art', hashtags: [], slides: [{ id: 's' + i, mediaUrl: '', mediaType: 'image' }], likesCount: i * 3, commentsCount: i, createdAt: new Date(Date.now() - i * 3600e3).toISOString(), likedBy: [], savedBy: [], comments: [] }) as any;
+    const posts = Array.from({ length: 12 }, (_, i) => mk(i));
+    root.setAttribute('data-page', 'home');
+    Page = () => h('main', { className: 'relative w-full max-w-[480px] md:max-w-2xl md:mx-auto overflow-hidden shrink-0 pb-24' },
+      h(FeedView as any, { currentUser, posts, stories: [], storyTray: { own: { hasStory: false, ring: 'none', startIndex: -1, storyIds: [] }, items: [{ kind: 'story', userId: 'u1', username: 'ana', avatar: '', isVerified: false, ring: 'new', closeFriends: false, startIndex: 0 }, { kind: 'story', userId: 'u2', username: 'ben', avatar: '', isVerified: false, ring: 'seen', closeFriends: false, startIndex: 1 }], viewerStories: [] }, onToggleLike: noop, onToggleSave: noop, onOpenStoryViewer: noop, onOpenCreateStory: noop, onOpenNotifications: noop, onRefreshFeed: noop, onOpenTab: noop }));
   } else if (page === 'games') {
     // the Games page (the people list is the harness user only; the leaderboard comes from the mocks, or is empty)
     const { GamesView } = await import('../src/components/Games/GamesView.tsx');

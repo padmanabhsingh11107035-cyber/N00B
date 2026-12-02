@@ -14,6 +14,6 @@ check(ex.includes('Suggested for you') && ex.includes('data-testid="explore-shuf
 check(pv.includes("hlState === 'loading'") && pv.includes('data-testid="highlights-skeleton"') && pv.includes('data-testid="highlights-retry"') && pv.includes('const wait = [1500, 4000, 9000][hlTries.current++]') && read('src/services/supabaseApi.ts').includes('export async function fetchHighlightsOrNull'), 'highlights: grey circles while loading, a failed load is retried (1.5 s, 4 s, 9 s) and then offers Tap to retry, never a silent empty row');
 const fv = read('src/components/Feed/FeedView.tsx');
 check(fv.includes('data-testid="glass-filters"') && fv.includes('data-testid="glass-quick"') && fv.includes('data-testid="glass-live"') && fv.includes('HOME_TIPS') && (fv.match(/set: \(\) => setHomeFilter/g) || []).length === 10, 'the Home glass has the Filters button, ten one-tap quick filters that really filter, a Live pill and a tip line');
-check(fv.indexOf('className={`hs-glass') > fv.indexOf('<header ref=') && fv.indexOf('className={`hs-glass') < fv.indexOf('</header>'), 'the glass lives inside the top bar, so it can never cover it');
+check(fv.indexOf('className={`hs-glass') < fv.indexOf('<header ref=') && fv.includes('style={{ paddingTop: glassTop }}') && fv.includes('headerRef.current?.getBoundingClientRect().bottom'), 'the glass is a fixed layer of its own (the Home bar is not sticky, it scrolls away with the page), padded by however much of the bar is still on screen');
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

@@ -10,7 +10,10 @@ check(sc.includes('torch: !torchOn') && sc.includes('caps.zoom') && sc.includes(
 check(sc.includes('data-testid="qr-manual"') && sc.includes('Enter username or name') || read('src/components/Profile/QrScannerPage.tsx').includes('Enter username or name'), 'a pill to type a name');
 const page = read('src/components/Profile/QrScannerPage.tsx'), modal = read('src/components/Common/QrScannerModal.tsx');
 check(page.includes('<QrScanScreen') && modal.includes('<QrScanScreen') && page.includes('Profile finder using QR') && modal.includes('media-dark'), 'the Profile finder and the Send points scanner both use it');
-check(read('src/components/Profile/ProfileView.tsx').includes('onMyQr={() => { setShowQrScannerPage(false); setShowProfileQrModal(true); }}'), 'My QR opens the person\'s own code');
+const qrCss = read('src/components/Profile/profileQr.css'), pv = read('src/components/Profile/ProfileView.tsx');
+check(pv.includes('onMyQr={() => { setShowQrScannerPage(false); setQrFromScanner(true); setShowProfileQrModal(true); }}'), 'My QR opens the person\'s own code');
+check(pv.includes('if (qrFromScanner) { setQrFromScanner(false); setShowQrScannerPage(true); }'), 'My QR opened from the scanner: Back returns to the scanner, not to the page under it');
+check(qrCss.includes('.qr-body { justify-content: flex-start;') && qrCss.includes('.qr-card { margin-top: auto; }') && qrCss.includes('calc(100dvh - 560px)'), 'My QR page: nothing is cut at the top or bottom (centred with auto margins, the code shrinks on a short screen)');
 check(/\.dr-reel-line \{ position: absolute; z-index: 2;/.test(read('src/components/Draw/draw.css')) && /\.dr-reel-strip \{ display: flex; position: relative; z-index: 1;/.test(read('src/components/Draw/draw.css')), 'NOOB Draw: the green pointer line is in front of the prize boxes');
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

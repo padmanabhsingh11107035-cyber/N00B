@@ -292,6 +292,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [showReportModal, setShowReportModal] = useState(false);
   const [showShareToChatModal, setShowShareToChatModal] = useState(false);
   const [showProfileQrModal, setShowProfileQrModal] = useState(false);
+  const [qrFromScanner, setQrFromScanner] = useState(false);   // "My QR" was opened from the scanner: Back returns to the scanner, not to the page under it
   const [reportReason, setReportReason] = useState('Cyber Bullying & Harassment');
   const [reportDetails, setReportDetails] = useState('');
   const [isReporting, setIsReporting] = useState(false);
@@ -1715,7 +1716,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           currentUser={currentUser}
           onClose={() => setShowQrScannerPage(false)}
           onOpenProfile={(user) => { setShowQrScannerPage(false); onNavigateToUserProfile?.(user); }}
-          onMyQr={() => { setShowQrScannerPage(false); setShowProfileQrModal(true); }}
+          onMyQr={() => { setShowQrScannerPage(false); setQrFromScanner(true); setShowProfileQrModal(true); }}
         />
       )}
 
@@ -1750,7 +1751,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <ProfileQrModal
           targetUser={targetUser}
           onSendInChat={() => setShowShareToChatModal(true)}
-          onClose={() => setShowProfileQrModal(false)}
+          onClose={() => { setShowProfileQrModal(false); if (qrFromScanner) { setQrFromScanner(false); setShowQrScannerPage(true); } }}
         />
       )}
 

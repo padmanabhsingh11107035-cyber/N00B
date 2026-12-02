@@ -31,7 +31,7 @@ check(/text-sm font-semibold text-white tracking-tight truncate">\{story\.userna
 
 section('3. Lists with a button on the right');
 const chat = read('src/components/Chat/ChatView.tsx');
-check(/<span className="truncate">\{u\.displayName \|\| u\.username\}<\/span>/.test(chat) && /className="shrink-0 ml-2 px-3\.5 py-1\.5 bg-noob\/15/.test(chat), 'new chat list: the name shrinks, the Chat button stays');
+check(/<span className="block truncate">\{u\.displayName \|\| u\.username\}<\/span>/.test(chat) && /\.ncm-chat \{ flex: none;/.test(fs.readFileSync('src/components/Chat/newChatPage.css', 'utf8')) && /\.ncm-who \{ flex: 1; min-width: 0;/.test(fs.readFileSync('src/components/Chat/newChatPage.css', 'utf8')), 'new chat list: the name shrinks, the Chat button stays');
 const games = read('src/components/Games/GamesView.tsx');
 check(/text-(?:xs|sm) font-bold text-white truncate">\s*\{player\.displayName \|\| player\.username\}/.test(games) && /text-right shrink-0 ml-2/.test(games), 'leaderboard: the name shrinks, the points stay');
 const supCss = read('src/components/Support/supportDesk.css');

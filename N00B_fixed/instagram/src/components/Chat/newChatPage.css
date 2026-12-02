@@ -1,0 +1,32 @@
+/* "New message": a full-screen page in the Instagram look, Dark and Light (2026-12-02). Only looks: the people, the filter and the start-chat handler are the old ones. */
+.ncm-page { --ncm-bg: #000; --ncm-fg: #f5f5f5; --ncm-mute: #a8a8a8; --ncm-line: #262626; --ncm-field: #1c1c1c; --ncm-blue: #0095f6; --ncm-hover: #121212;
+  position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; background: var(--ncm-bg); color: var(--ncm-fg); animation: ncm-in .2s cubic-bezier(.2, .8, .2, 1) both; }
+:root[data-theme="light"] .ncm-page { --ncm-bg: #fff; --ncm-fg: #0a0a0a; --ncm-mute: #737373; --ncm-line: #dbdbdb; --ncm-field: #efefef; --ncm-hover: #f5f5f5; }
+@keyframes ncm-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.ncm-top { flex: none; display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; min-height: 52px; padding: calc(var(--sat, 0px) + 4px) 8px 4px; }
+.ncm-icon { width: 40px; height: 40px; border: 0; background: transparent; color: var(--ncm-fg); display: grid; place-items: center; border-radius: 9999px; padding: 0; cursor: pointer; }
+.ncm-icon:active { background: var(--ncm-field); }
+.ncm-title { margin: 0; text-align: center; font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
+.ncm-search { position: relative; flex: none; margin: 6px 16px 0; }
+.ncm-search-i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--ncm-mute); pointer-events: none; }
+.ncm-input { width: 100%; height: 42px; border-radius: 12px; border: 1px solid transparent; background: var(--ncm-field); color: var(--ncm-fg); padding: 0 38px 0 40px; font-size: 16px; outline: none; }
+.ncm-input::placeholder { color: var(--ncm-mute); }
+.ncm-input:focus { border-color: var(--ncm-blue); }
+.ncm-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border-radius: 9999px; border: 0; background: var(--ncm-mute); color: var(--ncm-bg); display: grid; place-items: center; padding: 0; cursor: pointer; }
+.ncm-hint { flex: none; margin: 10px 18px 0; font-size: 12.5px; line-height: 1.4; color: var(--ncm-mute); }
+.ncm-sec { flex: none; margin: 18px 16px 6px; font-size: 15px; font-weight: 800; }
+.ncm-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px calc(var(--sab, 0px) + 24px); }
+.ncm-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 9px 8px; border: 0; background: transparent; color: inherit; text-align: left; border-radius: 12px; cursor: pointer; font: inherit; }
+.ncm-row:active { background: var(--ncm-hover); }
+.ncm-av { flex: none; width: 52px; height: 52px; border-radius: 9999px; overflow: hidden; background: var(--ncm-field); }
+.ncm-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ncm-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ncm-name { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 15px; font-weight: 800; }
+.ncm-name .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ncm-handle { font-size: 13.5px; color: var(--ncm-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ncm-chat { flex: none; padding: 7px 16px; border-radius: 10px; background: var(--ncm-field); color: var(--ncm-fg); font-size: 14px; font-weight: 800; }
+.ncm-empty { padding: 36px 24px; text-align: center; font-size: 14px; line-height: 1.5; color: var(--ncm-mute); }
+@media (min-width: 768px) {
+  .ncm-page { left: 50%; right: auto; width: min(560px, 100vw); transform: none; border-left: 1px solid var(--ncm-line); border-right: 1px solid var(--ncm-line); }
+}
+@media (prefers-reduced-motion: reduce) { .ncm-page { animation: none; } }

@@ -1,4 +1,5 @@
 import { buildPaymentReceipt, showPaymentReceipt } from '../../utils/paymentReceipt';
+import './newChatPage.css';
 import { showErrorDialog } from '../../utils/errorDialog';
 import { useFeatureOn } from '../../utils/featureFlags';
 import { EmojiPanel } from './EmojiPanel';
@@ -190,7 +191,7 @@ import { GroupDetailsModal } from './GroupDetailsModal';
 import { InstantsStack } from './InstantsStack';
 import { CallLogsPage } from './CallLogsPage';
 import { bubbleStyle, ownBubbleColor, isDefaultAccent } from '../../utils/bubbleColor';
-import { Phone as CallIcon, Camera } from 'lucide-react';
+import { Phone as CallIcon, Camera, ArrowLeft } from 'lucide-react';
 import { InstantCamera } from './InstantCamera';
 import { InstantViewer } from './InstantViewer';
 import { InstantsArchive } from './InstantsArchive';
@@ -3342,96 +3343,61 @@ export const ChatView: React.FC<ChatViewProps> = ({
         />
       )}
 
-      {/* 4. New Direct Message Modal (Button between + and 3 dots) */}
-      {showNewChatModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-md bg-zinc-950 border border-zinc-800 rounded-3xl p-5 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <SquarePen className="w-4 h-4 text-noob" /> Start a Direct Chat
-              </h3>
-              <button
-                onClick={() => {
-                  setShowNewChatModal(false);
-                  setNewChatSearch('');
-                }}
-                className="p-1.5 rounded-full hover:bg-zinc-800 text-zinc-400 hover:text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <p className="text-[11px] text-zinc-500 -mt-2">
-              You can message people who follow you or who you follow.
-            </p>
-
-            <div className="relative">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
+      {/* 4. New message: a full-screen page (Instagram look) with the people you can message */}
+      {showNewChatModal && (() => {
+        const q = newChatSearch.trim().toLowerCase();
+        const canList = allUsers.filter((u) => u.id !== currentUser.id).filter((u) => canStartChatWith(u));
+        const people = canList.filter((u) => !q || u.username.toLowerCase().includes(q) || u.displayName?.toLowerCase().includes(q));
+        const closeNew = () => { setShowNewChatModal(false); setNewChatSearch(''); };
+        return (
+          <div className="ncm-page" data-testid="new-chat-page" role="dialog" aria-label="New message">
+            <header className="ncm-top">
+              <button type="button" onClick={closeNew} className="ncm-icon" aria-label="Back"><ArrowLeft size={24} strokeWidth={2} /></button>
+              <h3 className="ncm-title">New message</h3>
+              <span />
+            </header>
+            <div className="ncm-search">
+              <Search size={18} className="ncm-search-i" />
               <input
                 type="text"
-                placeholder="Search user by @username or name..."
+                placeholder="Search"
+                aria-label="Search people by name or @username"
                 value={newChatSearch}
                 onChange={(e) => setNewChatSearch(e.target.value)}
-                className="w-full bg-zinc-900 border border-zinc-800 rounded-2xl pl-9 pr-4 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-noob"
+                className="ncm-input"
                 autoFocus
               />
+              {newChatSearch && <button type="button" className="ncm-clear" onClick={() => setNewChatSearch('')} aria-label="Clear"><X size={14} strokeWidth={2.6} /></button>}
             </div>
-
-            <div className="max-h-72 overflow-y-auto space-y-1.5 pr-1">
-              {allUsers
-                .filter((u) => u.id !== currentUser.id)
-                .filter((u) => canStartChatWith(u))
-                .filter(
-                  (u) =>
-                    !newChatSearch.trim() ||
-                    u.username.toLowerCase().includes(newChatSearch.toLowerCase()) ||
-                    u.displayName?.toLowerCase().includes(newChatSearch.toLowerCase())
-                )
-                .map((u) => (
-                  <div
-                    key={u.id}
-                    onClick={() => {
-                      handleStartChatWithUser(u);
-                      setShowNewChatModal(false);
-                      setNewChatSearch('');
-                    }}
-                    className="flex items-center justify-between p-2.5 rounded-2xl hover:bg-zinc-900 border border-transparent hover:border-zinc-800 transition-all cursor-pointer group"
-                  >
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <div className="relative shrink-0">
-                        <img
-                          src={u.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'}
-                          alt={u.username}
-                          className="w-10 h-10 rounded-full object-cover border border-zinc-700"
-                        />
-                        <span className="w-2.5 h-2.5 rounded-full bg-noob ring-2 ring-black absolute bottom-0 right-0" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-white flex items-center gap-1 min-w-0">
-                          <span className="truncate">{u.displayName || u.username}</span>
-                          {u.isVerified && <VerifiedBadge size="xs" />}
-                        </div>
-                        <div className="text-[11px] text-zinc-400 truncate">@{u.username}</div>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      className="shrink-0 ml-2 px-3.5 py-1.5 bg-noob/15 group-hover:bg-noob text-noob group-hover:text-black rounded-xl text-xs font-bold transition-all"
-                    >
-                      Chat
-                    </button>
-                  </div>
-                ))}
-              {allUsers.filter((u) => canStartChatWith(u)).length === 0 && (
-                <div className="text-center py-6 text-xs text-zinc-500">
-                  Follow someone (or get followed back) to start a direct chat with them.
-                </div>
+            <p className="ncm-hint">You can message people who follow you or who you follow.</p>
+            <div className="ncm-sec">{q ? 'Results' : 'Suggested'}</div>
+            <div className="ncm-list">
+              {people.map((u) => (
+                <button
+                  type="button"
+                  key={u.id}
+                  onClick={() => { handleStartChatWithUser(u); closeNew(); }}
+                  className="ncm-row"
+                  data-testid="new-chat-row"
+                >
+                  <span className="ncm-av">
+                    <img src={u.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'} alt={u.username} />
+                  </span>
+                  <span className="ncm-who">
+                    <span className="ncm-name"><span className="block truncate">{u.displayName || u.username}</span>{u.isVerified && <VerifiedBadge size="xs" />}</span>
+                    <span className="ncm-handle">@{u.username}</span>
+                  </span>
+                  <span className="ncm-chat">Chat</span>
+                </button>
+              ))}
+              {canList.length === 0 && (
+                <div className="ncm-empty">Follow someone (or get followed back) to start a direct chat with them.</div>
               )}
+              {canList.length > 0 && people.length === 0 && <div className="ncm-empty">No one found for "{newChatSearch.trim()}".</div>}
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 };

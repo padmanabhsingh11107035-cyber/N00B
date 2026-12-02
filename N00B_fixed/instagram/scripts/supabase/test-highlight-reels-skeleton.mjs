@@ -10,5 +10,7 @@ check(ml.includes('data-testid="chats-skeleton"') && ml.includes('rounded-full m
 check(hm.includes("import './highlightManager.css';") && hm.includes('className="hlm-scrim"') && hm.includes('hlm-cover') && hm.includes('hlm-grid') && hm.includes('hlm-primary'), 'highlight maker: top bar, round gradient cover, name field, picture grid, one blue Save button');
 check(hm.includes('handlePickFiles') && hm.includes('handleCreate') && hm.includes('handleRemoveExisting') && hm.includes('handleDeleteWhole') && hm.includes('handleSaveName') && hm.includes("fileInputRef.current?.click()"), 'every handler of the old maker is still wired (pick, create, remove, delete, rename)');
 check(hc.includes(':root[data-theme="light"] .hlm-scrim') && hc.includes('--hlm-blue: #0095f6') && hc.includes('@media (min-width: 768px)'), 'dark and light colours, Instagram blue, full page on a phone and a card on a laptop');
+const cv = read('src/components/Chat/ChatView.tsx'), nc = read('src/components/Chat/newChatPage.css');
+check(cv.includes('data-testid="new-chat-page"') && cv.includes("import './newChatPage.css';") && cv.includes('handleStartChatWithUser(u); closeNew();') && cv.includes('canStartChatWith(u)') && nc.includes('position: fixed; inset: 0;') && nc.includes(':root[data-theme="light"] .ncm-page'), 'New message: a full-screen page (not a small box), the same people and the same start-chat handler, Dark and Light');
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

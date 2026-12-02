@@ -4,7 +4,7 @@
 // change that caused it, not weeks later by a user. Each line below is a bug that happened once; the test next to it is the reason it can not come back unnoticed.
 //
 // To protect a new thing: write a test in scripts/supabase/ (see test-likes-guard.mjs) and add it to the list.
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 
 const CHECKS = [
   ['TypeScript (no type errors anywhere)', ['npx', 'tsc', '--noEmit', '-p', '.']],
@@ -94,19 +94,31 @@ const CHECKS = [
 
 const win = process.platform === 'win32';
 const inCi = !!process.env.GITHUB_ACTIONS;
-const run = (cmd) => spawnSync(win && cmd[0] === 'npx' ? 'npx.cmd' : cmd[0], cmd.slice(1), { encoding: 'utf8', shell: win, maxBuffer: 64 * 1024 * 1024 });
-let bad = 0;
-for (const [name, cmd] of CHECKS) {
+// The checks do not share anything (each uses its own temp files, none opens a port), so they run side by side: the type check first and alone (it needs the most memory),
+// then the rest on JOBS workers. The result is printed in the order of the list above, exactly as before. GUARD_JOBS=1 gives the old one-after-the-other run.
+const JOBS = Math.max(1, Number(process.env.GUARD_JOBS) || (inCi ? 2 : 3));
+const run = (cmd) => new Promise((resolve) => {
+  let out = '', err = '';
+  const p = spawn(win && cmd[0] === 'npx' ? 'npx.cmd' : cmd[0], cmd.slice(1), { shell: win });
+  p.stdout.on('data', (d) => { out += d; });
+  p.stderr.on('data', (d) => { err += d; });
+  p.on('error', () => resolve({ status: 1, stdout: out, stderr: err + ' spawn error' }));
+  p.on('close', (code) => resolve({ status: code, stdout: out, stderr: err }));
+});
+async function runCheck([name, cmd]) {
   const started = Date.now();
-  let r = run(cmd);
+  let r = await run(cmd);
   // A check that fails is run once more: a hiccup of a busy computer must not send a false alarm, a real break fails twice. The retry is always written down.
   let retried = false;
-  if (r.status !== 0) { retried = true; r = run(cmd); }
-  const secs = ((Date.now() - started) / 1000).toFixed(1);
+  if (r.status !== 0) { retried = true; r = await run(cmd); }
+  return { name, r, retried, secs: ((Date.now() - started) / 1000).toFixed(1) };
+}
+let bad = 0;
+function report({ name, r, retried, secs }) {
   if (r.status === 0) {
     console.log(`  ok    ${name}  (${secs}s)${retried ? '  (passed on the second run)' : ''}`);
     if (retried && inCi) console.log(`::warning title=Guard check was flaky::${name} failed once and passed on the second run`);
-    continue;
+    return;
   }
   bad++;
   console.log(`  FAIL  ${name}  (${secs}s)`);
@@ -115,5 +127,14 @@ for (const [name, cmd] of CHECKS) {
   // shown in the summary of the run on GitHub (no sign-in needed to read it)
   if (inCi) console.log(`::error title=Guard check failed::${name}: ${lines.map((l) => l.trim()).join(' | ').slice(0, 900)}`.replace(/\r?\n/g, ' '));
 }
+const results = new Array(CHECKS.length);
+let printed = 0;
+const flush = () => { while (printed < CHECKS.length && results[printed]) { report(results[printed]); printed++; } };
+results[0] = await runCheck(CHECKS[0]); flush();   // the type check, alone
+let next = 1;
+await Promise.all(Array.from({ length: JOBS }, async () => {
+  while (next < CHECKS.length) { const i = next++; results[i] = await runCheck(CHECKS[i]); flush(); }
+}));
+flush();
 console.log(bad ? `\n${bad} of ${CHECKS.length} checks FAILED: something that used to work is broken.` : `\nAll ${CHECKS.length} checks passed.`);
 process.exit(bad ? 1 : 0);

@@ -104,5 +104,10 @@ const stale = [...REVIEWED].filter((k) => !found.includes(k));
 check(stale.length === 0, 'and the list holds nothing that is gone from the source', stale.join('  '));
 check(!/onClose\(\);\s*on(?:OpenTerms|OpenPrivacy)/.test(walk('src').filter((x) => /\.tsx$/.test(x)).map(read).join('\n')), 'nothing closes a page to open the Terms or the Privacy Policy');
 
+{ const app = fs.readFileSync('src/App.tsx', 'utf8');
+  check(app.includes('ignoreTabPopsUntil.current = Date.now() + 1500; clearPageLayers({ restore: false }); setActiveTabState(tab);') && app.includes('if (Date.now() < ignoreTabPopsUntil.current) return;'), 'Message / chat from a profile opens the chat the FIRST time (closing the profile layers goes back through history; that popstate must not switch the page again, it used to land on Explore)'); }
+{ const app = fs.readFileSync('src/App.tsx', 'utf8');
+  check(app.includes("getAttribute('data-page') === 'explore'") && app.includes('[data-testid="explore-tabs"]') && app.includes('tr.left - 44'), 'Explore on a laptop: plain black around, the doodle only inside the Explore box'); }
+;
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

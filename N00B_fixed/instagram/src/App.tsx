@@ -264,13 +264,16 @@ export default function App() {
   // "Go to previous page": a profile opens as a LAYER on top of the page that is showing (Home, Explore, Reels, Chat, another profile...) instead of replacing it, so the page
   // underneath stays exactly as it was (same posts in the same order, same scroll) and the "Go to previous page" button, or the phone's back button, brings it back (utils/pageLayers.tsx).
   const pageLayers = usePageLayers<AppLayer>(activeTab);
+  const layerCountRef = useRef(0);
   // the page that is open, for the laptop / computer rules in index.css (where the doodle shows, the colour of the middle box). (Kept up here, before any early return: a hook below one would crash the app when somebody logs in.)
   const openPageName: NavTab = pageLayers.layers.length > 0 ? 'profile' : activeTab;
   // (a LAYOUT effect: the page name changes in the same frame as the page itself, never one frame later. Colours that belong to one page - the Messages list's coloured top - are tied to this name, so they can not flash on the next page.)
   useLayoutEffect(() => { document.documentElement.setAttribute('data-page', openPageName); window.dispatchEvent(new Event('noob-page')); return () => { document.documentElement.removeAttribute('data-page'); }; }, [openPageName]);
   const clearPageLayers = pageLayers.clear;
   // Any jump to a page (a bottom-bar tab, "open this post", "message this person"...) closes the profile layers first.
-  const setActiveTab = useCallback((tab: NavTab) => { clearPageLayers({ restore: false }); setActiveTabState(tab); }, [clearPageLayers]);
+  // Closing the profile layers goes back through the browser history; the answer (a popstate) arrives a moment later and must NOT switch the page again (it used to send "Message" to Explore the first time).
+  const ignoreTabPopsUntil = useRef(0);
+  const setActiveTab = useCallback((tab: NavTab) => { if (layerCountRef.current > 0) ignoreTabPopsUntil.current = Date.now() + 1500; clearPageLayers({ restore: false }); setActiveTabState(tab); }, [clearPageLayers]);
   // Only the Home page can be refreshed (pull down there). Everywhere else - every other tab, a profile, any page of the three-line menu - pulling down does nothing: the app has no
   // pull-down refresh there, and the browser's own one (Android Chrome) is switched off too (see index.css, html[data-refresh="off"]). Anyone who wants a refresh goes Home.
   const fullPageOpen = useAnyFullPage();
@@ -292,6 +295,15 @@ export default function App() {
       let l = left && left.getClientRects().length ? Math.round(left.getBoundingClientRect().right) : 0;
       let r = right && right.getClientRects().length ? Math.max(0, Math.round(window.innerWidth - right.getBoundingClientRect().left + 16)) : 0;
       // the doodle also fills the empty space beside the box of the open page (between the side menu and the members panel), not only the box itself
+      // Explore: plain black around, the doodle only inside the Explore box itself (the column of its tabs and cards)
+      if (document.documentElement.getAttribute('data-page') === 'explore') {
+        const tabs = document.querySelector('[data-testid="explore-tabs"]') as HTMLElement | null;
+        if (tabs && tabs.getClientRects().length) {
+          const tr = tabs.getBoundingClientRect();
+          l = Math.max(l, Math.round(tr.left - 44));
+          r = Math.max(r, Math.round(window.innerWidth - tr.right - 20));
+        }
+      }
       root.style.setProperty('--doodle-l', `${l}px`);
       root.style.setProperty('--doodle-r', `${r}px`);
       root.setAttribute('data-doodle-mid', '1');
@@ -1365,7 +1377,6 @@ export default function App() {
   //  * a bottom-bar page shows /explore, /reels ... : every move to another page adds a history entry, so the browser's Back (and the phone's) returns to the page before.
   const topLayerData = pageLayers.layers[pageLayers.layers.length - 1]?.data;
   const layerCount = pageLayers.layers.length;
-  const layerCountRef = useRef(layerCount);
   layerCountRef.current = layerCount;
   useEffect(() => {
     if (!currentUser || bootFun) return;   // the address of a page that is still waiting to be opened is left alone
@@ -1398,6 +1409,7 @@ export default function App() {
   // The browser's Back / Forward (or the phone's back button) landing on a page of the bottom bar: show that page
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {
+      if (Date.now() < ignoreTabPopsUntil.current) return;   // the answer to closing the profile layers, not a Back press
       const tab = tabFromHistoryEntry(e.state, window.location.pathname);
       if (!tab || tab === 'post' || tab === activeTabRef.current) return;
       cameByHistory.current = true;

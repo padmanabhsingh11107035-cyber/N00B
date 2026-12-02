@@ -1,6 +1,7 @@
 import { LoginHero } from './LoginHero';
 import { LoginScene } from './LoginScene';
 import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { forceStripColour } from '../../utils/statusStrip';
 import { SupportPopup, useWideScreen } from '../Support/SupportPopup';
 import { HatBoy } from './HatBoy';
 
@@ -141,6 +142,14 @@ const BUSINESS_CATEGORIES = [
 const SHOW_AUTH_DOODLES = false;
 
 export const AuthView: React.FC<AuthViewProps> = ({ onAuthSuccess, notice }) => {
+  // The sign-in page is yellow right up to the top edge of the screen, behind the clock / notch, on iPhone and Android alike: while it is open the page's own top gap is dropped
+  // (index.css, html.auth-open) and the strip behind the clock is told to be that yellow.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('auth-open');
+    forceStripColour('#ffe14d');
+    return () => { root.classList.remove('auth-open'); forceStripColour(null); };
+  }, []);
   const [mode, setMode] = useState<'signup' | 'login'>('login');
 
 

@@ -1896,3 +1896,8 @@ html.mood-switching, html.mood-switching *, html.mood-switching *::before, html.
 html.phone-edge[data-page="music"] body { padding-top: 0 !important; }
 html.phone-edge[data-page="music"] .music-hero-top { padding-top: calc(var(--sat, 0px) + 12px) !important; }
 html.phone-edge[data-page="music"] [data-testid="music-hub"] > section:first-of-type::before { content: ""; position: absolute; inset: 0 0 auto 0; height: calc(var(--sat, 0px) + 56px); z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(0, 0, 0, .5), transparent); }
+
+/* Sign-in page on a phone (iPhone and Android): the yellow artwork reaches the very top of the screen, up behind the clock. The app's usual gap above a page is dropped while the sign-in page is
+   open, and the page takes the clock's height as its own top padding, so everything stays where it was. */
+html.phone-edge.auth-open body { padding-top: 0 !important; }
+html.phone-edge.auth-open .doodle-wallpaper-login.auth-v2 { padding-top: var(--sat, 0px) !important; }

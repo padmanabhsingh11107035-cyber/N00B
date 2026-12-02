@@ -74,6 +74,7 @@ import {
   hideProfileFrom,
   unhideProfileFrom,
   fetchHighlights,
+  fetchHighlightsOrNull,
   deleteHighlight,
   fetchMutualFollowers,
   fetchUserFeedVideos,
@@ -346,11 +347,26 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const [showHighlightManager, setShowHighlightManager] = useState(false);
   const [editingHighlight, setEditingHighlight] = useState<StoryHighlight | null>(null);
 
-  const reloadHighlights = () => { fetchHighlights(targetUser.id).then(setHighlights); };
+  // 'loading' = grey circles are shown; a failed load is tried again a few times (1.5 s, 4 s, 9 s), then offers "Tap to retry" - never a silent empty row
+  const [hlState, setHlState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const hlTries = useRef(0);
+  const loadHighlights = (id: string, alive: () => boolean): void => {
+    void fetchHighlightsOrNull(id).then((list) => {
+      if (!alive()) return;
+      if (list) { setHighlights(list); setHlState('ready'); return; }
+      const wait = [1500, 4000, 9000][hlTries.current++];
+      if (wait === undefined) { setHlState('failed'); return; }
+      window.setTimeout(() => { if (alive()) loadHighlights(id, alive); }, wait);
+    });
+  };
+  const reloadHighlights = () => { fetchHighlightsOrNull(targetUser.id).then((l) => { if (l) setHighlights(l); }); };
   useEffect(() => {
     let alive = true;
-    fetchHighlights(targetUser.id).then((list) => { if (alive) setHighlights(list); });
+    hlTries.current = 0;
+    setHlState('loading'); setHighlights([]);
+    loadHighlights(targetUser.id, () => alive);
     return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [targetUser.id]);
 
   // "Followed by ..." — accounts I follow who also follow this profile (Instagram-style mutual
@@ -1227,7 +1243,20 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       {/* 5. Story Highlights: every story this person has posted, auto-saved and grouped by the
           day it went up (see the 22 Sep story/highlight redesign) — plus, on your own profile,
           any you made directly with "+ New" without ever posting a story for them. */}
-      {(isOwnProfile || highlights.length > 0) && (
+      {hlState === 'loading' && (
+        <div className="pfx-hl mb-3 flex items-start gap-4 overflow-hidden pb-2" role="status" aria-label="Loading highlights" data-testid="highlights-skeleton">
+          {Array.from({ length: 5 }, (_, i) => (
+            <div key={i} className="flex flex-col items-center gap-1.5 shrink-0" style={{ opacity: 1 - i * 0.14 }}>
+              <div className="sk" style={{ width: 64, height: 64, borderRadius: 999 }} />
+              <div className="sk" style={{ width: 44, height: 10, borderRadius: 6 }} />
+            </div>
+          ))}
+        </div>
+      )}
+      {hlState === 'failed' && (
+        <button type="button" className="mb-3 text-xs text-zinc-400 underline" data-testid="highlights-retry" onClick={() => { hlTries.current = 0; setHlState('loading'); loadHighlights(targetUser.id, () => true); }}>Could not load highlights. Tap to retry</button>
+      )}
+      {hlState === 'ready' && (isOwnProfile || highlights.length > 0) && (
         <div className="pfx-hl mb-3 flex items-start gap-4 overflow-x-auto pb-2 no-scrollbar">
           {isOwnProfile && (
             <div

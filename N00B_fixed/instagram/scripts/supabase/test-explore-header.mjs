@@ -7,15 +7,10 @@ const check = (cond, label) => { if (cond) { passed++; console.log(`  ok   ${lab
 const read = (p) => fs.readFileSync(p, 'utf8').split(String.fromCharCode(13)).join('');
 const src = read('src/components/Explore/ExploreView.tsx');
 
-check(/placeholder="Search anything"/.test(src) && /aria-label="Search people, handles, bios, posts and reels"/.test(src), 'the search line is short enough to read in full ("Search anything"); the long description stays for screen readers');
-check(!/Search registered people, handles, bios/.test(src.split('placeholder=')[1].slice(0, 80)), 'the long placeholder that was cut off ("Search registered peop") is gone');
-const tabs = (src.match(/data-testid="explore-tabs">\s*<div className="([^"]*)"/) || [])[1] || '';
-check(/className="ex-seg w-full" role="tablist"/.test(src), 'the three tabs share the whole width of the screen (the Atlas switch)');
-check(!/data-testid="explore-tabs"/.test(src.slice(src.indexOf('data-testid="explore-tabs"') - 160, src.indexOf('data-testid="explore-tabs"'))) || !/overflow-x-auto/.test(src.slice(src.indexOf('data-testid="explore-tabs"') - 160, src.indexOf('data-testid="explore-tabs"') + 400)), 'the row of tabs is not a sideways scroller any more, so it stays still when touched');
-check(!/shrink-0 w-max min-w-full/.test(src), 'and it is not wider than the screen');
-check(/<span className="(?:block )?truncate">\{label\}<\/span>/.test(src), 'each tab may shrink to its column');
-check(/label: 'Suggested'/.test(src) && /label: 'People'/.test(src) && /label: 'Reels'/.test(src), 'the words are short: Suggested, People, Reels');
-check(!/Suggested users for u/.test(src), 'and the cut-off wording is gone');
-
+check(/aria-label="Search people, handles, posts and reels"/.test(src) && /EXPLORE_HINTS/.test(src) && /className="exs-hintword"/.test(src), 'the search pill is half the width and its hint keeps changing (the long description stays for screen readers)');
+check(/data-testid="explore-tabs">\s*<div className="ex-chips"/.test(src), 'the full-width row the laptop layout measures (explore-tabs) is the row of filter chips');
+check(!/ex-seg w-full/.test(src) && !/id: 'users', label: 'People'/.test(src), 'Explore is ONE page now: no tabs');
+check(/Suggested for you/.test(src) && /explore-shuffle/.test(src) && /explore-people-grid/.test(src) && !/ex-mosaic|ex-tile|ex-card-media/.test(src), 'it opens on "Suggested for you": shuffled people cards, no posts and no thumbnail mosaic');
+check(/data-testid="explore-mic"/.test(src) && /data-testid="explore-verified-switch"/.test(src), 'Zomato-style: a glowing mic and a Verified-only switch next to the search pill');
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

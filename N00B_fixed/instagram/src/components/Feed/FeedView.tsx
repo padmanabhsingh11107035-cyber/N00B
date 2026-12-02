@@ -42,7 +42,7 @@ import { adsAvailable } from '../../ads/noobAds';
 import { Repeat2, Clock, ListVideo } from 'lucide-react';
 import { HomeFilterSheet } from './HomeFilterSheet';
 import { HomeLiveRail } from './HomeLiveRail';
-import { EMPTY_FILTER, activeCount, applyHomeFilter, isFiltered, mixPasses, readFilter, type HomeFilter } from '../../utils/homeFilter';
+import { EMPTY_FILTER, activeCount, applyHomeFilter, isFiltered, mixPasses, readFilter, toggleExtra, toggleFrom, toggleKind, type HomeFilter } from '../../utils/homeFilter';
 import { fetchFeedReposts, toggleLikePost, toggleSavePost, type FeedRepost } from '../../services/api';
 import { mergeFeedReposts, type Reposter } from '../../utils/repostFeed';
 import { sendLike } from '../../utils/likeSync';
@@ -320,6 +320,9 @@ export const FeedView: React.FC<FeedViewProps> = ({
   const [showTop, setShowTop] = useState(false);
   const [scrolled, setScrolled] = useState(false);   // the frosted panel is showing: it comes down while you scroll down, and goes away at the first little scroll up
   const [headH, setHeadH] = useState(58);
+  const HOME_TIPS = ['Tip · Hold a story to peek at it', 'Tip · Double-tap a post to like it', 'Tip · Pull down to refresh', 'Tip · Filters remember your choices', 'Tip · Swipe the chips for more topics'];
+  const [tipIdx, setTipIdx] = useState(0);
+  useEffect(() => { const t = window.setInterval(() => setTipIdx((i) => (i + 1) % 5), 3200); return () => window.clearInterval(t); }, []);
   useEffect(() => {
     let lastY = window.scrollY || 0;
     const onScroll = () => {
@@ -789,25 +792,6 @@ export const FeedView: React.FC<FeedViewProps> = ({
           )}
         </div>
       </div>
-      {/* frosted glass over the top quarter of the screen once the page has moved: the stories and posts blur under the top bar and fade out below it */}
-      <div className={`hs-glass${scrolled ? ' is-on' : ''}`} style={{ paddingTop: headH }} aria-hidden={!scrolled} data-testid="home-glass">
-        <div className="hs-g-row hs-g-hello">
-          <span className="hs-g-greet">{new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 17 ? 'Good afternoon' : 'Good evening'}, <b>{(currentUser.displayName || currentUser.username || '').split(' ')[0]}</b></span>
-          <span className="hs-g-count">{storyTray.items.filter((i) => i.kind === 'story').length} stories to watch</span>
-        </div>
-        <div className="hs-g-row hs-g-stories no-scrollbar">
-          {storyTray.items.filter((i) => i.kind === 'story').slice(0, 12).map((i) => (
-            <button key={i.userId} type="button" tabIndex={scrolled ? 0 : -1} className={`hs-g-ava${i.ring === 'seen' ? ' is-seen' : ''}`} onClick={() => onOpenStoryViewer(i.startIndex)} aria-label={`View ${i.username}'s story`}>
-              <img src={i.avatar} alt="" loading="lazy" draggable={false} />
-            </button>
-          ))}
-        </div>
-        <div className="hs-g-row hs-g-chips no-scrollbar">
-          {categories.map((c) => (
-            <button key={c.id} type="button" tabIndex={scrolled ? 0 : -1} className={`hs-g-chip${activeCategory === c.id ? ' is-on' : ''}`} onClick={() => setActiveCategory(c.id)}>{c.label}</button>
-          ))}
-        </div>
-      </div>
       {/* 1. Minimalist Top Header */}
       <header ref={(el) => { headerRef.current = el; if (el && el.offsetHeight && el.offsetHeight !== headH) setHeadH(el.offsetHeight); }} className={`hv-top sticky top-0 z-40 w-full px-2.5 py-2.5 flex items-center gap-1.5${scrolled ? ' hv-scrolled' : ''}`}>
         {/* Brand Wordmark + menu — the hamburger opens NOOB's extra features (Daily NOOB, Rooms) */}
@@ -923,6 +907,52 @@ export const FeedView: React.FC<FeedViewProps> = ({
             )}
           </button>
 
+        </div>
+        {/* Frosted glass over the top quarter of the screen once the page has moved, laid out like Zomato's pinned top: greeting, stories, topics with the Filters button, one-tap quick filters, a tip line.
+            It lives INSIDE the header (so it can never end up above the bar) and slides away at the first little scroll up. */}
+        <div className={`hs-glass${scrolled ? ' is-on' : ''}`} style={{ paddingTop: headH }} aria-hidden={!scrolled} data-testid="home-glass">
+          <div className="hs-g-row hs-g-hello">
+            <span className="hs-g-greet">{new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 17 ? 'Good afternoon' : 'Good evening'}, <b>{(currentUser.displayName || currentUser.username || '').split(' ')[0]}</b></span>
+            <span className="hs-g-right">
+              {onNavigateToLive && <button type="button" tabIndex={scrolled ? 0 : -1} className="hs-g-live" onClick={() => onNavigateToLive()} data-testid="glass-live"><i /> Live</button>}
+              <span className="hs-g-count">{storyTray.items.filter((i) => i.kind === 'story').length} stories</span>
+            </span>
+          </div>
+          <div className="hs-g-row hs-g-stories no-scrollbar">
+            {storyTray.items.filter((i) => i.kind === 'story').slice(0, 14).map((i) => (
+              <button key={i.userId} type="button" tabIndex={scrolled ? 0 : -1} className={`hs-g-ava${i.ring === 'seen' ? ' is-seen' : ''}`} onClick={() => onOpenStoryViewer(i.startIndex)} aria-label={`View ${i.username}'s story`}>
+                <img src={i.avatar} alt="" loading="lazy" draggable={false} />
+              </button>
+            ))}
+          </div>
+          <div className="hs-g-row hs-g-topics">
+            <div className="hs-g-chips no-scrollbar">
+              {categories.map((c) => (
+                <button key={c.id} type="button" tabIndex={scrolled ? 0 : -1} className={`hs-g-chip${activeCategory === c.id ? ' is-on' : ''}`} onClick={() => setActiveCategory(c.id)}>{c.label}</button>
+              ))}
+            </div>
+            <button type="button" tabIndex={scrolled ? 0 : -1} className={`hs-g-filter${isFiltered(homeFilter) ? ' is-on' : ''}`} onClick={() => setShowFilter(true)} aria-label="Filters" data-testid="glass-filters">
+              <SlidersHorizontal size={16} strokeWidth={2.4} />{isFiltered(homeFilter) ? <em>{activeCount(homeFilter)}</em> : null}
+            </button>
+          </div>
+          <div className="hs-g-row hs-g-quick no-scrollbar" data-testid="glass-quick">
+            {([
+              { id: 'newest', label: '⚡ Newest', on: homeFilter.sort === 'newest', set: () => setHomeFilter({ ...homeFilter, sort: homeFilter.sort === 'newest' ? 'default' : 'newest' }) },
+              { id: 'liked', label: '🔥 Most liked', on: homeFilter.sort === 'liked', set: () => setHomeFilter({ ...homeFilter, sort: homeFilter.sort === 'liked' ? 'default' : 'liked' }) },
+              { id: 'today', label: '🕐 Today', on: homeFilter.time === 'today', set: () => setHomeFilter({ ...homeFilter, time: homeFilter.time === 'today' ? 'any' : 'today' }) },
+              { id: 'photos', label: '📷 Photos', on: homeFilter.kinds.includes('photos'), set: () => setHomeFilter(toggleKind(homeFilter, 'photos')) },
+              { id: 'videos', label: '🎬 Videos', on: homeFilter.kinds.includes('videos'), set: () => setHomeFilter(toggleKind(homeFilter, 'videos')) },
+              { id: 'music', label: '🎵 With music', on: homeFilter.extras.includes('music'), set: () => setHomeFilter(toggleExtra(homeFilter, 'music')) },
+              { id: 'place', label: '📍 With a place', on: homeFilter.extras.includes('location'), set: () => setHomeFilter(toggleExtra(homeFilter, 'location')) },
+              { id: 'verified', label: '✔ Verified', on: homeFilter.from.includes('verified'), set: () => setHomeFilter(toggleFrom(homeFilter, 'verified')) },
+              { id: 'following', label: '👥 People I follow', on: homeFilter.from.includes('following'), set: () => setHomeFilter(toggleFrom(homeFilter, 'following')) },
+              { id: 'new', label: '✨ New people', on: homeFilter.from.includes('new'), set: () => setHomeFilter(toggleFrom(homeFilter, 'new')) }
+            ] as const).map((q) => (
+              <button key={q.id} type="button" tabIndex={scrolled ? 0 : -1} className={`hs-g-q${q.on ? ' is-on' : ''}`} onClick={q.set} aria-pressed={q.on}>{q.label}</button>
+            ))}
+            {isFiltered(homeFilter) && <button type="button" tabIndex={scrolled ? 0 : -1} className="hs-g-q hs-g-clear" onClick={() => setHomeFilter(EMPTY_FILTER)}>✕ Clear</button>}
+          </div>
+          <div className="hs-g-row hs-g-tip" aria-hidden="true"><span key={tipIdx} className="hs-g-tipword">{HOME_TIPS[tipIdx]}</span></div>
         </div>
       </header>
 

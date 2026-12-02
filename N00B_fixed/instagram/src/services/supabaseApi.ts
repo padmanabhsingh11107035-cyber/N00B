@@ -2346,6 +2346,20 @@ export async function fetchHighlights(userId?: string): Promise<StoryHighlight[]
   }
 }
 
+/** Like fetchHighlights, but a failure (no session yet, a network hiccup) is `null`, never an empty list, so a screen can tell "none" from "could not load" and try again. */
+export async function fetchHighlightsOrNull(userId?: string): Promise<StoryHighlight[] | null> {
+  try {
+    if (!(await currentSession())) return null;
+    const list = userId
+      ? (await rpc<any[]>('highlights_for_user', { p_user: userId }))
+      : (await rpc<any[]>('my_highlights'));
+    if (!Array.isArray(list)) return null;
+    return list.map(mapHighlight);
+  } catch {
+    return null;
+  }
+}
+
 export async function deleteHighlight(highlightId: string): Promise<boolean> {
   const { data, error } = await supabase.from('highlights').delete().eq('id', highlightId).select('id');
   return !error && Array.isArray(data) && data.length > 0;

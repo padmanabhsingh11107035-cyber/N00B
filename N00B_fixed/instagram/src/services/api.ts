@@ -142,6 +142,7 @@ export {
   addCommentToStory,
   deleteStory,
   fetchHighlights,
+  fetchHighlightsOrNull,
   deleteHighlight,
   createManualHighlight,
   renameHighlight,

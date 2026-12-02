@@ -22,6 +22,7 @@ import {
   Mail,
   Phone,
   Shuffle,
+  Mic,
   RefreshCw,
   ArrowDown,
   Handshake,
@@ -80,6 +81,8 @@ interface ExploreViewProps {
 const CATEGORIES = ['All', 'Humor', 'Gaming', 'Music', 'Art & Design', 'Vibes', 'Tech', 'Lifestyle'];
 const ITEMS_PER_PAGE = 6;
 
+const EXPLORE_HINTS = ['people', 'friends', 'creators', 'posts', 'reels', '@username', 'music', '#hashtags'];
+
 const shuffleArr = <T,>(arr: T[]): T[] => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 /** people the viewer does not follow yet (never themselves), in the list's own (already shuffled) order; `second` = the other half, ordered by followers */
@@ -110,24 +113,6 @@ const ExplorePeopleStrip: React.FC<{ title: string; users: User[]; onOpen: (u: U
   );
 };
 
-const ExploreReelStrip: React.FC<{ title: string; reels: Reel[]; onOpen: (r: Reel) => void }> = ({ title, reels, onOpen }) => {
-  if (reels.length === 0) return null;
-  return (
-    <section className="ex-strip" data-testid="explore-reel-strip">
-      <h3 className="ex-strip-title">{title}</h3>
-      <div className="ex-strip-row no-scrollbar">
-        {reels.map((reel) => (
-          <div key={reel.id} className="ex-rcard" onClick={() => onOpen(reel)}>
-            {reel.thumbnailUrl ? <img loading="lazy" decoding="async" src={reel.thumbnailUrl} alt="" className="w-full h-full object-cover" /> : <LazyVideo src={reel.videoUrl} muted playsInline className="w-full h-full object-cover" />}
-            <span className="ex-views"><Play className="w-3 h-3 fill-white" /> {Intl.NumberFormat('en', { notation: 'compact' }).format(reel.viewsCount || 0)}</span>
-            <div className="ex-by">{reel.userAvatar && <img src={reel.userAvatar} alt="" className="w-6 h-6 rounded-full object-cover shrink-0" referrerPolicy="no-referrer" />}<span>@{reel.username}</span></div>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-};
-
 export const ExploreView: React.FC<ExploreViewProps> = ({
   currentUser,
   posts,
@@ -143,7 +128,6 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   initialSearchQuery,
   onInitialSearchQueryHandled
 }) => {
-  const [activeTab, setActiveTab] = useState<'suggested' | 'users' | 'reels'>('suggested');
   const [onlinePresence, setOnlinePresence] = useState<Record<string, PresenceEntry[]>>({});
   useEffect(() => subscribeToOnlinePresence(setOnlinePresence), []);
   const isUserOnline = (userId: string) => !!onlinePresence[userId]?.length;
@@ -160,11 +144,29 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   useEffect(() => {
     if (!initialSearchQuery) return;
     setSearchQuery(initialSearchQuery);
-    setActiveTab('suggested');
     onInitialSearchQueryHandled?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialSearchQuery]);
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [peopleFilter, setPeopleFilter] = useState<'all' | 'online' | 'verified' | 'business' | 'popular' | 'private' | 'nearby'>('all');
+  const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const [dismissed, setDismissed] = useState<Set<string>>(() => new Set());
+  const [hintIdx, setHintIdx] = useState(0);
+  const [listening, setListening] = useState(false);
+  const searchBox = useRef<HTMLInputElement | null>(null);
+  useEffect(() => { const t = window.setInterval(() => setHintIdx((n) => (n + 1) % EXPLORE_HINTS.length), 2400); return () => window.clearInterval(t); }, []);
+  const startVoice = (): void => {
+    const SR = (window as unknown as { SpeechRecognition?: new () => any; webkitSpeechRecognition?: new () => any }).SpeechRecognition || (window as unknown as { webkitSpeechRecognition?: new () => any }).webkitSpeechRecognition;
+    if (!SR) { searchBox.current?.focus(); return; }
+    try {
+      setListening(true);
+      const r = new SR(); r.lang = 'en-IN'; r.interimResults = false;
+      r.onresult = (e: any) => { const t = e?.results?.[0]?.[0]?.transcript; if (t) setSearchQuery(String(t)); };
+      r.onend = () => setListening(false);
+      r.onerror = () => setListening(false);
+      r.start();
+    } catch { setListening(false); }
+  };
   // People already known from an earlier visit (or from start-up) are shown at once and brought up to date in the background; the spinner is only for a first-ever load.
   const [usersList, setUsersList] = useState<User[]>(() => {
     const known = peekUsersDirectory(currentUser?.id);
@@ -261,7 +263,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
     });
   }, [reels]);
   const reshuffle = (): void => {
-    setShuffledPosts((p) => shuffleArr(p)); setShuffledReels((r) => shuffleArr(r)); setPeopleSeed((n) => n + 1); setVisibleCount(ITEMS_PER_PAGE);
+    setShuffledPosts((p) => shuffleArr(p)); setShuffledReels((r) => shuffleArr(r)); setUsersList((u) => shuffleArr(u)); setPeopleSeed((n) => n + 1); setVisibleCount(ITEMS_PER_PAGE);
     setShuffleSpin(true); window.setTimeout(() => setShuffleSpin(false), 600);
   };
 
@@ -372,13 +374,26 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   // Filter reels
   const filteredReels = reelRanked ?? shuffledReels;
 
-  // Active items count for pagination depending on tab
-  const totalItemsCount =
-    activeTab === 'users'
-      ? usersList.length
-      : activeTab === 'suggested'
-      ? filteredPosts.length
-      : filteredReels.length;
+  // ONE page: "Suggested for you" (people, shuffled). A search word turns it into People, Posts and Reels results on the same page.
+  const q = searchQuery.trim();
+  const myCountry = (currentUser as { countryCode?: string } | undefined)?.countryCode;
+  const people = usersList.filter((u) => {
+    if (u.id === currentUser?.id || dismissed.has(u.id)) return false;
+    if (!q && (u.isFollowing || u.isFollowRequested)) return false;
+    if (verifiedOnly && !u.isVerified) return false;
+    switch (peopleFilter) {
+      case 'online': return isUserOnline(u.id);
+      case 'verified': return !!u.isVerified;
+      case 'business': return u.accountType === 'business' || !!u.isBusiness;
+      case 'popular': return (u.followersCount || 0) >= 50;
+      case 'private': return u.accountType === 'private';
+      case 'nearby': return !!myCountry && u.countryCode === myCountry;
+      default: return true;
+    }
+  });
+  const orderedPeople = peopleFilter === 'popular' ? people.slice().sort((a, b) => (b.followersCount || 0) - (a.followersCount || 0)) : people;
+  const onlinePeople = usersList.filter((u) => u.id !== currentUser?.id && isUserOnline(u.id)).slice(0, 16);
+  const totalItemsCount = orderedPeople.length;
 
   const hasMore = visibleCount < totalItemsCount;
 
@@ -402,11 +417,9 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [hasMore, isLoadingMore, totalItemsCount, visibleCount, activeTab]);
+  }, [hasMore, isLoadingMore, totalItemsCount, visibleCount]);
 
-  const paginatedUsers = usersList.slice(0, visibleCount);
-  const paginatedPosts = filteredPosts.slice(0, visibleCount);
-  const paginatedReels = filteredReels.slice(0, visibleCount);
+  const paginatedUsers = orderedPeople.slice(0, visibleCount);
 
   return (
     <div
@@ -491,284 +504,135 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         </div>
       )}
 
-      {/* the title and one search field */}
-      <div className="pt-1">
-        <h1 className="ex-title">Explore</h1>
-        <p className="ex-sub">People, pictures and reels, all in one place</p>
-      </div>
-      <div className="flex items-center gap-2 w-full">
-        <div className="ex-search flex-1">
-          <Search className="ex-ico w-[18px] h-[18px]" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search anything"
-            aria-label="Search people, handles, bios, posts and reels"
-            enterKeyHint="search"
-          />
-          {searchQuery && (
-            <button onClick={() => setSearchQuery('')} className="ex-clear cursor-pointer" aria-label="Clear search">
-              <X className="w-4 h-4" />
-            </button>
-          )}
+      {/* Zomato-style top: a half-width search pill whose hint keeps changing, a glowing mic, and a "Verified only" switch (like the Veg-mode switch) */}
+      <div className="exs-top" data-testid="explore-top">
+        <div className="exs-pill">
+          <Search className="w-[17px] h-[17px] shrink-0" />
+          <div className="exs-field">
+            <input ref={searchBox} type="text" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setVisibleCount(ITEMS_PER_PAGE); }} aria-label="Search people, handles, posts and reels" enterKeyHint="search" data-testid="explore-search" />
+            {!searchQuery && <span className="exs-hint" aria-hidden="true">Search <span key={hintIdx} className="exs-hintword">&ldquo;{EXPLORE_HINTS[hintIdx]}&rdquo;</span></span>}
+          </div>
+          {searchQuery && <button type="button" onClick={() => setSearchQuery('')} className="exs-x" aria-label="Clear search"><X className="w-4 h-4" /></button>}
         </div>
-
-        {/* Apply to join the NOOB team (hidden while applications are closed) */}
+        <button type="button" className={`exs-mic${listening ? ' is-on' : ''}`} onClick={startVoice} aria-label="Search by voice" data-testid="explore-mic"><Mic className="w-[18px] h-[18px]" /></button>
+        <label className="exs-veg" data-testid="explore-verified-switch"><span>VERIFIED<br />ONLY</span><input type="checkbox" checked={verifiedOnly} onChange={(e) => { setVerifiedOnly(e.target.checked); setVisibleCount(ITEMS_PER_PAGE); }} role="switch" aria-label="Verified accounts only" /><i /></label>
         {joinTeamOpen && (
-          <button
-            onClick={() => setShowJoinUsModal(true)}
-            className="ex-icon-btn shrink-0 cursor-pointer"
-            style={{ width: 50, height: 50, borderRadius: 18 }}
-            title="Join the NOOB team"
-            aria-label="Join the NOOB team"
-          >
-            <Handshake className="w-[18px] h-[18px]" />
-          </button>
+          <button onClick={() => setShowJoinUsModal(true)} className="ex-icon-btn shrink-0 cursor-pointer" style={{ width: 40, height: 40, borderRadius: 14 }} title="Join the NOOB team" aria-label="Join the NOOB team"><Handshake className="w-[18px] h-[18px]" /></button>
         )}
       </div>
 
       {showJoinUsModal && <JoinUsModal closed={!joinTeamOpen} onClose={() => setShowJoinUsModal(false)} />}
 
-      {/* the three tabs always fit the width of the screen, whatever the text size, and the row never slides sideways under a finger */}
-      <div data-testid="explore-tabs">
-        <div className="ex-seg w-full" role="tablist">
-          {([
-            { id: 'suggested', label: 'Suggested', Icon: Sparkles },
-            { id: 'users', label: 'People', Icon: Users },
-            { id: 'reels', label: 'Reels', Icon: Film }
-          ] as const).map(({ id, label, Icon }) => (
-            <button
-              key={id}
-              role="tab"
-              aria-selected={activeTab === id}
-              onClick={() => {
-                setActiveTab(id);
-                setVisibleCount(ITEMS_PER_PAGE);
-              }}
-              className={`cursor-pointer ${activeTab === id ? 'ex-on' : ''}`}
-            >
-              <Icon className="w-4 h-4 shrink-0" />
-              <span className="block truncate">{label}</span>
-            </button>
-          ))}
-        </div>
+      <div className="ex-sug-head" data-testid="explore-suggested">
+        <h1>{q ? 'Results' : 'Suggested for you'}</h1>
+        {!q && <button type="button" onClick={reshuffle} className={`ex-shuffle${shuffleSpin ? ' is-spin' : ''}`} aria-label="Shuffle suggestions" data-testid="explore-shuffle"><Shuffle className="w-4 h-4" /> Shuffle</button>}
       </div>
 
-      {/* ================= TAB 1: PEOPLE ================= */}
-      {activeTab === 'users' && (
-        <div className="space-y-3">
-          {loadingUsers ? (
-            <UserRowsSkeleton rows={7} label="Finding people" />
-          ) : usersList.length === 0 && usersFailed ? (
-            <div className="ex-empty">
-              <Users className="w-10 h-10 mx-auto mb-2 opacity-50" />
-              <h3>Could not load people</h3>
-              <p className="text-sm mt-1">Check your connection and try again.</p>
-              <button onClick={() => { void loadUsers(searchQuery); }} className="ex-btn ex-primary mt-4 cursor-pointer">Try again</button>
-            </div>
-          ) : usersList.length === 0 ? (
-            <div className="ex-empty">
-              <Users className="w-10 h-10 mx-auto mb-2 opacity-50" />
-              <h3>No one found</h3>
-              <p className="text-sm mt-1">Try another search word.</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {paginatedUsers.map((user) => {
-                const isMe = user.id === currentUser?.id || user.username === currentUser?.username;
-                const isBusiness = user.accountType === 'business' || user.isBusiness;
-                const isPrivate = user.accountType === 'private';
-                const compact = (n?: number) => Intl.NumberFormat('en', { notation: 'compact' }).format(n || 0);
+      <div data-testid="explore-tabs">
+      <div className="ex-chips" data-testid="explore-people-chips">
+        {([['all', 'All'], ['online', '● Online now'], ['verified', '✔ Verified'], ['business', '💼 Business'], ['popular', '🔥 Popular'], ['nearby', '📍 In my country'], ['private', '🔒 Private']] as const).map(([id, label]) => (
+          <button key={id} onClick={() => { setPeopleFilter(id); setVisibleCount(ITEMS_PER_PAGE); }} className={`ex-chip cursor-pointer ${peopleFilter === id ? 'ex-on' : ''}`} aria-pressed={peopleFilter === id}>{label}</button>
+        ))}
+      </div>
+      </div>
 
-                return (
-                  <div key={user.id} className="ex-user">
-                    <div className="ex-user-cover" style={coverBackground(user)} onClick={() => onNavigateToUserProfile?.(user)} />
-                    <div className="ex-user-body">
-                      <div className="ex-user-top">
-                        <div onClick={() => onNavigateToUserProfile?.(user)} className="ex-user-av" title={`View @${user.username}'s profile`}>
-                          <img loading="lazy" decoding="async"
-                            src={user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80'}
-                            alt={user.username}
-                            referrerPolicy="no-referrer"
-                          />
-                          {isUserOnline(user.id) && <span className="ex-online" />}
-                        </div>
+      {/* Active now: the people who are online, as round pictures (like a story row) */}
+      {!q && peopleFilter === 'all' && onlinePeople.length > 0 && (
+        <section className="ex-strip" data-testid="explore-online-strip">
+          <h3 className="ex-strip-title">Active now</h3>
+          <div className="ex-strip-row no-scrollbar">
+            {onlinePeople.map((u) => (
+              <button key={u.id} type="button" className="ex-online-av" onClick={() => onNavigateToUserProfile?.(u)} aria-label={`Open @${u.username}`}>
+                <span className="ex-online-pic"><img loading="lazy" decoding="async" src={u.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80'} alt="" referrerPolicy="no-referrer" /><i /></span>
+                <span className="ex-online-name block truncate">{u.username}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
-                        {!isMe ? (
-                          <div className="flex items-center gap-2 shrink-0">
-                            {onStartChat && (
-                              <button onClick={() => onStartChat(user)} className="ex-icon-btn cursor-pointer" title={`Message @${user.username}`} aria-label={`Message @${user.username}`}>
-                                <MessageSquare className="w-4 h-4" />
-                              </button>
-                            )}
-                            <button
-                              onClick={() => handleToggleFollow(user.id)}
-                              disabled={followLoadingId === user.id}
-                              className={`ex-btn cursor-pointer disabled:opacity-50 group/fbtn ${user.isFollowing || user.isFollowRequested ? 'ex-quiet' : 'ex-primary'}`}
-                            >
-                              {user.isFollowing ? (
-                                <>
-                                  <UserCheck className="w-4 h-4 group-hover/fbtn:hidden" />
-                                  <X className="w-4 h-4 hidden group-hover/fbtn:inline text-red-400" />
-                                  <span className="group-hover/fbtn:hidden">Noobed</span>
-                                  <span className="hidden group-hover/fbtn:inline text-red-400">Unnoob</span>
-                                </>
-                              ) : user.isFollowRequested ? (
-                                <>
-                                  <Clock className="w-4 h-4" />
-                                  <span>Requested</span>
-                                </>
-                              ) : isPrivate ? (
-                                <>
-                                  <Lock className="w-4 h-4" />
-                                  <span>Request</span>
-                                </>
-                              ) : (
-                                <>
-                                  <UserPlus className="w-4 h-4" />
-                                  <span>Noob</span>
-                                </>
-                              )}
-                            </button>
-                          </div>
-                        ) : (
-                          <button onClick={() => onNavigateToUserProfile?.(user)} className="ex-btn ex-quiet cursor-pointer shrink-0">
-                            <UserIcon className="w-4 h-4" />
-                            <span>My Profile</span>
-                          </button>
-                        )}
-                      </div>
-
-                      <div className="mt-3 flex items-center gap-1.5 flex-wrap min-w-0">
-                        <h4 onClick={() => onNavigateToUserProfile?.(user)} className="ex-name truncate cursor-pointer" title={`View @${user.username}'s profile`}>
-                          {user.displayName || user.username}
-                        </h4>
-                        {user.isVerified && <VerifiedBadge size="sm" />}
-                        {isMe && <span className="ex-tag">You</span>}
-                        {isBusiness ? (
-                          <span className="ex-tag"><Briefcase className="w-3 h-3" /> Business</span>
-                        ) : isPrivate ? (
-                          <span className="ex-tag"><Lock className="w-3 h-3" /> Private</span>
-                        ) : null}
-                      </div>
-
-                      <div className="flex items-center gap-2 flex-wrap mt-0.5">
-                        <button type="button" onClick={() => onNavigateToUserProfile?.(user)} className="ex-handle cursor-pointer hover:underline">
-                          @{user.username}
-                        </button>
-                        {user.countryCode && <span className="ex-handle opacity-70 font-mono text-[11px]">{user.countryCode}</span>}
-                        {user.businessCategory && isBusiness && <span className="ex-handle">· {user.businessCategory}</span>}
-                      </div>
-
-                      <p className="ex-bio">{user.bio || 'Connecting on NOOB!'}</p>
-
-                      <div className="ex-stats">
-                        <span><strong>{compact(user.followersCount)}</strong>followers</span>
-                        <span><strong>{compact(user.followingCount)}</strong>following</span>
-                      </div>
+      {/* People: Facebook-style cards (cover, picture, numbers, Noob and dismiss) with an Instagram-style strip between them */}
+      {loadingUsers && usersList.length === 0 ? (
+        <UserRowsSkeleton rows={6} label="Finding people" />
+      ) : usersList.length === 0 && usersFailed ? (
+        <div className="ex-empty">
+          <Users className="w-10 h-10 mx-auto mb-2 opacity-50" />
+          <h3>Could not load people</h3>
+          <p className="text-sm mt-1">Check your connection and try again.</p>
+          <button onClick={() => { void loadUsers(searchQuery); }} className="ex-btn ex-primary mt-4 cursor-pointer">Try again</button>
+        </div>
+      ) : paginatedUsers.length === 0 ? (
+        <div className="ex-empty">
+          <Users className="w-10 h-10 mx-auto mb-2 opacity-50" />
+          <h3>{q ? 'No one found' : 'No one to suggest here'}</h3>
+          <p className="text-sm mt-1">{q ? 'Try another search word.' : 'Try another filter, or switch off Verified only.'}</p>
+        </div>
+      ) : (
+        <div className="ex-pgrid" data-testid="explore-people-grid">
+          {paginatedUsers.map((user, i) => {
+            const isPrivate = user.accountType === 'private';
+            const isBusiness = user.accountType === 'business' || user.isBusiness;
+            const compact = (n?: number) => Intl.NumberFormat('en', { notation: 'compact' }).format(n || 0);
+            return (
+              <React.Fragment key={user.id}>
+                <article className="ex-fb" style={{ animationDelay: `${(i % 8) * 40}ms` }} data-testid="explore-person-card">
+                  <div className="ex-fb-cover" style={coverBackground(user)} onClick={() => onNavigateToUserProfile?.(user)} />
+                  <button type="button" className="ex-fb-x" onClick={() => setDismissed((d) => new Set(d).add(user.id))} aria-label={`Remove @${user.username} from suggestions`}><X className="w-3.5 h-3.5" /></button>
+                  <button type="button" className="ex-fb-av" onClick={() => onNavigateToUserProfile?.(user)} aria-label={`Open @${user.username}`}>
+                    <img loading="lazy" decoding="async" src={user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80'} alt="" referrerPolicy="no-referrer" />
+                    {isUserOnline(user.id) && <span className="ex-online" />}
+                  </button>
+                  <div className="ex-fb-body">
+                    <div className="ex-fb-name"><b className="truncate" onClick={() => onNavigateToUserProfile?.(user)}>{user.displayName || user.username}</b>{user.isVerified && <VerifiedBadge size="sm" />}</div>
+                    <span className="ex-fb-handle block truncate">@{user.username}</span>
+                    <p className="ex-fb-bio">{user.bio || 'Connecting on NOOB!'}</p>
+                    <div className="ex-fb-meta">
+                      <span><b>{compact(user.followersCount)}</b> followers</span>
+                      {isBusiness ? <span className="ex-tag"><Briefcase className="w-3 h-3" /> Business</span> : isPrivate ? <span className="ex-tag"><Lock className="w-3 h-3" /> Private</span> : null}
+                    </div>
+                    <div className="ex-fb-actions">
+                      <button type="button" className={`ex-btn flex-1 justify-center ${user.isFollowing || user.isFollowRequested ? 'ex-quiet' : 'ex-primary'}`} style={{ height: 36 }} onClick={() => handleToggleFollow(user.id)} disabled={followLoadingId === user.id}>
+                        {user.isFollowing ? <><UserCheck className="w-4 h-4" /> Noobed</> : user.isFollowRequested ? <><Clock className="w-4 h-4" /> Requested</> : isPrivate ? <><Lock className="w-4 h-4" /> Request</> : <><UserPlus className="w-4 h-4" /> Noob</>}
+                      </button>
+                      {onStartChat && <button type="button" className="ex-icon-btn" style={{ width: 36, height: 36, borderRadius: 12 }} onClick={() => onStartChat(user)} aria-label={`Message @${user.username}`}><MessageSquare className="w-4 h-4" /></button>}
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          )}
+                </article>
+                {!q && i === 7 && <div className="ex-pgrid-wide"><ExplorePeopleStrip key={`p-${peopleSeed}`} title="Popular right now" users={suggestPeople(usersList, currentUser?.id, 0, true)} onOpen={(u) => onNavigateToUserProfile?.(u)} onFollow={handleToggleFollow} busyId={followLoadingId} /></div>}
+              </React.Fragment>
+            );
+          })}
         </div>
       )}
 
-      {/* ================= TAB 2: SUGGESTED FOR YOU (a Facebook-style feed of cards with Instagram-style strips of people and reels between them; shuffled each time) ================= */}
-      {activeTab === 'suggested' && (
-        <div className="space-y-4" data-testid="explore-suggested">
-          <div className="ex-sug-head">
-            <h2>Suggested for you</h2>
-            <button type="button" onClick={reshuffle} className={`ex-shuffle${shuffleSpin ? ' is-spin' : ''}`} aria-label="Shuffle suggestions" data-testid="explore-shuffle"><Shuffle className="w-4 h-4" /> Shuffle</button>
-          </div>
-          <div className="ex-chips">
-            {CATEGORIES.map((cat) => (
-              <button key={cat} onClick={() => { setSelectedCategory(cat); setVisibleCount(ITEMS_PER_PAGE); }} className={`ex-chip cursor-pointer ${selectedCategory === cat ? 'ex-on' : ''}`}>{cat}</button>
+      {/* Searching also finds posts and reels, as plain rows (no pictures) */}
+      {q && filteredPosts.length > 0 && (
+        <section className="ex-strip" data-testid="explore-post-results">
+          <h3 className="ex-strip-title">Posts</h3>
+          <div className="ex-rows">
+            {filteredPosts.slice(0, 12).map((post) => (
+              <button key={post.id} type="button" className="ex-row" onClick={() => onSelectPost(post)}>
+                <img loading="lazy" decoding="async" className="ex-row-av" src={post.userAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80'} alt="" referrerPolicy="no-referrer" />
+                <span className="ex-row-main"><b className="block truncate">{post.displayName || post.username}{post.isVerified ? ' ✔' : ''}</b><span className="ex-row-cap">{post.caption || 'Photo post'}</span></span>
+                <span className="ex-row-n"><Heart className="w-3.5 h-3.5" /> {Intl.NumberFormat('en', { notation: 'compact' }).format(post.likesCount || 0)}</span>
+              </button>
             ))}
           </div>
-
-          {paginatedPosts.length === 0 ? (
-            <div className="ex-empty">
-              <Sparkles className="w-10 h-10 mx-auto mb-2 opacity-50" />
-              <h3>Nothing here yet</h3>
-              <p className="text-sm mt-1">Try another topic or search word.</p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {paginatedPosts.map((post, i) => {
-                const slide = post.slides?.[0];
-                const person = post.userId !== currentUser?.id ? usersList.find((u) => u.id === post.userId) : undefined;
-                const compact = (n?: number) => Intl.NumberFormat('en', { notation: 'compact' }).format(n || 0);
-                return (
-                  <React.Fragment key={post.id}>
-                    <article className="ex-card" style={{ animationDelay: `${Math.min(i % 6, 5) * 40}ms` }} data-testid="explore-card">
-                      <div className="ex-card-top">
-                        <button type="button" className="ex-card-av" onClick={() => onNavigateToUserProfile?.(person ?? ({ id: post.userId, username: post.username, displayName: post.displayName || post.username, avatar: post.userAvatar } as unknown as User))} aria-label={`Open @${post.username}`}>
-                          <img loading="lazy" decoding="async" src={post.userAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80'} alt="" referrerPolicy="no-referrer" />
-                        </button>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1 min-w-0"><b className="ex-card-name truncate">{post.displayName || post.username}</b>{post.isVerified && <VerifiedBadge size="sm" />}</div>
-                          <span className="ex-card-sub block truncate">@{post.username}{post.category ? ` · ${post.category}` : ''}</span>
-                        </div>
-                        {person && !person.isFollowing && !person.isFollowRequested && (
-                          <button type="button" className="ex-btn ex-primary" style={{ height: 32, fontSize: 12.5 }} onClick={() => handleToggleFollow(person.id)} disabled={followLoadingId === person.id}>Noob</button>
-                        )}
-                      </div>
-                      {post.caption ? <p className="ex-card-cap">{post.caption}</p> : null}
-                      {slide?.mediaUrl && (
-                        <div className="ex-card-media" onClick={() => onSelectPost(post)}>
-                          <PostThumbnailMedia src={slide.mediaUrl} filter={slide.filter} mediaType={slide.mediaType} alt={post.caption} className="w-full h-full object-cover" />
-                          {(post.slides?.length || 0) > 1 ? <span className="ex-badge" aria-label="Several pictures"><Layers className="w-3.5 h-3.5" /></span> : slide.mediaType === 'video' ? <span className="ex-badge" aria-label="Video"><Play className="w-3.5 h-3.5 fill-white" /></span> : null}
-                        </div>
-                      )}
-                      <div className="ex-card-foot" onClick={() => onSelectPost(post)}>
-                        <span><Heart className="w-4 h-4" /> {compact(post.likesCount)}</span>
-                        <span><MessageCircle className="w-4 h-4" /> {compact(post.commentsCount)}</span>
-                        <span className="ml-auto ex-card-open">Open</span>
-                      </div>
-                    </article>
-
-                    {i === 1 && <ExplorePeopleStrip key={`p1-${peopleSeed}`} title="People you may know" users={suggestPeople(usersList, currentUser?.id, 0)} onOpen={(u) => onNavigateToUserProfile?.(u)} onFollow={handleToggleFollow} busyId={followLoadingId} />}
-                    {i === 4 && <ExploreReelStrip title="Reels for you" reels={filteredReels.slice(0, 10)} onOpen={onSelectReel} />}
-                    {i === 9 && <ExplorePeopleStrip key={`p2-${peopleSeed}`} title="Popular right now" users={suggestPeople(usersList, currentUser?.id, 1, true)} onOpen={(u) => onNavigateToUserProfile?.(u)} onFollow={handleToggleFollow} busyId={followLoadingId} />}
-                    {i === 14 && <ExploreReelStrip title="More reels" reels={filteredReels.slice(10, 20)} onOpen={onSelectReel} />}
-                  </React.Fragment>
-                );
-              })}
-            </div>
-          )}
-        </div>
+        </section>
       )}
-
-      {/* ================= TAB 3: REELS ================= */}
-      {activeTab === 'reels' && (
-        paginatedReels.length === 0 ? (
-          <div className="ex-empty">
-            <Film className="w-10 h-10 mx-auto mb-2 opacity-50" />
-            <h3>No reels found</h3>
-            <p className="text-sm mt-1">Try another search word.</p>
-          </div>
-        ) : (
-          <div className="ex-reels">
-            {paginatedReels.map((reel) => (
-              <div key={reel.id} onClick={() => onSelectReel(reel)} className="ex-reel">
-                {reel.thumbnailUrl ? (
-                  <img loading="lazy" decoding="async" src={reel.thumbnailUrl} alt={reel.caption} className="w-full h-full object-cover" />
-                ) : (
-                  // Older reels uploaded before thumbnails were captured on publish have no thumbnailUrl at all: the video's own first frame is still the ACTUAL reel.
-                  <LazyVideo src={reel.videoUrl} muted playsInline className="w-full h-full object-cover" />
-                )}
-                <span className="ex-views"><Play className="w-3 h-3 fill-white" /> {Intl.NumberFormat('en', { notation: 'compact' }).format(reel.viewsCount || 0)}</span>
-                <div className="ex-by">
-                  {reel.userAvatar && <img src={reel.userAvatar} alt="" className="w-6 h-6 rounded-full object-cover shrink-0" referrerPolicy="no-referrer" />}
-                  <span>@{reel.username}</span>
-                </div>
-              </div>
+      {q && filteredReels.length > 0 && (
+        <section className="ex-strip" data-testid="explore-reel-results">
+          <h3 className="ex-strip-title">Reels</h3>
+          <div className="ex-rows">
+            {filteredReels.slice(0, 10).map((reel) => (
+              <button key={reel.id} type="button" className="ex-row" onClick={() => onSelectReel(reel)}>
+                <span className="ex-row-av ex-row-play"><Play className="w-4 h-4 fill-white" /></span>
+                <span className="ex-row-main"><b className="block truncate">@{reel.username}</b><span className="ex-row-cap">{reel.caption || 'Reel'}</span></span>
+                <span className="ex-row-n"><Play className="w-3 h-3" /> {Intl.NumberFormat('en', { notation: 'compact' }).format(reel.viewsCount || 0)}</span>
+              </button>
             ))}
           </div>
-        )
+        </section>
       )}
 
       {/* Infinite Scroll Load More Sentinel */}

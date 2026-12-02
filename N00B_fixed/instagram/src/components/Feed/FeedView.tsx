@@ -55,7 +55,7 @@ import { captureScroll, restoreScroll, usePageHidden, LAYERS_BACK_EVENT, LAYERS_
 import { markMenuEntry, currentMenuEntry, scrollToMenuEntry } from '../../utils/menuReturn';
 import { useNoobDrawOpen } from '../Draw/drawStore';
 import { Zap, MessageCircleQuestion, Smile, BarChart3 } from 'lucide-react';
-import { Search as SearchIcon, ArrowUp } from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 import { FUN_FEATURES, type FunFeature, type FunLocation } from '../../utils/funRoutes';
 import { preloadNoobDraw } from '../Draw/NoobDrawHost';
 import { Post, Reel, Story, User, AppNotification } from '../../types';
@@ -152,7 +152,7 @@ interface FeedViewProps {
   // The Fun pages of the three-line menu (This or That, Ask Me Anything, Mood Status, Public Polls): they open on top of this page.
   onOpenFunPage?: (loc: FunLocation) => void;
   // The pages that do not fit on the bottom bar (the Videos feed and Music) open from the menu here.
-  onOpenTab?: (tab: 'videos' | 'music' | 'explore') => void;   // Music has its own button at the top of this page, so the menu lists only Videos
+  onOpenTab?: (tab: 'videos' | 'music') => void;   // Music has its own button at the top of this page, so the menu lists only Videos
   musicHidden?: boolean;
   onToggleFollowUser?: (userId: string) => Promise<{ success: boolean; isFollowing: boolean; isFollowRequested?: boolean } | void>;
   // Admin Control Panel → Platform switches (both open unless switched off)
@@ -316,13 +316,10 @@ export const FeedView: React.FC<FeedViewProps> = ({
   // the Filters sheet next to the topic pills (utils/homeFilter.ts): kept on this phone, so it is still there the next time Home opens
   const [homeFilter, setHomeFilter] = useState<HomeFilter>(() => { try { return readFilter(JSON.parse(localStorage.getItem('noob_home_filter_v1') || 'null')); } catch { return EMPTY_FILTER; } });
   const [showFilter, setShowFilter] = useState(false);
-  // Zomato-style details: the search hint rotates, and a "Back to top" pill shows after a long scroll
-  const SEARCH_HINTS = ['people', 'reels', '#hashtags', 'music', 'videos', 'friends'];
-  const [hintIdx, setHintIdx] = useState(0);
+  // Zomato-style details: a "Back to top" pill shows after a long scroll
   const [showTop, setShowTop] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [headerHidden, setHeaderHidden] = useState(false);
-  useEffect(() => { const t = window.setInterval(() => setHintIdx((i) => (i + 1) % 6), 2600); return () => window.clearInterval(t); }, []);
   useEffect(() => {
     let lastY = window.scrollY || 0;
     const onScroll = () => {
@@ -994,13 +991,6 @@ export const FeedView: React.FC<FeedViewProps> = ({
             </button>
           </div>
         </div>
-      )}
-
-      {onOpenTab && (
-        <button type="button" className="hs-search" onClick={() => onOpenTab('explore')} data-testid="home-search-bar" aria-label="Search NOOB">
-          <SearchIcon size={18} strokeWidth={2.3} />
-          <span className="hs-hint">Search <span key={hintIdx} className="hs-word">&ldquo;{SEARCH_HINTS[hintIdx]}&rdquo;</span></span>
-        </button>
       )}
 
       {/* An ad at the top of Home (NOOB Ads), when one is running here */}

@@ -1814,12 +1814,12 @@ export const ChatView: React.FC<ChatViewProps> = ({
     const light = document.documentElement.getAttribute('data-theme') === 'light';
     forceStripColour(stripOn ? (mobileView === 'chat' ? (light ? '#ffffff' : '#000000') : headColour) : null);   // an open chat: black (white in light); the Messages list keeps its green
   }, [mobileView, stripOn, headColour]);
-  // Light theme on a phone: the Messages list has a coloured top (the colour the person chose), but the phone washes the area behind the clock with the colour of the PAGE behind it (white in Light),
-  // which turned the top grey. While the coloured top is on screen, the page colour behind it is that same colour; everywhere else it goes back to the theme's own.
+  // On a phone (Light and Dark): the Messages list has a coloured top (the colour the person chose), but the phone washes the area behind the clock with the colour of the PAGE behind it (white in Light,
+  // dark in Dark), which turned the top grey / dark. While the coloured top is on screen, the page colour behind it is that same colour; everywhere else it goes back to the theme's own.
   useLayoutEffect(() => {
     const root = document.documentElement;
-    const light = root.getAttribute('data-theme') === 'light';
-    const on = stripOn && mobileView !== 'chat' && light && root.classList.contains('phone-edge');
+    // Light AND Dark: in Dark mode the page colour behind the clock was left dark, so the phone put a dark shade over the top of the coloured header. Now both modes show the header's own colour there.
+    const on = stripOn && mobileView !== 'chat' && root.classList.contains('phone-edge');
     if (on) {
       root.style.setProperty('background-color', headColour, 'important');
       document.body.style.setProperty('background-color', headColour, 'important');

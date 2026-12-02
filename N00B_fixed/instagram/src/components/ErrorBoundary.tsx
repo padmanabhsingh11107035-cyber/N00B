@@ -4,6 +4,7 @@ import { LoginBigDoodles } from './Auth/LoginBigDoodles';
 import { NoobWordmark } from './Common/NoobWordmark';
 import { reportError } from '../utils/errorReporter';
 import { hardReload } from '../utils/reloadApp';
+import { scheduleStaleChunkReload } from '../utils/staleChunk';
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
@@ -38,18 +39,16 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
     console.error('Uncaught render error:', error, info.componentStack);
     reportError('boundary', error);
     // A page that is out of date after an update asks for files that no longer exist ("Failed to fetch dynamically imported module"): that is not a bug to show as "Something went wrong",
-    // loading the new version fixes it. Reloaded once a minute at most, so it can never loop.
+    // loading the new version fixes it. Up to 4 tries with growing waits (utils/staleChunk.ts), so it can never loop.
     try {
       const text = error instanceof Error ? `${error.name} ${error.message}` : String(error);
       if (/dynamically imported module|importing a module script failed|not a valid javascript mime type|loading chunk|chunkloaderror|error loading dynamically/i.test(text)) {
-        const last = Number(sessionStorage.getItem('noob_chunk_reload') || '0');
-        if (Date.now() - last > 60000) {
-          sessionStorage.setItem('noob_chunk_reload', String(Date.now()));
+        {
           // the phone may have kept the site's home page as its copy of that script ("'text/html' is not a valid JavaScript MIME type ... '<address>'"): ask for the script again, bypassing the saved copy
           const m = /(https?:\/\/[^\s'"]+\/assets\/[^\s'"]+\.(?:js|css))/.exec(text);
           if (m && m[1].startsWith(window.location.origin)) {
-            void fetch(m[1], { cache: 'reload' }).catch(() => undefined).then(() => hardReload());
-          } else hardReload();
+            void fetch(m[1], { cache: 'reload' }).catch(() => undefined).then(() => { scheduleStaleChunkReload(hardReload); });
+          } else scheduleStaleChunkReload(hardReload);
         }
       }
     } catch { /* the page below offers the reload button */ }

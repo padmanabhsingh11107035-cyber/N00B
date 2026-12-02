@@ -27,5 +27,7 @@ check(updCss.includes('position: fixed; inset: 0') && updCss.includes('#F8CB46')
 const mcss = read('src/components/Chat/messagesList.css');
 check(ml.includes('data-testid="messages-wordmark"') && mcss.includes('noob-wordmark-mask.png') && mcss.includes('background-color: var(--head-ink') && fs.existsSync('public/brand/noob-wordmark-mask.png'), 'the Chat page title is the real NOOB logo letters with no box, black or white to suit the header colour');
 check(!ml.includes('shrink-0 mb-[-5px] h-6 min-w-[26px]') && mcss.includes('@supports (-webkit-touch-callout: none) { html.phone-edge .msg-page .msg-head { padding-top: calc(var(--msg-sat) + 26px)'), 'the chat count badge is gone; on iPhone only, the title and the three dots sit lower (out of the blurred strip)');
+const sc = read('src/utils/staleChunk.ts'), eb = read('src/components/ErrorBoundary.tsx'), lt = read('src/utils/lazyTab.tsx');
+check(sc.includes('const WAITS = [0, 4000, 10000, 20000]') && eb.includes('scheduleStaleChunkReload(hardReload)') && lt.includes('scheduleStaleChunkReload(hardReload)'), 'a missing page file after an update: the app reloads itself up to 4 times with growing waits (shared by the crash screen and the lazy pages), not once a minute');
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

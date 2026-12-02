@@ -1,5 +1,6 @@
 import React from 'react';
 import { hardReload } from './reloadApp.ts';
+import { scheduleStaleChunkReload } from './staleChunk.ts';
 
 // A page that is downloaded when first needed (smaller first load), but can also be fetched ahead of time.
 //
@@ -9,15 +10,9 @@ import { hardReload } from './reloadApp.ts';
 // A page's file can be gone: an app that has been open since before a new version was published asks for a file with the OLD name, which the server no longer has.
 // The only cure is the new version, so the app is reloaded - at most once a minute (never a loop), and never while the phone is offline (a reload would only show
 // the browser's "no internet" page).
-const RELOAD_KEY = 'noob.chunkReloadAt';
+// (several tries with growing waits, shared with the crash screen: utils/staleChunk.ts)
 function reloadForNewVersion(): void {
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-  try {
-    const last = Number(sessionStorage.getItem(RELOAD_KEY) || 0);
-    if (Date.now() - last < 60_000) return;
-    sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
-  } catch { /* no storage: one reload is still fine */ }
-  hardReload();
+  scheduleStaleChunkReload(hardReload);
 }
 
 export function lazyTab<C extends React.ComponentType<any>>(load: () => Promise<C>): { View: C; preload: () => Promise<unknown> } {

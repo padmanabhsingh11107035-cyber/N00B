@@ -68,7 +68,8 @@ const app2 = read('src/App.tsx');
 check(/const handleNavigateToUserProfile = \(user: User, isUpdate = false\) => \{\s*[\s\S]{0,200}if \(isUpdate\) \{\s*pageLayers\.update\(\{ id: 'p:' \+ user\.id, kind: 'profile', user \}\);\s*return;/.test(app2), 'the quiet update changes only that profile (not the page, not the scroll)');
 check(/<React\.Suspense fallback=\{<ProfileSkeleton user=\{viewing \|\| currentUser\} \/>\}><ProfileView/.test(app2) && /const ProfileSkeleton: React\.FC/.test(app2), 'while the profile page arrives, the person is shown (picture, name, @handle), never an empty black screen');
 const lazy = read('src/utils/lazyTab.tsx');
-check(/Date\.now\(\) - last < 60_000/.test(lazy) && /navigator\.onLine === false/.test(lazy) && /reloadForNewVersion\(\); throw e;/.test(lazy), 'a page file that no longer exists (an old copy of the app) gets the new version once - never a loop, never while offline');
+const staleChunk = fs.readFileSync('src/utils/staleChunk.ts', 'utf8');
+check(/scheduleStaleChunkReload\(hardReload\)/.test(lazy) && /reloadForNewVersion\(\); throw e;/.test(lazy) && /navigator\.onLine === false/.test(staleChunk) && /if \(n >= WAITS\.length\) return false;/.test(staleChunk), 'a page file that no longer exists (an old copy of the app) gets the new version a few times with growing waits - never a loop, never while offline');
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

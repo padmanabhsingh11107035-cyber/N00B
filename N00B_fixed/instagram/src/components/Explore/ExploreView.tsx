@@ -80,6 +80,54 @@ interface ExploreViewProps {
 const CATEGORIES = ['All', 'Humor', 'Gaming', 'Music', 'Art & Design', 'Vibes', 'Tech', 'Lifestyle'];
 const ITEMS_PER_PAGE = 6;
 
+const shuffleArr = <T,>(arr: T[]): T[] => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/** people the viewer does not follow yet (never themselves), in the list's own (already shuffled) order; `second` = the other half, ordered by followers */
+const suggestPeople = (all: User[], meId: string | undefined, page: number, byFollowers = false): User[] => {
+  const pool = all.filter((u) => u.id !== meId && !u.isFollowing && !u.isFollowRequested);
+  const ordered = byFollowers ? pool.slice().sort((a, b) => (b.followersCount || 0) - (a.followersCount || 0)) : pool;
+  return ordered.slice(page * 10, page * 10 + 10);
+};
+
+const ExplorePeopleStrip: React.FC<{ title: string; users: User[]; onOpen: (u: User) => void; onFollow: (id: string) => void; busyId: string | null | undefined }> = ({ title, users, onOpen, onFollow, busyId }) => {
+  if (users.length === 0) return null;
+  return (
+    <section className="ex-strip" data-testid="explore-people-strip">
+      <h3 className="ex-strip-title">{title}</h3>
+      <div className="ex-strip-row no-scrollbar">
+        {users.map((u) => (
+          <div key={u.id} className="ex-pcard">
+            <div className="ex-pcard-cover" style={coverBackground(u)} onClick={() => onOpen(u)} />
+            <button type="button" className="ex-pcard-av" onClick={() => onOpen(u)} aria-label={`Open @${u.username}`}><img loading="lazy" decoding="async" src={u.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80'} alt="" referrerPolicy="no-referrer" /></button>
+            <b className="ex-pcard-name truncate" onClick={() => onOpen(u)}>{u.displayName || u.username}</b>
+            <span className="ex-pcard-sub block truncate">@{u.username}</span>
+            <span className="ex-pcard-sub">{Intl.NumberFormat('en', { notation: 'compact' }).format(u.followersCount || 0)} followers</span>
+            <button type="button" className="ex-btn ex-primary w-full justify-center" style={{ height: 34, fontSize: 13 }} onClick={() => onFollow(u.id)} disabled={busyId === u.id}>{u.accountType === 'private' ? 'Request' : 'Noob'}</button>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+const ExploreReelStrip: React.FC<{ title: string; reels: Reel[]; onOpen: (r: Reel) => void }> = ({ title, reels, onOpen }) => {
+  if (reels.length === 0) return null;
+  return (
+    <section className="ex-strip" data-testid="explore-reel-strip">
+      <h3 className="ex-strip-title">{title}</h3>
+      <div className="ex-strip-row no-scrollbar">
+        {reels.map((reel) => (
+          <div key={reel.id} className="ex-rcard" onClick={() => onOpen(reel)}>
+            {reel.thumbnailUrl ? <img loading="lazy" decoding="async" src={reel.thumbnailUrl} alt="" className="w-full h-full object-cover" /> : <LazyVideo src={reel.videoUrl} muted playsInline className="w-full h-full object-cover" />}
+            <span className="ex-views"><Play className="w-3 h-3 fill-white" /> {Intl.NumberFormat('en', { notation: 'compact' }).format(reel.viewsCount || 0)}</span>
+            <div className="ex-by">{reel.userAvatar && <img src={reel.userAvatar} alt="" className="w-6 h-6 rounded-full object-cover shrink-0" referrerPolicy="no-referrer" />}<span>@{reel.username}</span></div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+};
+
 export const ExploreView: React.FC<ExploreViewProps> = ({
   currentUser,
   posts,
@@ -95,7 +143,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   initialSearchQuery,
   onInitialSearchQueryHandled
 }) => {
-  const [activeTab, setActiveTab] = useState<'users' | 'posts' | 'reels'>('users');
+  const [activeTab, setActiveTab] = useState<'suggested' | 'users' | 'reels'>('suggested');
   const [onlinePresence, setOnlinePresence] = useState<Record<string, PresenceEntry[]>>({});
   useEffect(() => subscribeToOnlinePresence(setOnlinePresence), []);
   const isUserOnline = (userId: string) => !!onlinePresence[userId]?.length;
@@ -112,7 +160,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   useEffect(() => {
     if (!initialSearchQuery) return;
     setSearchQuery(initialSearchQuery);
-    setActiveTab('posts');
+    setActiveTab('suggested');
     onInitialSearchQueryHandled?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialSearchQuery]);
@@ -188,17 +236,34 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const loadMoreSentinelRef = useRef<HTMLDivElement | null>(null);
 
   // Explore keeps the order it was opened with (only the Home page refreshes (pull down there): no other page has a refresh button, a pull-down refresh or a timer that reloads it).
-  const [shuffledPosts, setShuffledPosts] = useState<Post[]>(posts);
-  const [shuffledReels, setShuffledReels] = useState<Reel[]>(reels);
+  // "Suggested for you" is shuffled every time Explore is opened (and by the shuffle button). New posts that arrive later join at the end, so the list never jumps under a finger.
+  const [shuffledPosts, setShuffledPosts] = useState<Post[]>(() => shuffleArr(posts));
+  const [shuffledReels, setShuffledReels] = useState<Reel[]>(() => shuffleArr(reels));
+  const [peopleSeed, setPeopleSeed] = useState(0);
+  const [shuffleSpin, setShuffleSpin] = useState(false);
 
-  // Sync shuffled items when props update
+  // Sync shuffled items when props update (same order, fresh counts; new ones at the end)
   useEffect(() => {
-    setShuffledPosts(posts);
+    setShuffledPosts((prev) => {
+      const byId = new Map(posts.map((p) => [p.id, p] as const));
+      const kept = prev.filter((p) => byId.has(p.id)).map((p) => byId.get(p.id)!);
+      const seen = new Set(kept.map((p) => p.id));
+      return [...kept, ...shuffleArr(posts.filter((p) => !seen.has(p.id)))];
+    });
   }, [posts]);
 
   useEffect(() => {
-    setShuffledReels(reels);
+    setShuffledReels((prev) => {
+      const byId = new Map(reels.map((r) => [r.id, r] as const));
+      const kept = prev.filter((r) => byId.has(r.id)).map((r) => byId.get(r.id)!);
+      const seen = new Set(kept.map((r) => r.id));
+      return [...kept, ...shuffleArr(reels.filter((r) => !seen.has(r.id)))];
+    });
   }, [reels]);
+  const reshuffle = (): void => {
+    setShuffledPosts((p) => shuffleArr(p)); setShuffledReels((r) => shuffleArr(r)); setPeopleSeed((n) => n + 1); setVisibleCount(ITEMS_PER_PAGE);
+    setShuffleSpin(true); window.setTimeout(() => setShuffleSpin(false), 600);
+  };
 
   // Load the registered people (without NOOB's own AI account). Only the newest request may change the screen; a failure never shows "nobody is here" - it keeps what is
   // on screen, or offers Retry when there is nothing yet.
@@ -311,7 +376,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const totalItemsCount =
     activeTab === 'users'
       ? usersList.length
-      : activeTab === 'posts'
+      : activeTab === 'suggested'
       ? filteredPosts.length
       : filteredReels.length;
 
@@ -469,7 +534,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       <div data-testid="explore-tabs">
         <div className="ex-seg w-full" role="tablist">
           {([
-            { id: 'posts', label: 'Posts', Icon: Layers },
+            { id: 'suggested', label: 'Suggested', Icon: Sparkles },
             { id: 'users', label: 'People', Icon: Users },
             { id: 'reels', label: 'Reels', Icon: Film }
           ] as const).map(({ id, label, Icon }) => (
@@ -611,21 +676,16 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         </div>
       )}
 
-      {/* ================= TAB 2: POSTS ================= */}
-      {activeTab === 'posts' && (
-        <div className="space-y-4">
+      {/* ================= TAB 2: SUGGESTED FOR YOU (a Facebook-style feed of cards with Instagram-style strips of people and reels between them; shuffled each time) ================= */}
+      {activeTab === 'suggested' && (
+        <div className="space-y-4" data-testid="explore-suggested">
+          <div className="ex-sug-head">
+            <h2>Suggested for you</h2>
+            <button type="button" onClick={reshuffle} className={`ex-shuffle${shuffleSpin ? ' is-spin' : ''}`} aria-label="Shuffle suggestions" data-testid="explore-shuffle"><Shuffle className="w-4 h-4" /> Shuffle</button>
+          </div>
           <div className="ex-chips">
             {CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => {
-                  setSelectedCategory(cat);
-                  setVisibleCount(ITEMS_PER_PAGE);
-                }}
-                className={`ex-chip cursor-pointer ${selectedCategory === cat ? 'ex-on' : ''}`}
-              >
-                {cat}
-              </button>
+              <button key={cat} onClick={() => { setSelectedCategory(cat); setVisibleCount(ITEMS_PER_PAGE); }} className={`ex-chip cursor-pointer ${selectedCategory === cat ? 'ex-on' : ''}`}>{cat}</button>
             ))}
           </div>
 
@@ -636,27 +696,47 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               <p className="text-sm mt-1">Try another topic or search word.</p>
             </div>
           ) : (
-            <div className="ex-mosaic">
-              {paginatedPosts.map((post, i) => (
-                <div key={post.id} onClick={() => onSelectPost(post)} className="ex-tile" data-big={i % 9 === 0 ? '1' : undefined}>
-                  <PostThumbnailMedia
-                    src={post.slides?.[0]?.mediaUrl}
-                    filter={post.slides?.[0]?.filter}
-                    mediaType={post.slides?.[0]?.mediaType}
-                    alt={post.caption}
-                    className="w-full h-full object-cover"
-                  />
-                  {(post.slides?.length || 0) > 1 ? (
-                    <span className="ex-badge" aria-label="Several pictures"><Layers className="w-3.5 h-3.5" /></span>
-                  ) : post.slides?.[0]?.mediaType === 'video' ? (
-                    <span className="ex-badge" aria-label="Video"><Play className="w-3.5 h-3.5 fill-white" /></span>
-                  ) : null}
-                  <div className="ex-over">
-                    <span className="flex items-center gap-1"><Heart className="w-4 h-4 fill-white" /> {post.likesCount}</span>
-                    <span className="flex items-center gap-1"><MessageCircle className="w-4 h-4 fill-white" /> {post.commentsCount}</span>
-                  </div>
-                </div>
-              ))}
+            <div className="space-y-4">
+              {paginatedPosts.map((post, i) => {
+                const slide = post.slides?.[0];
+                const person = post.userId !== currentUser?.id ? usersList.find((u) => u.id === post.userId) : undefined;
+                const compact = (n?: number) => Intl.NumberFormat('en', { notation: 'compact' }).format(n || 0);
+                return (
+                  <React.Fragment key={post.id}>
+                    <article className="ex-card" style={{ animationDelay: `${Math.min(i % 6, 5) * 40}ms` }} data-testid="explore-card">
+                      <div className="ex-card-top">
+                        <button type="button" className="ex-card-av" onClick={() => onNavigateToUserProfile?.(person ?? ({ id: post.userId, username: post.username, displayName: post.displayName || post.username, avatar: post.userAvatar } as unknown as User))} aria-label={`Open @${post.username}`}>
+                          <img loading="lazy" decoding="async" src={post.userAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80'} alt="" referrerPolicy="no-referrer" />
+                        </button>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1 min-w-0"><b className="ex-card-name truncate">{post.displayName || post.username}</b>{post.isVerified && <VerifiedBadge size="sm" />}</div>
+                          <span className="ex-card-sub block truncate">@{post.username}{post.category ? ` · ${post.category}` : ''}</span>
+                        </div>
+                        {person && !person.isFollowing && !person.isFollowRequested && (
+                          <button type="button" className="ex-btn ex-primary" style={{ height: 32, fontSize: 12.5 }} onClick={() => handleToggleFollow(person.id)} disabled={followLoadingId === person.id}>Noob</button>
+                        )}
+                      </div>
+                      {post.caption ? <p className="ex-card-cap">{post.caption}</p> : null}
+                      {slide?.mediaUrl && (
+                        <div className="ex-card-media" onClick={() => onSelectPost(post)}>
+                          <PostThumbnailMedia src={slide.mediaUrl} filter={slide.filter} mediaType={slide.mediaType} alt={post.caption} className="w-full h-full object-cover" />
+                          {(post.slides?.length || 0) > 1 ? <span className="ex-badge" aria-label="Several pictures"><Layers className="w-3.5 h-3.5" /></span> : slide.mediaType === 'video' ? <span className="ex-badge" aria-label="Video"><Play className="w-3.5 h-3.5 fill-white" /></span> : null}
+                        </div>
+                      )}
+                      <div className="ex-card-foot" onClick={() => onSelectPost(post)}>
+                        <span><Heart className="w-4 h-4" /> {compact(post.likesCount)}</span>
+                        <span><MessageCircle className="w-4 h-4" /> {compact(post.commentsCount)}</span>
+                        <span className="ml-auto ex-card-open">Open</span>
+                      </div>
+                    </article>
+
+                    {i === 1 && <ExplorePeopleStrip key={`p1-${peopleSeed}`} title="People you may know" users={suggestPeople(usersList, currentUser?.id, 0)} onOpen={(u) => onNavigateToUserProfile?.(u)} onFollow={handleToggleFollow} busyId={followLoadingId} />}
+                    {i === 4 && <ExploreReelStrip title="Reels for you" reels={filteredReels.slice(0, 10)} onOpen={onSelectReel} />}
+                    {i === 9 && <ExplorePeopleStrip key={`p2-${peopleSeed}`} title="Popular right now" users={suggestPeople(usersList, currentUser?.id, 1, true)} onOpen={(u) => onNavigateToUserProfile?.(u)} onFollow={handleToggleFollow} busyId={followLoadingId} />}
+                    {i === 14 && <ExploreReelStrip title="More reels" reels={filteredReels.slice(10, 20)} onOpen={onSelectReel} />}
+                  </React.Fragment>
+                );
+              })}
             </div>
           )}
         </div>

@@ -59,9 +59,9 @@
 .ex-reel img, .ex-reel video { transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
 .ex-reel:hover img, .ex-reel:hover video { transform: scale(1.04); }
 .ex-reel::after { content: ""; position: absolute; inset: auto 0 0 0; height: 45%; background: linear-gradient(to top, rgba(0, 0, 0, .72), transparent); pointer-events: none; }
-.ex-reel .ex-views { position: absolute; top: 10px; right: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px 4px 7px; border-radius: 9999px; background: rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font-size: 11.5px; font-weight: 800; }
-.ex-reel .ex-by { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 2; display: flex; align-items: center; gap: 8px; color: #fff; font-size: 13px; font-weight: 800; min-width: 0; }
-.ex-reel .ex-by span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-reel .ex-views, .ex-rcard .ex-views { position: absolute; top: 10px; right: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px 4px 7px; border-radius: 9999px; background: rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; font-size: 11.5px; font-weight: 800; }
+.ex-reel .ex-by, .ex-rcard .ex-by { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 2; display: flex; align-items: center; gap: 8px; color: #fff; font-size: 13px; font-weight: 800; min-width: 0; }
+.ex-reel .ex-by span, .ex-rcard .ex-by span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* a person: a cover in their own colours, the picture over its edge, then the details */
 .ex-user { position: relative; border-radius: 26px; overflow: hidden; background: var(--ex-card); border: 1px solid var(--ex-line); box-shadow: 0 20px 40px -30px rgba(0, 0, 0, .8); transition: transform .2s, box-shadow .2s; }
@@ -88,3 +88,35 @@
 .ex-contact { flex: none; width: 128px; padding: 14px 10px 12px; border-radius: 22px; background: var(--ex-card); border: 1px solid var(--ex-line); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
 .ex-empty { text-align: center; padding: 44px 20px; border-radius: 26px; background: var(--ex-surface); color: var(--ex-muted); }
 .ex-empty h3 { color: var(--ex-text); font-size: 16px; font-weight: 800; }
+
+/* Suggested for you: a Facebook-style feed of cards with Instagram-style strips of people and reels between them */
+.ex-sug-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ex-sug-head h2 { font-size: 19px; font-weight: 900; letter-spacing: -.02em; color: var(--ex-text); }
+.ex-shuffle { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px; background: var(--ex-surface); border: 1px solid var(--ex-line); color: var(--ex-text); font-size: 12.5px; font-weight: 700; }
+.ex-shuffle svg { transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); }
+.ex-shuffle.is-spin svg { transform: rotate(360deg); }
+.ex-card { background: var(--ex-card); border: 1px solid var(--ex-line); border-radius: 22px; overflow: hidden; animation: ex-rise .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes ex-rise { from { opacity: 0; transform: translateY(14px); } }
+.ex-card-top { display: flex; align-items: center; gap: 10px; padding: 12px 12px 8px; }
+.ex-card-av { width: 42px; height: 42px; flex: 0 0 auto; border-radius: 999px; padding: 2px; background: var(--ex-grad); }
+.ex-card-av img { width: 100%; height: 100%; border-radius: 999px; object-fit: cover; border: 2px solid var(--ex-card); display: block; }
+.ex-card-name { font-size: 14.5px; font-weight: 800; color: var(--ex-text); }
+.ex-card-sub { display: block; font-size: 12px; color: var(--ex-muted); }
+.ex-card-cap { padding: 0 14px 10px; font-size: 14px; line-height: 1.45; color: var(--ex-text); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.ex-card-media { position: relative; aspect-ratio: 4 / 5; max-height: 560px; background: var(--ex-surface); cursor: pointer; overflow: hidden; }
+.ex-card-media .ex-badge { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 999px; background: rgba(0, 0, 0, .55); color: #fff; }
+.ex-card-foot { display: flex; align-items: center; gap: 16px; padding: 11px 14px 13px; color: var(--ex-muted); font-size: 13px; font-weight: 700; cursor: pointer; }
+.ex-card-foot span { display: inline-flex; align-items: center; gap: 6px; }
+.ex-card-open { color: var(--ex-text); }
+.ex-strip { padding: 2px 0; }
+.ex-strip-title { font-size: 11.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--ex-muted); padding: 2px 4px 8px; }
+.ex-strip-row { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; }
+.ex-pcard { flex: 0 0 148px; scroll-snap-align: start; position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 10px 12px; border-radius: 20px; background: var(--ex-card); border: 1px solid var(--ex-line); overflow: hidden; text-align: center; }
+.ex-pcard-cover { align-self: stretch; height: 54px; margin: 0 -10px; cursor: pointer; }
+.ex-pcard-av { width: 60px; height: 60px; margin-top: -30px; border-radius: 999px; padding: 2px; background: var(--ex-card); position: relative; }
+.ex-pcard-av img { width: 100%; height: 100%; border-radius: 999px; object-fit: cover; display: block; }
+.ex-pcard-name { max-width: 100%; margin-top: 4px; font-size: 14px; font-weight: 800; color: var(--ex-text); cursor: pointer; }
+.ex-pcard-sub { max-width: 100%; font-size: 11.5px; color: var(--ex-muted); }
+.ex-pcard .ex-btn { margin-top: 8px; }
+.ex-rcard { flex: 0 0 132px; aspect-ratio: 9 / 16; scroll-snap-align: start; position: relative; border-radius: 18px; overflow: hidden; background: var(--ex-surface); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .ex-card { animation: none; } .ex-shuffle svg { transition: none; } }

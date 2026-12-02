@@ -10,5 +10,6 @@ check(sk.includes('UserRowsSkeleton') && sk.includes('PostGridSkeleton') && sk.i
 check(ex.includes('<UserRowsSkeleton rows={7}') && !ex.includes('Finding people...'), 'Explore shows people-shaped placeholders instead of a spinner');
 check(pv.includes('<PostGridSkeleton cells={9} />') && pv.includes('<PostCardSkeleton count={1} />'), 'Profile tabs show placeholders while loading');
 check(pl.includes('wasHidden') && pl.includes("el.animate([{ opacity: 0, transform: 'translateY(10px)' }") && pl.includes('prefers-reduced-motion'), 'coming back to a page fades and lifts its content in (not with reduced motion)');
+check(ex.includes("useState<'suggested' | 'users' | 'reels'>('suggested')") && ex.includes('Suggested for you') && ex.includes('data-testid="explore-shuffle"') && ex.includes('useState<Post[]>(() => shuffleArr(posts))') && ex.includes('ExplorePeopleStrip') && ex.includes('ExploreReelStrip') && !ex.includes('ex-mosaic') && !ex.includes('ex-tile'), 'Explore opens on "Suggested for you": a shuffled feed of cards with people and reel strips between them, no thumbnail mosaic');
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

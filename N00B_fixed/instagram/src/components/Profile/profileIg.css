@@ -72,3 +72,9 @@
    rules, so on an iPhone a drag on it bounced it vertically (the tabs jumped up and down under the finger). Vertical scrolling is shut off on them; a vertical drag goes to the page. */
 .pfx-tabs, .pfx-hl, .pfx [class*="overflow-x-auto"] { overflow-y: hidden !important; overscroll-behavior: contain; touch-action: pan-x pan-y; }
 .pfx-tabs { -webkit-overflow-scrolling: touch; }
+
+/* Same as the design: a wide, low cover (about 2.9 : 1), and the buttons only ever use the space to the right of the picture, so they can never cover it. */
+.pfx-cover > [data-testid="profile-cover"] { height: auto !important; aspect-ratio: 2.9 / 1; }
+.pfx-btnrow { width: calc(100% - 108px); box-sizing: border-box; overflow: hidden; }
+.pfx-btnrow > button, .pfx-btnrow > a { min-width: 0; flex: 1 1 0 !important; padding: 0 8px !important; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pfx-btnrow > button[data-testid="profile-avatars-button"], .pfx-btnrow > button[data-testid="profile-add-story"], .pfx-btnrow > button[aria-label="Share Profile"] { flex: 0 0 38px !important; width: 38px !important; }

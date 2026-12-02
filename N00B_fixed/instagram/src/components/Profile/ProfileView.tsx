@@ -978,15 +978,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             })()}
             <div className="pfx-handle-row flex flex-wrap items-center gap-1.5 min-w-0">
               <p className="text-sm text-zinc-400 truncate" translate="no" data-testid="profile-handle">@{targetUser.username}</p>
-              {isBusiness ? (
-                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-noob/20 text-noob font-bold border border-noob/30 flex items-center gap-1 whitespace-nowrap"><Briefcase className="w-3 h-3" /> Business</span>
-              ) : isPrivate ? (
+              {isPrivate ? (
                 <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 font-bold border border-purple-500/30 flex items-center gap-1 whitespace-nowrap"><Lock className="w-3 h-3" /> Private</span>
               ) : null}
             </div>
-            {isBusiness && (
-              <p className="mt-1.5 text-sm font-semibold text-zinc-300 truncate">{targetUser.businessCategory || 'Digital Creator'}</p>
-            )}
             {targetUser.pronouns && (
               <p className="mt-0.5 text-xs text-zinc-400 truncate">{targetUser.pronouns}</p>
             )}
@@ -1059,38 +1054,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </button>
         )}
 
-          {(targetUser.city || targetUser.countryCode) && (
-            <div className="flex flex-wrap items-center gap-2 text-sm">
-              {targetUser.city && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/50 px-3 py-1.5 text-zinc-200">
-                  <MapPin className="w-4 h-4 text-rose-400" />
-                  <span>{targetUser.city}</span>
-                </span>
-              )}
-              {targetUser.countryCode && (
-                <span className="rounded-full border border-white/10 bg-black/50 px-3 py-1.5 text-xs font-mono font-bold text-zinc-300">
-                  {targetUser.countryCode}
-                </span>
-              )}
-            </div>
-          )}
-
           {/* Social profiles: the apps' own icons as buttons (never the link itself); a button opens the link the person added */}
           <SocialLinkButtons links={targetUser.socialLinks} />
-
-          {/* Interests Tags */}
-          {targetUser.interests && targetUser.interests.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2">
-              {targetUser.interests.map((tag) => (
-                <span
-                  key={tag}
-                  className="text-xs font-bold px-3 py-1 rounded-full bg-black/50 text-zinc-200 border border-white/10"
-                >
-                  #{tag}
-                </span>
-              ))}
-            </div>
-          )}
 
           {/* Business Direct Contact: two equal buttons side by side */}
           {isBusiness && (targetUser.email || targetUser.mobileNumber) && (
@@ -1120,36 +1085,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           <div className="pfx-o7 mt-3">
             <ProfileMoodChip userId={targetUser.id} isOwnProfile={isOwnProfile} onOpenFunPage={onOpenFunPage} />
           </div>
-        )}
-
-        {/* Professional dashboard: a grey card under the bio (your own business account only) */}
-        {isOwnProfile && isBusiness && (
-          <button
-            type="button"
-            onClick={onOpenProfessionalDashboard}
-            data-testid="profile-dashboard-card"
-            className="pfx-o8 mt-3 w-full text-left rounded-xl bg-zinc-800/80 hover:bg-zinc-800 px-4 py-3 cursor-pointer transition-colors"
-          >
-            <span className="block text-base font-extrabold text-white">Professional dashboard</span>
-            <span className="block text-sm text-zinc-400">Live organic impressions, profile engagement &amp; growth</span>
-          </button>
-        )}
-
-        {/* Is this account public or private: a line right above Edit profile and Share profile (your own profile; a tap opens Settings and activity, where it can be changed) */}
-        {isOwnProfile && (
-          <button
-            type="button"
-            onClick={() => { setShowThreeDotsMenu(false); setShowSettingsHub(true); }}
-            data-testid="profile-account-type"
-            className="pfx-o9 mt-3 flex w-full items-center gap-3 rounded-xl border border-white/10 bg-black/50 px-4 py-2.5 text-left cursor-pointer active:bg-white/5 transition-colors"
-          >
-            {isPrivate ? <Lock className="w-4 h-4 shrink-0 text-purple-300" /> : isBusiness ? <Briefcase className="w-4 h-4 shrink-0 text-noob" /> : <GlobeIcon className="w-4 h-4 shrink-0 text-sky-300" />}
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-bold text-white">{isPrivate ? 'Private account' : isBusiness ? 'Business account' : 'Public account'}</span>
-              <span className="block text-xs text-zinc-400 truncate">{isPrivate ? 'Only people you approve can see your posts' : 'Anyone on NOOB can see your profile and posts'}</span>
-            </span>
-            <ChevronRight className="w-4 h-4 shrink-0 text-zinc-500" />
-          </button>
         )}
 
         {/* The buttons: two equal grey ones (Edit profile / Share profile), or Follow / Message / share on someone else's profile */}

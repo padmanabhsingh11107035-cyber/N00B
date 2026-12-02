@@ -1,3 +1,4 @@
+import { UserRowsSkeleton } from '../Common/Skeletons';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   Search,
@@ -493,10 +494,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       {activeTab === 'users' && (
         <div className="space-y-3">
           {loadingUsers ? (
-            <div className="ex-empty flex flex-col items-center gap-3">
-              <Loader2 className="w-8 h-8 animate-spin" />
-              <p className="text-sm">Finding people...</p>
-            </div>
+            <UserRowsSkeleton rows={7} label="Finding people" />
           ) : usersList.length === 0 && usersFailed ? (
             <div className="ex-empty">
               <Users className="w-10 h-10 mx-auto mb-2 opacity-50" />

@@ -94,3 +94,15 @@ button { transition: background-color .15s ease, color .15s ease, opacity .15s e
 
 /* a comments sheet is open: the page behind it does not scroll (YouTube-like); the list inside the sheet still does */
 html.cmt-lock, html.cmt-lock body { overflow: hidden !important; overscroll-behavior: none; }
+
+/* ---- Motion kit (2026-12-02): one springy press for everything tappable, shimmer instead of a grey pulse on every loading placeholder.
+   `scale` (not `transform`) so it adds to whatever transform a button already has (centred, rotated ...). */
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled):not([data-no-press]), [role="button"]:not([aria-disabled="true"]):not([data-no-press]) { transition: scale .22s cubic-bezier(.3, 1.6, .5, 1), background-color .15s ease, color .15s ease, opacity .15s ease, border-color .15s ease, transform .12s ease; }
+  button:not(:disabled):not([data-no-press]):active, [role="button"]:not([aria-disabled="true"]):not([data-no-press]):active { scale: .955; transition-duration: .08s; }
+  #floating-bottom-nav .nav-item:active { scale: 1; }
+  .animate-pulse, .sk { animation: nshimmer 1.5s ease-in-out infinite !important; background-image: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .09) 50%, transparent 70%); background-size: 250% 100%; background-repeat: no-repeat; }
+  :root[data-theme="light"] .animate-pulse, :root[data-theme="light"] .sk { background-image: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .7) 50%, transparent 70%); }
+  @keyframes nshimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+}
+.sk { background-color: rgba(128, 128, 140, .20); border-radius: 10px; }

@@ -260,9 +260,19 @@ export const KeepAliveTab: React.FC<{ hidden: boolean; children?: React.ReactNod
   const held = useRef<React.ReactNode>(children);
   if (!hidden) held.current = children;
   const paused = useRef<HTMLMediaElement[]>([]);
+  const wasHidden = useRef(false);
   useLayoutEffect(() => {
-    if (hidden) paused.current = pauseMedia(ref.current);
-    else { resumeMedia(paused.current); paused.current = []; }
+    if (hidden) { paused.current = pauseMedia(ref.current); wasHidden.current = true; }
+    else {
+      resumeMedia(paused.current); paused.current = [];
+      // coming back to a page (not the first showing): its content rises and fades in, so pages never just cut
+      if (wasHidden.current && ref.current && typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        for (const el of Array.from(ref.current.children)) {
+          if (el instanceof HTMLElement && typeof el.animate === 'function') el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        }
+      }
+      wasHidden.current = false;
+    }
   }, [hidden]);
   return (
     <PageHiddenScope hidden={hidden}>

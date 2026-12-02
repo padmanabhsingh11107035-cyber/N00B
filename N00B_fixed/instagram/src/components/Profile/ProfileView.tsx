@@ -143,6 +143,7 @@ import { LoadingPage } from '../Common/LoadingPages';
 import { importWithRetry } from '../../utils/lazyRetry';
 import { ErrorBoundary } from '../ErrorBoundary';
 import { LazyVideo } from '../Common/LazyVideo';
+import { PostGridSkeleton, PostCardSkeleton } from '../Common/Skeletons';
 import { openReportProblem } from '../Common/ReportProblemSheet';
 
 // Lazy-loaded: large, rarely-opened screens pulled out of the main bundle rather than loaded on
@@ -1324,7 +1325,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         {/* My anonymous posts (own profile only): the same list as the /my-anonymous page */}
         {activeTab === 'anonymous' && isOwnProfile && (
           <div className="pt-3 hm-thought" data-testid="profile-anonymous-tab">
-            <React.Suspense fallback={<p className="text-center text-sm text-zinc-500 py-10" role="status">Loading…</p>}>
+            <React.Suspense fallback={<PostCardSkeleton count={1} />}>
               <MyAnonymousList currentUser={currentUser} />
             </React.Suspense>
           </div>
@@ -1371,7 +1372,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         {activeTab === 'reposts' && (() => {
           const list = reposts && reposts.userId === targetUser.id ? reposts.list : null;
           const postList = (list || []).flatMap((e) => (e.kind === 'post' ? [e.post] : []));
-          if (!list) return <div className="py-16 text-center text-xs text-zinc-500">Loading…</div>;
+          if (!list) return <PostGridSkeleton cells={9} />;
           if (list.length === 0) return (
             <div className="text-center py-16 bg-zinc-950 rounded-3xl border border-zinc-800 space-y-2" data-testid="reposts-empty">
               <Repeat2 className="w-10 h-10 text-zinc-600 mx-auto" />

@@ -1,3 +1,4 @@
+import { FriendlyEmpty } from '../Common/FriendlyEmpty';
 import React, { useRef, useState } from 'react';
 import {
   ChevronLeft,
@@ -317,11 +318,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
             )}
 
             {filteredNotifications.length === 0 ? (
-              <div className="nt-empty">
-                <div className="nt-empty-ico"><Bell className="w-6 h-6" /></div>
-                <h4>No notifications here</h4>
-                <p>When someone follows you, accepts your request, or likes your post, you'll see it here instantly.</p>
-              </div>
+              <div className="nt-empty"><FriendlyEmpty kind="activity" title="You are all caught up" text="When someone follows you, accepts your request, or likes your post, you will see it here." /></div>
             ) : (
               groupedNotifications.map((group) => (
                 <section key={group.label + group.items[0].id} className="nt-group" data-testid="notif-group">

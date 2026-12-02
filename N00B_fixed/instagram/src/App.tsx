@@ -135,7 +135,7 @@ import { teamJoinRequested } from './utils/ourTeam';
 import { installLinkInterceptor } from './utils/inAppBrowser';
 import { sendLike } from './utils/likeSync';
 import { lazyTab } from './utils/lazyTab';
-import { usePageLayers, PageLayerSlot, KeepAliveTab, useTabScroll } from './utils/pageLayers';
+import { usePageLayers, PageLayerSlot, KeepAliveTab, useTabScroll, navDirection } from './utils/pageLayers';
 import { LogoLightbox } from './components/Common/LogoLightbox';
 import { MenuList, type MenuGroupSpec, type MenuItemSpec } from './components/Navigation/SideMenu';
 import { useMenuGroups, menuItemClick } from './utils/menuEntries';
@@ -1824,6 +1824,8 @@ export default function App() {
       // the tab you are already on: back to that page, exactly where you left it (the profile opened over it closes)
       pageLayers.clear({ restore: true });
     } else {
+      const order: NavTab[] = ['feed', 'explore', 'reels', 'videos', 'chat', 'games', 'music', 'profile'];
+      navDirection.value = order.indexOf(tab) >= order.indexOf(activeTab) ? 1 : -1;
       setActiveTab(tab);
     }
   };

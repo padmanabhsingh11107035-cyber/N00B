@@ -1,3 +1,5 @@
+import { Bounce } from '../Common/Bounce';
+import { FriendlyEmpty } from '../Common/FriendlyEmpty';
 import { UserRowsSkeleton } from '../Common/Skeletons';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
@@ -562,11 +564,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           <button onClick={() => { void loadUsers(searchQuery); }} className="ex-btn ex-primary mt-4 cursor-pointer">Try again</button>
         </div>
       ) : paginatedUsers.length === 0 ? (
-        <div className="ex-empty">
-          <Users className="w-10 h-10 mx-auto mb-2 opacity-50" />
-          <h3>{q ? 'No one found' : 'No one to suggest here'}</h3>
-          <p className="text-sm mt-1">{q ? 'Try another search word.' : 'Try another filter, or switch off Verified only.'}</p>
-        </div>
+        <FriendlyEmpty kind={q ? 'search' : 'people'} title={q ? 'No one found' : 'No one to suggest here'} text={q ? 'Try another search word.' : 'Try another filter, or switch off Verified only.'} action={q ? { label: 'Clear search', onClick: () => setSearchQuery('') } : (peopleFilter !== 'all' || verifiedOnly) ? { label: 'Show everyone', onClick: () => { setPeopleFilter('all'); setVerifiedOnly(false); } } : undefined} />
       ) : (
         <div className="ex-pgrid" data-testid="explore-people-grid">
           {paginatedUsers.map((user, i) => {
@@ -592,7 +590,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     </div>
                     <div className="ex-fb-actions">
                       <button type="button" className={`ex-btn flex-1 justify-center ${user.isFollowing || user.isFollowRequested ? 'ex-quiet' : 'ex-primary'}`} style={{ height: 36 }} onClick={() => handleToggleFollow(user.id)} disabled={followLoadingId === user.id}>
-                        {user.isFollowing ? <><UserCheck className="w-4 h-4" /> Noobed</> : user.isFollowRequested ? <><Clock className="w-4 h-4" /> Requested</> : isPrivate ? <><Lock className="w-4 h-4" /> Request</> : <><UserPlus className="w-4 h-4" /> Noob</>}
+                        <Bounce value={user.isFollowing ? 'f' : user.isFollowRequested ? 'r' : 'n'}>{user.isFollowing ? <><UserCheck className="w-4 h-4" /> Noobed</> : user.isFollowRequested ? <><Clock className="w-4 h-4" /> Requested</> : isPrivate ? <><Lock className="w-4 h-4" /> Request</> : <><UserPlus className="w-4 h-4" /> Noob</>}</Bounce>
                       </button>
                       {onStartChat && <button type="button" className="ex-icon-btn" style={{ width: 36, height: 36, borderRadius: 12 }} onClick={() => onStartChat(user)} aria-label={`Message @${user.username}`}><MessageSquare className="w-4 h-4" /></button>}
                     </div>

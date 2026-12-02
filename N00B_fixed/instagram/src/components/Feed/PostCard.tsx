@@ -1,3 +1,6 @@
+import { haptic } from '../../utils/haptics';
+import { RollingCount } from '../Common/RollingCount';
+import { Bounce } from '../Common/Bounce';
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { RepostButton } from '../Common/RepostButton';
 import { ReelFriendBubbles } from '../Reels/ReelFriendBubbles';
@@ -301,6 +304,7 @@ export const PostCard: React.FC<PostCardProps> = ({
       setLikeBurstKey((k) => k + 1);
     }
     setShowDoubleTapHeart(true);
+    haptic('success');
     confetti({ particleCount: 25, spread: 50, origin: { y: 0.6 } });
     setTimeout(() => {
       setShowDoubleTapHeart(false);
@@ -733,7 +737,7 @@ export const PostCard: React.FC<PostCardProps> = ({
         {/* Follow: a grey pill, only for people this person does not follow yet */}
         {showFollowPill && (
           <button type="button" onClick={() => void followFromPost()} disabled={followBusy} className={`hv-follow shrink-0 ml-auto ${unfollowArmed ? 'is-warn' : ''}`} data-testid="post-follow-pill">
-            {isFollowingAuthor ? (unfollowArmed ? 'Unnoob' : 'Noobed') : followRequested ? 'Requested' : 'Noob'}
+            <Bounce value={isFollowingAuthor ? (unfollowArmed ? 'u' : 'f') : followRequested ? 'r' : 'n'}>{isFollowingAuthor ? (unfollowArmed ? 'Unnoob' : '✓ Noobed') : followRequested ? 'Requested' : 'Noob'}</Bounce>
           </button>
         )}
         {/* Options Menu Toggle */}
@@ -1092,7 +1096,7 @@ export const PostCard: React.FC<PostCardProps> = ({
             <button
               id={`like-btn-${post.id}`}
               onClick={() => {
-                if (!post.isLiked) setLikeBurstKey((k) => k + 1);
+                if (!post.isLiked) { setLikeBurstKey((k) => k + 1); haptic('tap'); }
                 onToggleLike(post.id);
               }}
               className={`relative transition-transform active:scale-125 cursor-pointer ${
@@ -1100,8 +1104,8 @@ export const PostCard: React.FC<PostCardProps> = ({
               }`}
               title={post.isLiked ? 'Unlike' : 'Like'}
             >
-              <Heart className={`w-6 h-6 ${post.isLiked ? 'fill-current stroke-red-500' : 'stroke-current'}`} />
-              {!likeCountHidden && post.likesCount > 0 && <span className="hv-count">{formatCompactCount(post.likesCount)}</span>}
+              <Heart key={post.isLiked ? `on${likeBurstKey}` : 'off'} className={`w-6 h-6 ${post.isLiked ? 'fill-current stroke-red-500' : 'stroke-current'}${post.isLiked && likeBurstKey > 0 ? ' nz-heart-pop' : ''}`} />
+              {!likeCountHidden && post.likesCount > 0 && <span className="hv-count"><RollingCount value={post.likesCount} format={formatCompactCount} /></span>}
               <LikeReactionBurst emoji={reactionEmoji} burstKey={likeBurstKey} />
             </button>
 

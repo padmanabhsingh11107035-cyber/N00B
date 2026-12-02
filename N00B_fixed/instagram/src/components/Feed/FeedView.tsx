@@ -1,3 +1,5 @@
+import { NoobSpinner } from '../Common/NoobSpinner';
+import { FriendlyEmpty } from '../Common/FriendlyEmpty';
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { orderUnseenFirst, mergeIntoOrder, getSeenSet } from '../../utils/seenContent';
@@ -762,23 +764,9 @@ export const FeedView: React.FC<FeedViewProps> = ({
           opacity: pullDistance > 10 || isRefreshing ? 1 : 0
         }}
       >
-        <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-noob/40 text-white text-xs font-bold shadow-lg shadow-noob/10">
-          {isRefreshing ? (
-            <>
-              <Loader2 className="w-3.5 h-3.5 text-noob animate-spin" />
-              <span className="text-noob">Updating Feed...</span>
-            </>
-          ) : pullDistance > 55 ? (
-            <>
-              <RefreshCw className="w-3.5 h-3.5 text-noob animate-spin" />
-              <span className="text-noob">Release to refresh</span>
-            </>
-          ) : (
-            <>
-              <ArrowDown className="w-3.5 h-3.5 text-zinc-400 animate-bounce" />
-              <span className="text-zinc-400">Pull down to refresh</span>
-            </>
-          )}
+        <div className="flex flex-col items-center gap-1" data-testid="pull-spinner">
+          <NoobSpinner size={isRefreshing ? 40 : 34} spin={isRefreshing || pullDistance > 55} progress={Math.min(1, pullDistance / 55)} />
+          <span className="text-[10px] font-bold text-zinc-400">{isRefreshing ? 'Updating...' : pullDistance > 55 ? 'Release to refresh' : 'Pull down to refresh'}</span>
         </div>
       </div>
       {/* 1. Minimalist Top Header */}
@@ -1036,20 +1024,12 @@ export const FeedView: React.FC<FeedViewProps> = ({
         {filteredPosts.length === 0 && mixOn && mixView.items.length > 0 ? (
           <>{mixView.items.map((item) => <HomeMixCard key={mixKey(item)} item={item} currentUser={currentUser} canManage={canManagePolls} onRemoved={mix.remove} onPollChanged={mix.updatePoll} onOpenProfile={onNavigateToProfile} onOpenVideo={onNavigateToVideo} onOpenLive={onNavigateToLive} />)}</>
         ) : filteredPosts.length === 0 ? (
-          <div className="text-center py-16 px-4 bg-zinc-900/40 rounded-2xl border border-white/5">
-            <Sparkles className="w-10 h-10 text-noob mx-auto mb-2 opacity-60" />
-            <h3 className="text-sm font-bold text-white">{isFiltered(homeFilter) ? 'Nothing matches your filters' : 'No Posts in this feed'}</h3>
-            {isFiltered(homeFilter) && <button type="button" className="hf-empty-clear" onClick={() => setHomeFilter(EMPTY_FILTER)} data-testid="hf-empty-clear">Clear filters</button>}
-            <p className="text-xs text-zinc-400 mt-1">
-              {activeFeedFilter === 'favourites'
-                ? 'Your favourites have not posted anything here yet.'
-                : activeFeedFilter === 'following'
-                ? (currentUser.followingIds || []).length === 0
-                  ? 'Noob people to see their posts here.'
-                  : 'The people you noob haven’t posted anything here yet.'
-                : 'Try selecting another topic filter or refreshing.'}
-            </p>
-          </div>
+          <FriendlyEmpty
+            kind={isFiltered(homeFilter) ? 'search' : 'posts'}
+            title={isFiltered(homeFilter) ? 'Nothing matches your filters' : activeFeedFilter === 'following' ? 'No posts from people you follow yet' : activeFeedFilter === 'favourites' ? 'Your favourites have not posted yet' : 'No posts in this feed'}
+            text={isFiltered(homeFilter) ? 'Try fewer filters.' : activeFeedFilter === 'following' ? ((currentUser.followingIds || []).length === 0 ? 'Noob people to see their posts here.' : 'When they post, it shows up here.') : 'Try another topic, or pull down to refresh.'}
+            action={isFiltered(homeFilter) ? { label: 'Clear filters', onClick: () => setHomeFilter(EMPTY_FILTER), testId: 'hf-empty-clear' } : undefined}
+          />
         ) : (
           <>
             {showPinned && <PinnedFeedSection items={pinnedItems} renderPost={(p) => renderPostCard(postsById.get(p.id) ?? p)} onOpenReel={onNavigateToReel} onOpenVideo={onNavigateToVideo} />}

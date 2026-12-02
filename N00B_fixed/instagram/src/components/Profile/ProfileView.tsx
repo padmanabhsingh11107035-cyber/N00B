@@ -1,3 +1,4 @@
+import { FriendlyEmpty } from '../Common/FriendlyEmpty';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { showErrorDialog } from '../../utils/errorDialog';
 import { linkify } from '../Common/Linkified';
@@ -1363,11 +1364,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         {/* A. POSTS GRID */}
         {activeTab === 'posts' && (
           displayedPosts.length === 0 ? (
-            <div className="text-center py-16 bg-zinc-950 rounded-3xl border border-zinc-800 space-y-2">
-              <Grid className="w-10 h-10 text-zinc-600 mx-auto" />
-              <span className="text-sm font-bold text-zinc-300 block">No posts shared yet</span>
-              <p className="text-xs text-zinc-500">Capture photos and videos to share with your friends!</p>
-            </div>
+            <FriendlyEmpty kind="posts" title={isOwnProfile ? 'Share your first post' : 'No posts yet'} text={isOwnProfile ? 'Photos and videos you share show up here.' : 'When they share something, it shows up here.'} />
           ) : (
             <div className="grid grid-cols-3 gap-[2px] -mx-4 sm:mx-0">
               {displayedPosts.map((post) => (
@@ -1446,10 +1443,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
         {activeTab === 'reels' && (
           displayedReels.length === 0 ? (
-            <div className="text-center py-16 bg-zinc-950 rounded-3xl border border-zinc-800 space-y-2">
-              <Film className="w-10 h-10 text-zinc-600 mx-auto" />
-              <span className="text-sm font-bold text-zinc-300 block">No reels shared yet</span>
-            </div>
+            <FriendlyEmpty kind="posts" title={isOwnProfile ? 'No reels yet' : 'No reels yet'} text={isOwnProfile ? 'Reels you share show up here.' : 'When they share a reel, it shows up here.'} />
           ) : (
             <div className="grid grid-cols-3 gap-[2px] -mx-4 sm:mx-0">
               {displayedReels.map((reel) => (
@@ -1486,11 +1480,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         {/* B2. FEED VIDEOS: the video posts, each as a wide card across the full width, one under the other */}
         {activeTab === 'feed' && (
           feedTabItems.length === 0 ? (
-            <div className="text-center py-16 bg-zinc-950 rounded-3xl border border-zinc-800 space-y-2">
-              <PlaySquare className="w-10 h-10 text-zinc-600 mx-auto" />
-              <span className="text-sm font-bold text-zinc-300 block">No videos shared yet</span>
-              <p className="text-xs text-zinc-500">Videos you post to the Feed or upload to Videos show up here.</p>
-            </div>
+            <FriendlyEmpty kind="posts" title="No videos yet" text="Videos posted to the Feed or uploaded to Videos show up here." />
           ) : (
             <div className="space-y-5">
               {feedTabItems.map((item) => {

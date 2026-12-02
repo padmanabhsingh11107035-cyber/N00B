@@ -232,7 +232,17 @@ export function usePageLayers<T extends { id: string }>(page: string): PageLayer
  * `display: contents` keeps the layout identical to having no wrapper at all.
  */
 export const PageLayerSlot: React.FC<{ layerId: number; hidden: boolean; register: (layerId: number, el: HTMLElement | null) => void; children?: React.ReactNode }> = ({ layerId, hidden, register, children }) => {
-  const ref = useCallback((el: HTMLDivElement | null) => register(layerId, el), [register, layerId]);
+  const elRef = useRef<HTMLDivElement | null>(null);
+  const ref = useCallback((el: HTMLDivElement | null) => { elRef.current = el; register(layerId, el); }, [register, layerId]);
+  // a page opened over another (a profile, a post) slides in from the right
+  useLayoutEffect(() => {
+    const el = elRef.current;
+    if (layerId <= 0 || hidden || !el || typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (const child of Array.from(el.children)) {
+      if (child instanceof HTMLElement && typeof child.animate === 'function') child.animate([{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <PageHiddenContext.Provider value={hidden}>
       <div ref={ref} data-page-layer={layerId} data-page-hidden={hidden ? 'true' : undefined} aria-hidden={hidden ? true : undefined} style={{ display: hidden ? 'none' : 'contents' }}>
@@ -255,6 +265,9 @@ export const PageHiddenScope: React.FC<{ hidden: boolean; children?: React.React
  * page is exactly as it was left. While hidden it is told so (usePageHidden), whatever plays by itself is paused (and resumed on return), and it is not drawn again when the app
  * changes something in the background (its content is held as it was until it is shown again).
  */
+/** Which way the last tab change went (1 = to a tab further right, -1 = back): pages slide in from that side. Set by App when a tab is chosen. */
+export const navDirection = { value: 1 as 1 | -1 };
+
 export const KeepAliveTab: React.FC<{ hidden: boolean; children?: React.ReactNode }> = ({ hidden, children }) => {
   const ref = useRef<HTMLDivElement | null>(null);
   const held = useRef<React.ReactNode>(children);
@@ -265,10 +278,10 @@ export const KeepAliveTab: React.FC<{ hidden: boolean; children?: React.ReactNod
     if (hidden) { paused.current = pauseMedia(ref.current); wasHidden.current = true; }
     else {
       resumeMedia(paused.current); paused.current = [];
-      // coming back to a page (not the first showing): its content rises and fades in, so pages never just cut
+      // coming back to a page (not the first showing): its content slides in from the side the tab came from and fades in, so pages never just cut
       if (wasHidden.current && ref.current && typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         for (const el of Array.from(ref.current.children)) {
-          if (el instanceof HTMLElement && typeof el.animate === 'function') el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
+          if (el instanceof HTMLElement && typeof el.animate === 'function') el.animate([{ opacity: 0, transform: `translateX(${navDirection.value * 34}px)` }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
         }
       }
       wasHidden.current = false;

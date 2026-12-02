@@ -34,11 +34,20 @@ export function resolveTheme(preference: ThemePreference = getThemePreference())
 type Listener = (preference: ThemePreference, resolved: 'dark' | 'light') => void;
 const listeners = new Set<Listener>();
 
+let themeApplied = false;
+let fadeTimer = 0;
 export function applyTheme(): void {
   if (typeof document === 'undefined') return;
   const preference = getThemePreference();
   const resolved = resolveTheme(preference);
   const root = document.documentElement;
+  // after the first paint, a change of theme fades the colours (html.theme-fade, see polish.css) instead of snapping
+  if (themeApplied && root.getAttribute('data-theme') !== resolved) {
+    root.classList.add('theme-fade');
+    window.clearTimeout(fadeTimer);
+    fadeTimer = window.setTimeout(() => root.classList.remove('theme-fade'), 500);
+  }
+  themeApplied = true;
   root.setAttribute('data-theme', resolved);
   root.setAttribute('data-theme-pref', preference);
   // older rules in the app key off a "light" class on <body>

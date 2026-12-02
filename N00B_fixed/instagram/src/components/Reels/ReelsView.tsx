@@ -1,3 +1,4 @@
+import { haptic } from '../../utils/haptics';
 import { EmptyState } from '../Common/EmptyState';
 import { createPortal } from 'react-dom';
 import { RepostButton } from '../Common/RepostButton';
@@ -534,7 +535,7 @@ export const ReelsView: React.FC<ReelsViewProps> = ({
     if (!currentReel) return;
     const before = currentReel;
     const want = !before.isLiked;
-    if (want) setLikeBurstKey((k) => k + 1);
+    if (want) { setLikeBurstKey((k) => k + 1); haptic('tap'); }
     const show = (isLiked: boolean, likesCount: number) =>
       setLocalReels((prev) => prev.map((r) => (r.id === before.id ? { ...r, isLiked, likesCount } : r)));
     show(want, Math.max(0, before.likesCount + (want ? 1 : -1)));

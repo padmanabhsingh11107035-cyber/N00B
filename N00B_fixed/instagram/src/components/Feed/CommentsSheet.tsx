@@ -1,3 +1,4 @@
+import { haptic } from '../../utils/haptics';
 import { EmptyState } from '../Common/EmptyState';
 import React, { useState, useEffect, useRef } from 'react';
 import { linkify } from '../Common/Linkified';
@@ -38,6 +39,7 @@ export const CommentsSheet: React.FC<CommentsSheetProps> = ({ post, currentUser,
   // Replying to a comment (yours or anyone's) — always resolves to the top-level comment's id, even
   // when tapping "Reply" on a reply, since threads are flattened to one level (matching the backend).
   const [replyingTo, setReplyingTo] = useState<{ topLevelId: string; username: string } | null>(null);
+  const swipe = useRef<{ x: number; y: number; dx: number; live: boolean; fired: boolean } | null>(null);   // a comment dragged to the right: Reply
   const [expandedThreads, setExpandedThreads] = useState<string[]>([]);
   const [commentError, setCommentError] = useState('');
   const [attachment, setAttachment] = useState<CommentAttachment | null>(null);
@@ -109,6 +111,7 @@ export const CommentsSheet: React.FC<CommentsSheetProps> = ({ post, currentUser,
         : undefined;
       const newC = await addComment(post.id, inputText.trim(), replyingTo?.topLevelId, media);
       if (!newC) throw new Error('Could not post the comment.');
+      haptic('success');
       // Only clear the input / close the reply composer / celebrate on an ACTUAL success — clearing
       // these unconditionally used to make a silently-failed save look identical to a real one (the
       // text vanished, confetti fired, but nothing was ever saved).
@@ -198,6 +201,22 @@ export const CommentsSheet: React.FC<CommentsSheetProps> = ({ post, currentUser,
 
     return (
       <div
+        data-testid="comment-row"
+        onTouchStart={(e) => { const t = e.touches[0]; swipe.current = { x: t.clientX, y: t.clientY, dx: 0, live: false, fired: false }; }}
+        onTouchMove={(e) => {
+          const s = swipe.current; if (!s) return;
+          const t = e.touches[0]; const dx = t.clientX - s.x; const dy = t.clientY - s.y;
+          if (!s.live) { if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.6) s.live = true; else if (Math.abs(dy) > 12) { swipe.current = null; return; } else return; }
+          s.dx = Math.max(0, Math.min(90, dx));
+          e.currentTarget.style.transform = `translateX(${s.dx}px)`;
+          if (s.dx > 64 && !s.fired) { s.fired = true; haptic('tap'); }
+        }}
+        onTouchEnd={(e) => {
+          const s = swipe.current; swipe.current = null;
+          e.currentTarget.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; e.currentTarget.style.transform = '';
+          const el = e.currentTarget; window.setTimeout(() => { el.style.transition = ''; }, 240);
+          if (s && s.live && s.dx > 64) setReplyingTo({ topLevelId, username: c.username });
+        }}
         className={`flex items-start justify-between gap-3 p-2 rounded-xl transition-colors ${
           c.isPinned ? 'bg-noob/5 border border-noob/20' : 'hover:bg-neutral-900/40'
         } ${isReply ? 'ml-8 border-l border-neutral-800 pl-3' : ''}`}

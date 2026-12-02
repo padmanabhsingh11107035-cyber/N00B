@@ -52,7 +52,7 @@ check(/Accept<\/button>/.test(html) && /Noob Back|Noobed/.test(html) && /Delete<
 const noDelete = renderToStaticMarkup(React.createElement(M.NotificationsModal, { currentUser: { id: 'me' }, notifications: list, notificationSettings: settings, onUpdateSettings() {}, onClose() {}, onAcceptFollowRequest() {}, onDeclineFollowRequest() {}, onClearAll() {} }));
 check(!/data-testid="notif-delete"/.test(noDelete), 'without a way to delete there is no bin');
 const empty = renderToStaticMarkup(React.createElement(M.NotificationsModal, { currentUser: { id: 'me' }, notifications: [], notificationSettings: settings, onUpdateSettings() {}, onClose() {}, onAcceptFollowRequest() {}, onDeclineFollowRequest() {}, onClearAll() {} }));
-check(/No notifications here/.test(empty), 'with nothing to show there is a friendly empty page');
+check(/data-testid="friendly-empty"/.test(empty) && /all caught up/.test(empty), 'with nothing to show there is a friendly empty page');
 
 section('3. Dark and light');
 const css = read('src/index.css');

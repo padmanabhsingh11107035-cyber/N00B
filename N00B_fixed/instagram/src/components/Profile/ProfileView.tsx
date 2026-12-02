@@ -7,7 +7,8 @@ import { forceStripColour } from '../../utils/statusStrip';
 import { usePageHidden } from '../../utils/pageLayers';
 import { ProfileSuggestions } from './ProfileSuggestions';
 import './profileExtras.css';
-import { ProfileAskCard, ProfileAnonCard, ProfileMoodChip } from './ProfileFunCards';
+import { ProfileAskCard, ProfileMoodChip } from './ProfileFunCards';
+const MyAnonymousList = React.lazy(() => import('../Fun/MyAnonymousPage').then((m) => ({ default: m.MyAnonymousList })));
 import type { FunLocation } from '../../utils/funRoutes';
 import { isStaff } from '../../adminAccess';
 import {
@@ -108,7 +109,7 @@ import { LiveProfilePictureModal } from './LiveProfilePictureModal';
 import { BlockedAccountsModal } from './BlockedAccountsModal';
 import { HideProfileModal } from '../Modals/HideProfileModal';
 import { SwitchAccountModal } from '../Modals/SwitchAccountModal';
-import { ChevronRight, Globe as GlobeIcon, KeyRound, Languages } from 'lucide-react';
+import { ChevronRight, Globe as GlobeIcon, KeyRound, Languages, VenetianMask } from 'lucide-react';
 import { inviteFriends } from '../../utils/inviteFriends';
 import { EncryptionSettingsModal } from '../Chat/EncryptionModals';
 import { DevicesModal } from './DevicesModal';
@@ -226,7 +227,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   onSwitchToAdminPanel,
   onOpenCreate
 }) => {
-  const [activeTab, setActiveTab] = useState<'posts' | 'reels' | 'feed' | 'reposts' | 'saved' | 'liked' | 'archive'>('posts');
+  const [activeTab, setActiveTab] = useState<'posts' | 'reels' | 'feed' | 'reposts' | 'saved' | 'liked' | 'archive' | 'anonymous'>('posts');
   // The "Feed" tab: this person's video posts, one wide card per row. Loaded from the server when the tab is opened (the app itself only
   // holds the latest 200 posts of everyone); until then / if that is unavailable, the video posts already on hand are shown.
   const [feedVideos, setFeedVideos] = useState<{ userId: string; posts: Post[] } | null>(null);
@@ -395,7 +396,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   // (from your own profile, or from a previous profile you visited) must not
   // keep showing your own Saved/Liked/Archive under their name.
   useEffect(() => {
-    if (!isOwnProfile && (activeTab === 'saved' || activeTab === 'liked' || activeTab === 'archive')) {
+    if (!isOwnProfile && (activeTab === 'saved' || activeTab === 'liked' || activeTab === 'archive' || activeTab === 'anonymous')) {
       setActiveTab('posts');
     }
   }, [isOwnProfile, targetUser.id]);
@@ -680,7 +681,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       // Saved, Liked and Archive are private: only the profile's own owner sees these tabs at all.
       { id: 'saved' as const, label: 'Saved', title: 'Organized Private Collections', Icon: Bookmark },
       { id: 'liked' as const, label: 'Liked', title: 'Liked Posts', Icon: Heart },
-      { id: 'archive' as const, label: 'Archive', title: 'Archived Posts Vault', Icon: Archive }
+      { id: 'archive' as const, label: 'Archive', title: 'Archived Posts Vault', Icon: Archive },
+      // my anonymous posts (only I can see that they are mine): a tab of its own in the line of tabs
+      { id: 'anonymous' as const, label: 'Anonymous', title: 'My anonymous posts', Icon: VenetianMask }
     ] : [])
   ];
 
@@ -1360,7 +1363,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
       {/* The Fun pages' cards: Ask Me Anything (and, on someone's profile, the answers they published) */}
       {!isTargetBlocked && <ProfileAskCard profileUser={targetUser} isOwnProfile={isOwnProfile} onOpenFunPage={onOpenFunPage} />}
-      {!isTargetBlocked && <ProfileAnonCard isOwnProfile={isOwnProfile} onOpenFunPage={onOpenFunPage} />}
 
       {/* Someone else's profile: ten people to follow, right under the Ask card */}
       {!isOwnProfile && !isTargetBlocked && <ProfileSuggestions currentUser={currentUser} targetUser={targetUser} allUsers={allUsers} onToggleFollowUser={onToggleFollowUser} onOpenProfile={onNavigateToUserProfile} />}
@@ -1384,6 +1386,15 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
       {/* 7. Active Tab Content Area */}
       <div>
+        {/* My anonymous posts (own profile only): the same list as the /my-anonymous page */}
+        {activeTab === 'anonymous' && isOwnProfile && (
+          <div className="pt-3 hm-thought" data-testid="profile-anonymous-tab">
+            <React.Suspense fallback={<p className="text-center text-sm text-zinc-500 py-10" role="status">Loading…</p>}>
+              <MyAnonymousList currentUser={currentUser} />
+            </React.Suspense>
+          </div>
+        )}
+
         {/* A. POSTS GRID */}
         {activeTab === 'posts' && (
           displayedPosts.length === 0 ? (

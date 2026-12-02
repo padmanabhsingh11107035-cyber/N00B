@@ -78,3 +78,10 @@
 .pfx-btnrow { width: calc(100% - 108px); box-sizing: border-box; overflow: hidden; }
 .pfx-btnrow > button, .pfx-btnrow > a { min-width: 0; flex: 1 1 0 !important; padding: 0 8px !important; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .pfx-btnrow > button[data-testid="profile-avatars-button"], .pfx-btnrow > button[data-testid="profile-add-story"], .pfx-btnrow > button[aria-label="Share Profile"] { flex: 0 0 38px !important; width: 38px !important; }
+
+/* The buttons beside the picture must be tappable (the picture block is a positioned layer that sat on top of the row) and their icons must never shrink. */
+.pfx-btnrow { position: relative; z-index: 4; pointer-events: auto; }
+.pfx-btnrow > button, .pfx-btnrow > a { gap: 6px; }
+.pfx-btnrow > button svg, .pfx-btnrow > a svg { flex: 0 0 auto; width: 18px !important; height: 18px !important; min-width: 18px; }
+.pfx-identity { pointer-events: none; }
+.pfx-identity .group, .pfx-identity button, .pfx-identity a { pointer-events: auto; }

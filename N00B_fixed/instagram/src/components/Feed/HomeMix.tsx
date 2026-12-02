@@ -216,7 +216,9 @@ const AnonPics: React.FC<{ keys: string[]; canRemove?: boolean; busy?: boolean; 
     const el = strip.current?.children[i] as HTMLElement | undefined;
     if (el && el.offsetHeight > 0) setH(el.offsetHeight);
   }, []);
-  useEffect(() => { syncHeight(at); }, [at, keys.length, syncHeight]);
+  useEffect(() => { syncHeight(at); }, [keys.length, syncHeight]);   // (NOT on every change of the picture: the height follows only after a swipe has settled, see onScroll)
+  const settleTimer = useRef<number | null>(null);
+  useEffect(() => () => { if (settleTimer.current) window.clearTimeout(settleTimer.current); }, []);
   useEffect(() => {
     const on = () => syncHeight(at);
     window.addEventListener('resize', on);
@@ -226,6 +228,9 @@ const AnonPics: React.FC<{ keys: string[]; canRemove?: boolean; busy?: boolean; 
     const el = e.currentTarget;
     const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
     if (i !== at) setAt(Math.min(keys.length - 1, Math.max(0, i)));
+    // the strip changes its height only AFTER the swipe has come to rest: a change of height in the middle of a swipe can make a phone stop half-way between two pictures
+    if (settleTimer.current) window.clearTimeout(settleTimer.current);
+    settleTimer.current = window.setTimeout(() => syncHeight(Math.min(keys.length - 1, Math.max(0, Math.round(el.scrollLeft / Math.max(1, el.clientWidth))))), 160);
   };
   useEffect(() => { if (at > keys.length - 1) setAt(Math.max(0, keys.length - 1)); setArmedKey(null); }, [keys.length]);   // eslint-disable-line react-hooks/exhaustive-deps
   const bin = (k: string) => canRemove && onRemovePic ? (
@@ -245,7 +250,8 @@ const AnonPics: React.FC<{ keys: string[]; canRemove?: boolean; busy?: boolean; 
       <div className="hm-pics" ref={strip} onScroll={onScroll} style={h ? { height: h } : undefined}>
         {keys.map((k) => (
           <div key={k} className="hm-slide">
-            <img src={resolveMedia(k)} alt="" loading="lazy" decoding="async" className="hm-pic" data-testid="home-anon-pic" draggable={false} onLoad={() => syncHeight(at)} />
+            {/* every picture of the strip loads at once ("eager"): a lazy picture beside the one showing is not fetched by a phone until it is already on screen, so a swipe showed a dark empty slide first */}
+            <img src={resolveMedia(k)} alt="" loading="eager" decoding="async" className="hm-pic" data-testid="home-anon-pic" draggable={false} onLoad={() => syncHeight(at)} />
             {bin(k)}
           </div>
         ))}

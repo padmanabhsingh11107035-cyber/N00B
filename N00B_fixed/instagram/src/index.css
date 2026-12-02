@@ -1890,3 +1890,9 @@ html.mood-switching, html.mood-switching *, html.mood-switching *::before, html.
 @keyframes rv-bubble-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 .rv-bubble { animation: rv-bubble-float 3.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .rv-bubble { animation: none; } }
+
+/* Music page on a phone: the spotlight picture reaches the very top of the screen (up behind the clock), no doodle strip above it. The page normally starts below the clock (body padding),
+   here that padding is dropped and the buttons row takes the clock's height itself. */
+html.phone-edge[data-page="music"] body { padding-top: 0 !important; }
+html.phone-edge[data-page="music"] .music-hero-top { padding-top: calc(var(--sat, 0px) + 12px) !important; }
+html.phone-edge[data-page="music"] [data-testid="music-hub"] > section:first-of-type::before { content: ""; position: absolute; inset: 0 0 auto 0; height: calc(var(--sat, 0px) + 56px); z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(0, 0, 0, .5), transparent); }

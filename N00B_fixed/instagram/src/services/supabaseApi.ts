@@ -1045,6 +1045,7 @@ export async function logoutUser(): Promise<{ success: boolean }> {
   }
   clearFeedCache(); // the saved Home feed belongs to the account that is signing out
   wipeChatCaches(); // so do the saved chat lists / message lists (noob_chats_cache_*, noob_msgs_cache_*)
+  try { for (const k of Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i) || '').filter((k) => k.startsWith('noob_mc_'))) localStorage.removeItem(k); } catch { /* storage is off */ }   // and the remembered contact-search answers
   pendingSealedAttach.length = 0;
   await supabase.auth.signOut({ scope: 'local' });
   // The row update above also reaches this device's own "was I logged out remotely?" listener; ignore that echo.
@@ -4163,11 +4164,29 @@ export async function applyLiveAvatar(payload: { presetId?: string; customUrl?: 
 // Matches a device's contact phone numbers against registered users (native app "Find Friends") —
 // the numbers themselves are never sent back, only public profile fields for any matches found.
 export async function matchContacts(phoneNumbers: string[]): Promise<User[]> {
-  // the database looks at 500 numbers per call (10 calls an hour): send the list in pieces of 500, at most 6 pieces (3000 numbers).
-  // A failure is NOT hidden any more (it used to look like "none of your contacts are on NOOB"): the caller shows the real reason.
+  // The database looks at 500 numbers per call and allows 10 calls an hour (a limit that stops anybody from combing through phone numbers; it stays). A phone with a long contact list used
+  // up most of that in ONE search, so the next search, or one tap on "Try again", was refused for an hour. So each piece of 500 is remembered for an hour (per account, on this phone):
+  // asking again costs nothing, and after a refusal only the pieces that were not answered yet are sent. At most 6 pieces (3000 numbers). A failure is NOT hidden: the caller shows the reason.
+  const numbers = [...phoneNumbers].sort().slice(0, 3000);   // sorted: the same contacts always make the same pieces
+  const session = await currentSession().catch(() => null);
+  const cacheKey = `noob_mc_${session?.user?.id || 'anon'}`;
+  const TTL = 60 * 60 * 1000;
+  type Saved = { at: number; pieces: Record<string, any[]> };
+  let saved: Saved = { at: 0, pieces: {} };
+  try { const j = JSON.parse(localStorage.getItem(cacheKey) || 'null') as Saved | null; if (j && j.pieces && Date.now() - j.at < TTL) saved = j; } catch { /* no saved answers */ }
+  const hashPiece = (list: string[]): string => { let h = 2166136261; for (const n of list) { for (let i = 0; i < n.length; i++) { h ^= n.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= 44; h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + ':' + list.length; };
+  const save = () => { try { localStorage.setItem(cacheKey, JSON.stringify({ at: saved.at || Date.now(), pieces: saved.pieces })); } catch { /* storage is full or off: nothing is remembered */ } };
   const found: any[] = [];
-  for (let i = 0; i < Math.min(phoneNumbers.length, 3000); i += 500) {
-    found.push(...((await rpc<any[]>('match_contacts', { p_numbers: phoneNumbers.slice(i, i + 500) })) || []));
+  for (let i = 0; i < numbers.length; i += 500) {
+    const piece = numbers.slice(i, i + 500), key = hashPiece(piece);
+    let answer = saved.pieces[key];
+    if (!answer) {
+      answer = (await rpc<any[]>('match_contacts', { p_numbers: piece })) || [];   // throws with the real reason (offline, too many searches, ...)
+      if (!saved.at) saved.at = Date.now();
+      saved.pieces[key] = answer;
+      save();   // after every piece: a refusal half-way keeps what was answered
+    }
+    found.push(...answer);
   }
   const seen = new Set<string>();
   return found.filter((u) => u && !seen.has(u.id) && seen.add(u.id)).map((u) => mapUser(u) as User);

@@ -16,5 +16,6 @@ check(/data-testid="profile-anon-card"/.test(fc) && /<ProfileAnonCard isOwnProfi
 check(/data-testid="anon-you"/.test(read('src/components/Feed/HomeMix.tsx')) && read('src/components/Feed/HomeMix.tsx').includes('mine && user ?'), 'the writer sees their own name on the post, only when it is theirs');
 check(hm.includes('const syncHeight') && hm.includes('style={h ? { height: h } : undefined}') && css.includes('.hm-pics { display: flex; align-items: flex-start;'), 'several pictures: the strip is exactly as tall as the picture showing (a shorter one leaves no empty space)');
 check(/\.hm-pic \{[^}]*max-height: min\(78vh, 760px\); object-fit: contain;/.test(css) && !/\.hm-pic \{[^}]*max-height: 520px/.test(css), 'a picture is shown whole on a laptop (not cut to a fixed height)');
+check(hm.includes('loading="eager" decoding="async" className="hm-pic" data-testid="home-anon-pic" draggable={false} onLoad') && hm.includes('settleTimer.current = window.setTimeout(() => syncHeight('), 'several pictures: every picture of the strip loads at once (no dark empty slide while swiping), and the strip changes its height only after a swipe has come to rest');
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

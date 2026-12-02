@@ -323,7 +323,7 @@ export const MusicHubView: React.FC<MusicHubViewProps> = ({ currentUser }) => {
         <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(90,6,16,.28), transparent 45%)' }} />
         <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/55 to-transparent" />
 
-        <div className="absolute inset-x-0 top-0 flex items-center justify-between px-4 pt-3 lg:px-7 lg:pt-6">
+        <div className="music-hero-top absolute inset-x-0 top-0 flex items-center justify-between px-4 pt-3 lg:px-7 lg:pt-6">
           {/* NOOB Music's own picture: a chalk drawing of a disc player (public/noob-music-logo.jpg) */}
           <img
             src="/noob-music-logo.jpg"

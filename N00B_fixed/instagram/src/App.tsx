@@ -160,7 +160,7 @@ import { finishLoadProgress, markLoadStep, resetLoadProgress, type LoadStep } fr
 import { useUpdateAvailable } from './utils/appVersion';
 import { isInstalled } from './utils/pwaInstall';
 import { AppLockGate } from './components/Common/AppLockGate';
-import { applyAppIcon, canChangeHomeIcon, setIconChoice } from './utils/appIcon';
+import { applyAppIcon, canChangeHomeIcon, getIconChoice, setIconChoice } from './utils/appIcon';
 import { detectPlatform } from './utils/appPlatform';
 import { startVisitTracking, noteVisit } from './services/visitTracker';
 import { pickBirthdayPopup, ageToday, wishFor, readShown, writeShown, type BirthdayNote, type BirthdayPick } from './utils/birthdayPopup';
@@ -320,16 +320,19 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   // The icon on the phone's home screen follows the NOOB Pro plan: the Pro icon while a plan that chose it runs, the normal one when it ends (utils/appIcon.ts; only the Android app can change it)
   useEffect(() => { if (currentUser) void applyAppIcon(currentUser.proTier); }, [currentUser?.proTier]);
-  // "Feel the Pro privilege": right after somebody becomes a NOOB Pro member, the Android app offers the special Pro icon (once per person on this phone; never for people who were already Pro when the app opened)
+  // "Feel the Pro privilege": every time somebody buys NOOB Pro (a first plan, or a step up to a bigger one) the Android app offers the special Pro icon. Not when the app merely opens on an account
+  // that is already Pro, and not to someone who already uses a Pro icon. A short pause (5 minutes) stops a double ask when the plan's details arrive twice.
   const [showProIconPrompt, setShowProIconPrompt] = useState(false);
-  const proSeenRef = useRef<{ id: string; pro: boolean } | null>(null);
+  const proSeenRef = useRef<{ id: string; tier: string } | null>(null);
+  const proAskedAtRef = useRef(0);
   useEffect(() => {
     if (!currentUser?.id) return;
-    const pro = !!currentUser.proTier, prev = proSeenRef.current;
-    proSeenRef.current = { id: currentUser.id, pro };
-    if (!prev || prev.id !== currentUser.id || prev.pro || !pro || !canChangeHomeIcon()) return;
-    const key = `noob_pro_icon_asked_v1_${currentUser.id}`;
-    try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch { /* storage blocked: it may ask again once */ }
+    const tier = currentUser.proTier || '', prev = proSeenRef.current;
+    proSeenRef.current = { id: currentUser.id, tier };
+    if (!prev || prev.id !== currentUser.id || !tier || prev.tier === tier || !canChangeHomeIcon()) return;   // only a purchase: no plan -> a plan, or one plan -> another
+    if (getIconChoice() !== 'default') return;                                                              // already wears a Pro icon
+    if (Date.now() - proAskedAtRef.current < 5 * 60 * 1000) return;
+    proAskedAtRef.current = Date.now();
     const t = window.setTimeout(() => setShowProIconPrompt(true), 1200);
     return () => window.clearTimeout(t);
   }, [currentUser?.id, currentUser?.proTier]);

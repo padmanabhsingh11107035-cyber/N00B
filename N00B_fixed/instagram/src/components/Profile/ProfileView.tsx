@@ -975,14 +975,18 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         {/* The details card: name, @handle and kind of account, the three numbers, the bio and what else they shared, then the buttons: everything in one tidy card under the picture */}
         <div className="relative z-[1] mt-3 rounded-3xl border border-white/10 bg-black/50 p-4" data-testid="profile-card">
           <div className="min-w-0">
-            <h2 className="text-2xl font-extrabold text-white leading-tight min-w-0 break-words [overflow-wrap:anywhere]">{targetUser.displayName || targetUser.username}</h2>
+            {/* the verified tick is glued to the LAST WORD of the name (the last word and the tick can never be split onto two lines) */}
+            {(() => {
+              const nm = targetUser.displayName || targetUser.username, parts = nm.split(' '), last = parts.pop() || '';
+              return (
+                <h2 className="text-2xl font-extrabold text-white leading-tight min-w-0 break-words [overflow-wrap:anywhere]" data-testid="profile-name">
+                  {parts.length ? parts.join(' ') + ' ' : ''}<span className="whitespace-nowrap">{last}{targetUser.isVerified && <VerifiedBadge size="md" className="ml-1.5 !inline-flex align-[-3px]" />}</span>
+                </h2>
+              );
+            })()}
             <p className="mt-0.5 text-sm text-zinc-400 truncate" translate="no" data-testid="profile-handle">@{targetUser.username}</p>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5 min-w-0">
-              {targetUser.isVerified ? (
-                <VerifiedBadge size="md" />
-              ) : (
-                <CheckCircle2 className="w-4 h-4 text-noob fill-noob/20 shrink-0" />
-              )}
+              {!targetUser.isVerified && <CheckCircle2 className="w-4 h-4 text-noob fill-noob/20 shrink-0" />}
               {isBusiness ? (
                 <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-noob/20 text-noob font-bold border border-noob/30 flex items-center gap-1 whitespace-nowrap"><Briefcase className="w-3 h-3" /> Business</span>
               ) : isPrivate ? (

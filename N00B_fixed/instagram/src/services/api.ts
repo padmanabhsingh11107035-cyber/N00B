@@ -143,6 +143,8 @@ export {
   deleteStory,
   fetchHighlights,
   fetchHighlightsOrNull,
+  fetchTwoDeviceSetting,
+  setTwoDeviceSetting,
   deleteHighlight,
   createManualHighlight,
   renameHighlight,

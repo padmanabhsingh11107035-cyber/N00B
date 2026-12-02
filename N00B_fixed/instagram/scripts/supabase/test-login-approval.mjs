@@ -75,7 +75,7 @@ check(/\/login-approval\n  ! Referrer-Policy\n  Referrer-Policy: no-referrer\n  
 section('5. The switch: Settings and the three-dots menu');
 check(/id: 'login-approval', section: 'Login'[^\n]*toggle: 'login-approval'/.test(registry), 'a row in the three-dots menu');
 const ids = [...registry.matchAll(/\{ id: '([a-z-]+)', section: 'Login'/g)].map((m) => m[1]);
-check(ids.join() === 'add-profile,login-approval,logout', 'in the last section, just above Log out', ids.join());
+check(ids.join() === 'add-profile,login-approval,two-devices,logout', 'in the last section, just above Log out', ids.join());
 check(/r\.toggle === 'login-approval' \? <LoginApprovalRow/.test(hub), 'the hub draws it as a switch');
 check(/<LoginApprovalRow \/>/.test(account), 'and it is under "Password and security" of Your NOOB account too');
 check(/two factor|2fa/i.test(registry), 'the search finds it as "2fa" or "two factor"');

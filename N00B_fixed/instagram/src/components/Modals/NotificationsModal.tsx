@@ -25,7 +25,7 @@ import {
   Bot,
   SlidersHorizontal
 } from 'lucide-react';
-import { ShoppingBag, Phone, Lightbulb } from 'lucide-react';
+import { ShoppingBag, Phone, Lightbulb, Smartphone } from 'lucide-react';
 import { AppNotification, NotificationType, User } from '../../types';
 import { openNoobDraw } from '../Draw/drawStore';
 import { isNotificationSoundOn, setNotificationSoundOn } from '../../utils/notificationSound';
@@ -191,6 +191,8 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
 
   const renderIcon = (type: NotificationType) => {
     switch (type) {
+      case 'new_device_login':
+        return <Smartphone className="w-3.5 h-3.5 text-amber-400" />;
       case 'noob_draw_ready':
         return <Gift className="w-3.5 h-3.5 text-pink-400" />;
       case 'story_reminder':

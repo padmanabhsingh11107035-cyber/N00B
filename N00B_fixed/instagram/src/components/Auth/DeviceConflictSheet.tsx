@@ -33,7 +33,7 @@ export const DeviceConflictSheet: React.FC<DeviceConflictSheetProps> = ({ device
     <div className="dc-sheet">
       <div className="dc-ring" aria-hidden="true"><span className="dc-ring-in"><Smartphone className="w-9 h-9" strokeWidth={1.6} /></span></div>
       <h1 className="dc-title">You're signed in on another device</h1>
-      <p className="dc-sub">NOOB allows one device at a time. Log out of the device below to continue signing in here.</p>
+      <p className="dc-sub">{devices.length > 1 ? 'Two devices are already signed in. Log out of one of them to continue signing in here.' : 'NOOB allows one device at a time. Log out of the device below to continue signing in here. (You can allow two devices in Settings.)'}</p>
 
       <div className="dc-list">
         {devices.map((d) => {

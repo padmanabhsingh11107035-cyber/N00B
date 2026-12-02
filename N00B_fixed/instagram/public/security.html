@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Security – how NOOB Socials protects your account</title>
+<meta name="description" content="How NOOB Socials protects your account, chats and data: sign-in protection, end-to-end encrypted chats, the checks run before every update, what we have not done yet, and how to report a security problem." />
+<link rel="canonical" href="https://noobsocials.com/security" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="theme-color" content="#0a0a0a" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+<link rel="apple-touch-icon" href="/noob-logo-circle.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebPage", "@id": "https://noobsocials.com/security#page", "url": "https://noobsocials.com/security", "name": "Security – NOOB Socials", "isPartOf": { "@id": "https://noobsocials.com/#website" }, "about": { "@id": "https://noobsocials.com/#org" } },
+    { "@type": "BreadcrumbList", "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "NOOB Socials", "item": "https://noobsocials.com/" },
+      { "@type": "ListItem", "position": 2, "name": "Security", "item": "https://noobsocials.com/security" } ] }
+  ]
+}
+</script>
+<style>
+  :root { --ink: #fff; --muted: #b9b9b9; --line: rgba(255,255,255,.18); --card: #101010; --good: #2fbf71; --warn: #f0a020; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background-color: #0a0a0a; color: var(--ink);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; line-height: 1.6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none' stroke='white' stroke-opacity='.12' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 22l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z'/%3E%3Cpath d='M92 30c0-5 7-6 8-1 1-5 8-4 8 1 0 5-8 10-8 10s-8-5-8-10z'/%3E%3Cpath d='M128 96l-6 9h5l-1 7 7-10h-5z'/%3E%3Cpath d='M30 110q6-8 12 0t12 0'/%3E%3Cpath d='M70 82l1.6 3.6 3.8.5-2.8 2.6.7 3.8-3.3-1.8-3.3 1.8.7-3.8-2.8-2.6 3.8-.5z'/%3E%3Cpath d='M118 40v8M114 44h8'/%3E%3Cpath d='M44 140c0-4 6-5 7-1 1-4 7-3 7 1 0 4-7 8-7 8s-7-4-7-8z'/%3E%3C/svg%3E");
+  }
+  a { color: inherit; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 18px; }
+  header.top { padding: 34px 0 10px; text-align: center; }
+  header.top img { width: min(260px, 70vw); height: auto; filter: drop-shadow(0 0 14px rgba(255,255,255,.3)); }
+  .tag { margin: 18px 0 0; font-weight: 800; font-size: clamp(22px, 4.4vw, 34px); letter-spacing: -.01em; }
+  .sub { margin: 10px auto 0; max-width: 640px; color: var(--muted); font-size: clamp(15px, 2.4vw, 18px); }
+  .cta { display: inline-block; margin-top: 22px; padding: 13px 30px; border-radius: 999px; background: #fff; color: #0a0a0a; font-weight: 800; text-decoration: none; box-shadow: 0 3px 0 rgba(255,255,255,.3); position: relative; }
+  .cta::after { content: ""; position: absolute; inset: 3px; border-radius: 999px; border: 1px dashed rgba(10,10,10,.45); pointer-events: none; }
+  nav.links { margin-top: 18px; font-size: 13px; color: var(--muted); }
+  nav.links a { margin: 0 8px; color: var(--muted); }
+  section { margin: 46px 0; }
+  h2 { font-size: clamp(22px, 3.6vw, 28px); margin: 0 0 12px; letter-spacing: -.01em; }
+  h2 span { border-bottom: 3px wavy rgba(255,255,255,.8); text-underline-offset: 6px; }
+  p { margin: 0 0 12px; color: #e6e6e6; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 26px; padding: 22px; position: relative; }
+  .panel::before { content: ""; position: absolute; inset: 5px; border-radius: 21px; border: 1px dashed rgba(255,255,255,.16); pointer-events: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px 18px 14px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card h3 em { font-style: normal; margin-right: 6px; }
+  .card ul { margin: 0; padding-left: 18px; color: #dcdcdc; font-size: 14.5px; }
+  .card li { margin: 0 0 6px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; justify-content: center; }
+  .pills span { border: 1px solid var(--line); border-radius: 999px; padding: 6px 13px; font-size: 13px; font-weight: 600; background: #0e0e0e; }
+  .pills span::before { content: "✓ "; color: var(--good); }
+  .limits { border-color: rgba(240,160,32,.45); }
+  .limits h3 { color: #ffd28a; }
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .steps li { counter-increment: s; position: relative; padding: 12px 14px 12px 52px; border: 1px solid var(--line); border-radius: 16px; background: #0e0e0e; color: #e6e6e6; font-size: 14.5px; }
+  .steps li::before { content: counter(s); position: absolute; left: 14px; top: 11px; width: 26px; height: 26px; border-radius: 99px; display: grid; place-items: center; background: #fff; color: #0a0a0a; font-weight: 800; font-size: 13px; }
+  footer { margin: 50px 0 34px; padding-top: 18px; border-top: 1px solid var(--line); text-align: center; color: var(--muted); font-size: 13px; }
+  footer a { margin: 0 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a href="/" aria-label="NOOB Socials home"><img src="/brand/noob-wordmark.png" width="640" height="207" alt="NOOB" /></a>
+    <h1 class="tag">Security</h1>
+    <p class="sub">How NOOB Socials protects your account, your chats and your data, and what we have not done yet. Plain words, nothing you can't check.</p>
+    <div class="pills" aria-label="At a glance"><span>HTTPS everywhere</span><span>End-to-end encrypted chats</span><span>Login approval by email</span><span>App lock</span><span>Two-device control</span><span>Weekly backups</span></div>
+    <a class="cta" href="/">Open NOOB Socials</a> <a class="cta" href="/status" style="margin-left:8px">Live status</a>
+    <nav class="links" aria-label="More"><a href="/trust">Trust and safety</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms &amp; Conditions</a> · <a href="/grievance">Grievance Officer</a> · <a href="/data-deletion">Delete your data</a></nav>
+  </header>
+
+  <section>
+    <h2><span>Protecting your account</span></h2>
+    <div class="grid">
+      <div class="card"><h3><em>🔑</em>Signing in</h3><ul>
+        <li>Passwords are handled by Supabase sign-in and are never stored in readable form.</li>
+        <li>A new password is checked against the public list of leaked passwords (only a tiny fingerprint leaves your phone, never the password).</li>
+        <li>New accounts confirm their email with a one-time code.</li>
+      </ul></div>
+      <div class="card"><h3><em>✉️</em>Login approval by email</h3><ul>
+        <li>Switch it on in Settings. After the right password, NOOB emails "Is this you?" with two buttons.</li>
+        <li>"Yes" lets that device in. "No, it's not me" shows Access denied there.</li>
+        <li>Switching it off asks for your password again, so someone on your unlocked phone can't remove it.</li>
+      </ul></div>
+      <div class="card"><h3><em>📱</em>Your devices</h3><ul>
+        <li>By default your account is signed in on one device at a time.</li>
+        <li>Settings has "Allow 2 devices at once": a second device then needs only your ID and password, the first stays signed in, and you get a "New login on another device" notification.</li>
+        <li>"Where you are logged in" lists every device and your login history, and lets you log any of them out.</li>
+      </ul></div>
+      <div class="card"><h3><em>🔒</em>App lock</h3><ul>
+        <li>Ask for Face ID, fingerprint or the phone's own screen lock before NOOB opens.</li>
+        <li>Your phone does the checking. NOOB never sees a face or a fingerprint.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>Protecting your chats and files</span></h2>
+    <div class="grid">
+      <div class="card"><h3><em>💬</em>End-to-end encrypted chats</h3><ul>
+        <li>Private chats are locked so only the people in them can read them, not NOOB staff and not the servers.</li>
+        <li>Chat keys are kept on your devices. A backup of them is locked with your login password, so you can read old messages on a new phone.</li>
+        <li>Photos, videos and voice notes in chats are protected the same way, and their files can only be fetched by people in that chat.</li>
+      </ul></div>
+      <div class="card"><h3><em>🌐</em>On the way and at rest</h3><ul>
+        <li>The whole site runs over HTTPS with HSTS and strict browser security headers.</li>
+        <li>The website is delivered through Cloudflare. Accounts, posts and files are stored with Supabase.</li>
+        <li>Database access rules (row-level security) decide who can read or change each row; a check for them runs before every update.</li>
+      </ul></div>
+      <div class="card"><h3><em>💾</em>Backups</h3><ul>
+        <li>The database is backed up every week and uploaded files every month, so one failure doesn't erase everything.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>Checks before every update</span></h2>
+    <div class="panel">
+      <p>Nothing goes live until these pass automatically:</p>
+      <ul style="margin:0 0 6px;padding-left:20px;color:#dcdcdc">
+        <li>Automatic tests of how the app behaves.</li>
+        <li>A scan of the code for common security mistakes.</li>
+        <li>A scan for passwords or keys accidentally left in the code or its history.</li>
+        <li>A check of the software we use for known problems.</li>
+        <li>A database audit: access rules on every table and who may run each privileged function.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>What we have not done</span></h2>
+    <div class="card limits">
+      <h3><em>⚠️</em>Honest limits</h3>
+      <ul>
+        <li>NOOB has <b>not</b> been audited by an independent security company. We say so here and in the Terms instead of hiding it.</li>
+        <li>NOOB is run by Padmanabh Singh Vaghela with the NOOB developers in India. It is not a registered company.</li>
+        <li>No app can stop someone taking a photo of a screen, or a person from telling someone their password.</li>
+        <li>The status page is a live check from your own device. It keeps no history of past downtime.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>If your account may be in danger</span></h2>
+    <ol class="steps">
+      <li>Change your password (Settings, Your NOOB account, Change password).</li>
+      <li>Open "Where you are logged in" and log out every device you don't recognise.</li>
+      <li>Switch on Login approval by email and, if you like, the App lock.</li>
+      <li>Still stuck? Open the help chat on the login page, or use the <a href="/grievance">Grievance Officer form</a> (no login needed).</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2><span>Found a security problem?</span></h2>
+    <div class="panel">
+      <p>Please tell us privately before telling anyone else. Send it through the <a href="/grievance">Grievance Officer form</a> and say it is a security problem (details in our <a href="/security.txt">security.txt</a>). We read every report, and you get a ticket number at once.</p>
+      <p style="margin-bottom:0">You can also download a copy of your information or delete your account and data yourself: <a href="/data-deletion">Delete your data</a>. NOOB does not sell your data.</p>
+    </div>
+  </section>
+
+  <footer>&copy; NOOB Socials &middot; <a href="/about">About</a> &middot; <a href="/trust">Trust and safety</a> &middot; <a href="/status">Live status</a> &middot; <a href="/privacy">Privacy Policy</a> &middot; <a href="/terms">Terms &amp; Conditions</a></footer>
+</div>
+</body>
+</html>

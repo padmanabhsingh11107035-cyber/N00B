@@ -1097,6 +1097,15 @@ export async function checkAndRegisterDevice(deviceId: string, deviceLabel: stri
   }
 }
 
+/** The "allow 2 devices at once" switch of this account (false when it can not be read). */
+export async function fetchTwoDeviceSetting(): Promise<boolean | null> {
+  try { return !!(await rpc<boolean>('my_two_device_setting')); } catch { return null; }
+}
+export async function setTwoDeviceSetting(on: boolean): Promise<{ success: boolean; error?: string }> {
+  try { const r = await rpc<{ success: boolean }>('set_two_device_setting', { p_on: on }); return { success: !!r?.success }; }
+  catch (err) { return { success: false, error: errorText(err, 'Could not save this. Please try again.') }; }
+}
+
 // Self-service: revoke one of THIS account's own other devices — never anyone else's.
 export async function revokeDeviceSession(deviceId: string): Promise<{ success: boolean }> {
   try {

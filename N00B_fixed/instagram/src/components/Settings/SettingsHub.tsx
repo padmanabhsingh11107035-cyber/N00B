@@ -4,6 +4,7 @@ import { ArrowLeft, Moon, Search, Sun, X } from 'lucide-react';
 import { useFullPage } from '../../utils/fullPage';
 import { PageLoading, Row, Section, useStuck } from './kit';
 import { LoginApprovalRow } from './LoginApprovalRow';
+import { TwoDevicesRow } from './TwoDevicesRow';
 import { ROWS, SECTIONS, searchRows, type RowDef } from './registry';
 import { useFeaturesOff } from '../../utils/featureFlags';
 import { PAGES } from './pages';
@@ -163,7 +164,7 @@ export const SettingsHub: React.FC<{ ctx: SettingsContext; onClose: () => void }
     if (r.action) (ctx.actions[r.action] as () => void)();
   };
 
-  const renderRow = (r: RowDef) => r.toggle === 'login-approval' ? <LoginApprovalRow key={r.id} /> : (
+  const renderRow = (r: RowDef) => r.toggle === 'login-approval' ? <LoginApprovalRow key={r.id} /> : r.toggle === 'two-devices' ? <TwoDevicesRow key={r.id} /> : (
     <Row key={r.id} icon={r.icon} label={r.label} sub={r.sub} value={valueOf(r)} danger={r.danger} onClick={() => press(r)} testId={`row-${r.id}`} />
   );
 

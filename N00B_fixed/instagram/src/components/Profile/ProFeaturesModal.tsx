@@ -362,7 +362,7 @@ export const ProFeaturesModal: React.FC<ProFeaturesModalProps> = ({ currentUser,
                   </span>
                   <span className="w-11 h-7 rounded-md shrink-0 shadow-inner" style={{ background: TIER_LOOK[tier.id].bg }} aria-hidden="true" />
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2">
+                    <span className="flex items-center gap-2 max-w-full">
                       <span className="text-[15px] font-bold text-white truncate">{tier.name}</span>
                       {isCurrentTier && <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#0095f6] text-white">YOUR PLAN</span>}
                     </span>

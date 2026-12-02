@@ -136,6 +136,7 @@ import { safeExternalUrl } from '../../utils/safeUrl';
 import { MutualFollowersSheet } from './MutualFollowersSheet';
 import { ShareToChatModal } from './ShareToChatModal';
 import { ProfileQrModal } from './ProfileQrModal';
+import './profileIg.css';
 import type { SettingsContext } from '../Settings/types';
 import { LoadingPage } from '../Common/LoadingPages';
 import { importWithRetry } from '../../utils/lazyRetry';
@@ -697,18 +698,18 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   }
 
   return (
-    <div id="profile-view-container" className="w-full max-w-4xl mx-auto px-4 pt-4 pb-28">
+    <div id="profile-view-container" className="pfx w-full max-w-4xl mx-auto px-4 pt-0 pb-28">
       {/* 1. Profile header, laid out like Instagram's: a top bar, the picture with the numbers beside it, the bio, the buttons, the highlights, then the tabs and an edge-to-edge grid */}
-      <div className={`relative mb-4 ${isOwnProfile ? '' : 'flow-root'}`}>
-        <div className={isOwnProfile ? "flex items-center gap-2 max-[420px]:gap-1 mb-3 rounded-2xl bg-black/70 px-2 py-1.5 [text-shadow:none]" : "pf-float absolute top-0 inset-x-0 z-20 flex items-center gap-2 py-1"} data-testid="profile-topbar">
+      <div className="pfx-root relative mb-4">
+        <div className="pfx-top flex items-center gap-2 max-[420px]:gap-1" data-testid="profile-topbar">
           {isOwnProfile && onOpenCreate && (
             <button type="button" onClick={onOpenCreate} aria-label="Create" data-testid="profile-create" className="shrink-0 p-1 -ml-1 text-white cursor-pointer active:scale-90 transition-transform"><Plus className="w-7 h-7" strokeWidth={1.75} /></button>
           )}
           {!isOwnProfile && (
-            <button type="button" onClick={onGoBack} aria-label="Go to previous page" data-testid="profile-back" className="pf-btn shrink-0 cursor-pointer active:scale-90 transition-transform"><ArrowLeft className="w-5 h-5" /></button>
+            <button type="button" onClick={onGoBack} aria-label="Go to previous page" data-testid="profile-back" className="pfx-icon shrink-0 cursor-pointer active:scale-90 transition-transform"><ArrowLeft className="w-5 h-5" /></button>
           )}
-          <div className="flex items-center gap-1 min-w-0 flex-1">
-            <h1 className={`text-xl max-[420px]:text-base font-extrabold text-white tracking-tight truncate min-w-0 ${isOwnProfile ? '' : 'sr-only'}`} data-testid="profile-username">{targetUser.username}</h1>
+          <div className={`flex items-center gap-1 min-w-0 flex-1 ${isOwnProfile ? '' : 'justify-center'}`}>
+            <h1 className={`text-xl max-[420px]:text-base font-extrabold text-white tracking-tight truncate min-w-0 ${isOwnProfile ? '' : 'pfx-title'}`} data-testid="profile-username">{targetUser.username}</h1>
             {isOwnProfile && (
               <button
                 type="button"
@@ -917,28 +918,28 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         </div>
 
         {/* The wide cover: the person's own colours (or a photo they chose) */}
-        <ProfileCover user={targetUser} isOwn={isOwnProfile} onUpdated={handleProfileUpdated} bleed={!isOwnProfile} />
+        <div className="pfx-cover"><ProfileCover user={targetUser} isOwn={isOwnProfile} onUpdated={handleProfileUpdated} /></div>
         {!isOwnProfile && (isTargetBlocked || isHiddenFromTarget) && (
-          <div className="relative z-[1] flex flex-wrap items-center gap-2 px-1 mt-2">
+          <div className="pfx-o3 relative z-[1] flex flex-wrap items-center gap-2 px-1 mt-2">
             {isTargetBlocked && <span className="pf-chip bg-red-500/20 text-red-400 border border-red-500/30">Blocked</span>}
             {isHiddenFromTarget && <span className="pf-chip bg-violet-500/20 text-violet-300 border border-violet-500/30">Your profile is hidden from them</span>}
           </div>
         )}
 
         {/* Who this is: the big picture sits on the lower edge of the cover, the name, its badges and what kind of account it is underneath */}
-        <div className="relative z-[1] flex flex-col gap-3 px-1 -mt-[54px]" data-testid="profile-identity">
+        <div className="pfx-identity relative z-[1]" data-testid="profile-identity">
           {/* The picture: tap for full screen. The note sits above it like a speech bubble; on your own profile a small + adds a story. */}
           <div className="flex items-end gap-3">
           <div className={`relative shrink-0 ${targetUser.statusNote ? 'mt-7' : ''}`}>
             <div className="relative cursor-pointer group" onClick={() => setShowFullscreenAvatar(true)} title="View profile picture full screen">
               <div
-                style={{ boxShadow: '0 0 0 5px var(--page, #000), 0 10px 28px rgba(0,0,0,.35)' }}
-                className={`w-[108px] h-[108px] sm:w-32 sm:h-32 rounded-full p-[3px] transition-transform group-hover:scale-105 ${
+                style={{ boxShadow: '0 0 0 4px var(--page, #000)' }}
+                className={`w-[88px] h-[88px] sm:w-[104px] sm:h-[104px] rounded-full p-[3px] transition-transform group-hover:scale-105 ${
                   isBusiness
                     ? 'bg-gradient-to-tr from-noob to-noob-strong shadow-[0_0_20px_rgba(255,255,255,0.3)]'
                     : isPrivate
                     ? 'bg-gradient-to-tr from-purple-500 to-pink-500 shadow-[0_0_20px_rgba(255,255,255,0.3)]'
-                    : 'bg-gradient-to-tr from-[#ff4e6a] via-[#ff758c] to-[#ff9966] shadow-[0_0_20px_rgba(255,78,106,0.3)]'
+                    : 'pfx-ring'
                 }`}
               >
                 <AvatarMedia
@@ -957,23 +958,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               </div>
             )}
           </div>
-          {/* On your own profile: a big Avatar button (opens the avatars) and a big + (adds a story), side by side next to the picture */}
-          {isOwnProfile && (
-            <div className="flex-1 min-w-0 flex items-center justify-end gap-2 pb-2">
-              <button type="button" onClick={() => setShowAvatarPicker(true)} aria-label="Avatars" data-testid="profile-avatars-button"
-                className="flex-1 max-w-[220px] min-w-[104px] h-12 rounded-full bg-gradient-to-r from-[#ff4e6a] via-[#ff758c] to-[#ff9966] text-white font-extrabold text-[15px] whitespace-nowrap flex items-center justify-center gap-1.5 px-3 shadow-[0_8px_22px_rgba(255,78,106,0.35)] cursor-pointer active:scale-95 transition-transform">
-                <AvatarsIcon size={24} /> <span>Avatar</span>
-              </button>
-              {onOpenCreate && (
-                <button type="button" onClick={onOpenCreate} aria-label="Add a story" data-testid="profile-add-story" className="shrink-0 w-12 h-12 rounded-full bg-noob text-black flex items-center justify-center shadow-[0_8px_22px_rgba(0,0,0,0.35)] cursor-pointer active:scale-90 transition-transform"><Plus className="w-7 h-7" strokeWidth={3} /></button>
-              )}
-            </div>
-          )}
           </div>
         </div>
 
         {/* The details card: name, @handle and kind of account, the three numbers, the bio and what else they shared, then the buttons: everything in one tidy card under the picture */}
-        <div className="relative z-[1] mt-3 rounded-3xl border border-white/10 bg-black/50 p-4" data-testid="profile-card">
+        <div className="pfx-card relative z-[1]" data-testid="profile-card">
           <div className="min-w-0">
             {/* the verified tick is glued to the LAST WORD of the name (the last word and the tick can never be split onto two lines) */}
             {(() => {
@@ -984,9 +973,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </h2>
               );
             })()}
-            <p className="mt-0.5 text-sm text-zinc-400 truncate" translate="no" data-testid="profile-handle">@{targetUser.username}</p>
-            <div className="mt-1.5 flex flex-wrap items-center gap-1.5 min-w-0">
-              {!targetUser.isVerified && <CheckCircle2 className="w-4 h-4 text-noob fill-noob/20 shrink-0" />}
+            <div className="pfx-handle-row flex flex-wrap items-center gap-1.5 min-w-0">
+              <p className="text-sm text-zinc-400 truncate" translate="no" data-testid="profile-handle">@{targetUser.username}</p>
               {isBusiness ? (
                 <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-noob/20 text-noob font-bold border border-noob/30 flex items-center gap-1 whitespace-nowrap"><Briefcase className="w-3 h-3" /> Business</span>
               ) : isPrivate ? (
@@ -1011,20 +999,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             )}
           </div>
 
-        {/* The three numbers: one even row of three, so every label is written in full */}
-        <div className="mt-4 grid grid-cols-3 divide-x divide-white/10 border-y border-white/10" data-testid="profile-stats">
-          <div className="min-w-0 px-2 py-2.5 text-center">
-            <span className="block text-lg font-extrabold text-white leading-tight">{displayedPosts.length}</span>
-            <span className="block text-xs font-semibold text-zinc-400">Posts</span>
-          </div>
-          <button type="button" onClick={() => setFollowListTab('followers')} className="min-w-0 px-2 py-2.5 text-center cursor-pointer active:bg-white/5 transition-colors">
-            <span className="block text-lg font-extrabold text-white leading-tight">{(targetUser.followersCount || 0).toLocaleString()}</span>
-            <span className="block text-xs font-semibold text-zinc-400">Followers</span>
-          </button>
-          <button type="button" onClick={() => setFollowListTab('following')} className="min-w-0 px-2 py-2.5 text-center cursor-pointer active:bg-white/5 transition-colors">
-            <span className="block text-lg font-extrabold text-white leading-tight">{(targetUser.followingCount || 0).toLocaleString()}</span>
-            <span className="block text-xs font-semibold text-zinc-400">Following</span>
-          </button>
+        {/* The three numbers: one inline line, the numbers in bold */}
+        <div className="pfx-stats" data-testid="profile-stats">
+          <span><b>{displayedPosts.length}</b> Posts</span>
+          <button type="button" onClick={() => setFollowListTab('followers')} className="cursor-pointer"><b>{(targetUser.followersCount || 0).toLocaleString()}</b> Followers</button>
+          <button type="button" onClick={() => setFollowListTab('following')} className="cursor-pointer"><b>{(targetUser.followingCount || 0).toLocaleString()}</b> Following</button>
         </div>
 
         {/* The bio: the words, the link, then the rest of what this person shared, each in its own place */}
@@ -1038,7 +1017,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               href={safeExternalUrl(targetUser.website) as string}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/10 bg-black/50 px-3.5 py-2 text-sm font-semibold text-sky-400 active:bg-white/5 min-w-0"
+              className="pfx-link inline-flex max-w-full items-center gap-1.5 text-sm font-semibold min-w-0"
             >
               <Link2 className="w-4 h-4 shrink-0" />
               <span className="truncate">{targetUser.website.replace(/^https?:\/\//, '')}</span>
@@ -1135,7 +1114,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
 
         {/* Mood Status: how this person feels, only when they chose to share it with the person looking (and it has not expired). It sits right above the Professional dashboard. */}
         {!isTargetBlocked && (
-          <div className="mt-3">
+          <div className="pfx-o7 mt-3">
             <ProfileMoodChip userId={targetUser.id} isOwnProfile={isOwnProfile} onOpenFunPage={onOpenFunPage} />
           </div>
         )}
@@ -1146,7 +1125,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             type="button"
             onClick={onOpenProfessionalDashboard}
             data-testid="profile-dashboard-card"
-            className="mt-3 w-full text-left rounded-xl bg-zinc-800/80 hover:bg-zinc-800 px-4 py-3 cursor-pointer transition-colors"
+            className="pfx-o8 mt-3 w-full text-left rounded-xl bg-zinc-800/80 hover:bg-zinc-800 px-4 py-3 cursor-pointer transition-colors"
           >
             <span className="block text-base font-extrabold text-white">Professional dashboard</span>
             <span className="block text-sm text-zinc-400">Live organic impressions, profile engagement &amp; growth</span>
@@ -1159,7 +1138,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             type="button"
             onClick={() => { setShowThreeDotsMenu(false); setShowSettingsHub(true); }}
             data-testid="profile-account-type"
-            className="mt-3 flex w-full items-center gap-3 rounded-xl border border-white/10 bg-black/50 px-4 py-2.5 text-left cursor-pointer active:bg-white/5 transition-colors"
+            className="pfx-o9 mt-3 flex w-full items-center gap-3 rounded-xl border border-white/10 bg-black/50 px-4 py-2.5 text-left cursor-pointer active:bg-white/5 transition-colors"
           >
             {isPrivate ? <Lock className="w-4 h-4 shrink-0 text-purple-300" /> : isBusiness ? <Briefcase className="w-4 h-4 shrink-0 text-noob" /> : <GlobeIcon className="w-4 h-4 shrink-0 text-sky-300" />}
             <span className="min-w-0 flex-1">
@@ -1171,9 +1150,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         )}
 
         {/* The buttons: two equal grey ones (Edit profile / Share profile), or Follow / Message / share on someone else's profile */}
-        <div className="mt-3 flex items-center gap-2 w-full">
+        <div className="pfx-btnrow pfx-o5 flex items-center gap-2">
           {isOwnProfile ? (
             <>
+              <button type="button" onClick={() => setShowAvatarPicker(true)} aria-label="Avatars" data-testid="profile-avatars-button" className="pfx-btn pfx-secondary pfx-sq shrink-0 cursor-pointer"><AvatarsIcon size={20} /><span className="sr-only">Avatar</span></button>
               {onOpenCreate && (
                 <button
                   onClick={onOpenCreate}
@@ -1309,7 +1289,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           day it went up (see the 22 Sep story/highlight redesign) — plus, on your own profile,
           any you made directly with "+ New" without ever posting a story for them. */}
       {(isOwnProfile || highlights.length > 0) && (
-        <div className="mb-4 flex items-start gap-4 overflow-x-auto pb-2 no-scrollbar">
+        <div className="pfx-hl mb-3 flex items-start gap-4 overflow-x-auto pb-2 no-scrollbar">
           {isOwnProfile && (
             <div
               onClick={() => {
@@ -1386,7 +1366,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       {!isOwnProfile && !isTargetBlocked && <ProfileSuggestions currentUser={currentUser} targetUser={targetUser} allUsers={allUsers} onToggleFollowUser={onToggleFollowUser} onOpenProfile={onNavigateToUserProfile} />}
 
       {/* 6. Profile Content Navigation Tabs: only icons, spread over the whole width, the open one underlined */}
-      <div role="tablist" className="flex items-stretch border-b border-zinc-800 -mx-4 sm:mx-0 mb-0.5" data-testid="profile-tabs">
+      <div role="tablist" className="pfx-tabs flex items-stretch -mx-4 sm:mx-0 mb-0.5 overflow-x-auto no-scrollbar" data-testid="profile-tabs">
         {profileTabs.map((t) => (
           <button
             key={t.id}
@@ -1395,11 +1375,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             aria-label={t.label}
             title={t.title}
             onClick={() => setActiveTab(t.id)}
-            className={`flex-1 flex items-center justify-center py-3 transition-colors border-b-2 -mb-px cursor-pointer ${
-              activeTab === t.id ? 'border-noob text-noob' : 'border-transparent text-zinc-500 hover:text-zinc-300'
-            }`}
+            className={`pfx-tab flex-1 flex items-center justify-center whitespace-nowrap cursor-pointer ${activeTab === t.id ? 'is-on' : ''}`}
           >
-            <t.Icon className="w-6 h-6" strokeWidth={1.75} />
+            {t.label}
           </button>
         ))}
       </div>

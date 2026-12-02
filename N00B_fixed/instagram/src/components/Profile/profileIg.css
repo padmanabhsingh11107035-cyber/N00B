@@ -1,0 +1,63 @@
+/* The profile page in the Instagram layout (2026-12-02), dark and light:
+   top bar (back, @name in the middle, three dots) - a wide cover - the round picture with the gradient ring on the cover's lower edge and the buttons beside it - name with the tick glued to
+   its last word, @handle, bio, link - the three numbers on one line - highlights - text tabs with an underline - the 3-column grid. Only looks: every button and every handler is the old one. */
+.pfx { --pfx-fg: #f5f5f5; --pfx-mute: #a8a8a8; --pfx-link: #7db4ff; --pfx-sec-bg: #262626; --pfx-sec-fg: #f5f5f5; --pfx-pri-bg: #f5f5f5; --pfx-pri-fg: #0a0a0a; --pfx-line: #262626; --pfx-chip: #1c1c1c; }
+:root[data-theme="light"] .pfx { --pfx-fg: #0a0a0a; --pfx-mute: #737373; --pfx-link: #00376b; --pfx-sec-bg: #efefef; --pfx-sec-fg: #0a0a0a; --pfx-pri-bg: #262626; --pfx-pri-fg: #ffffff; --pfx-line: #dbdbdb; --pfx-chip: #efefef; }
+
+/* the header is one column; each block has its place (order), so the buttons can sit beside the picture without moving any code */
+.pfx-root { display: flex; flex-direction: column; margin-bottom: 4px !important; }
+.pfx-top { order: 1; min-height: 52px; padding: 2px 0; position: relative; z-index: 3; }
+.pfx-cover { order: 2; }
+.pfx-o3 { order: 3; }
+.pfx-identity { order: 4; }
+.pfx-o5 { order: 5; }
+.pfx-card { order: 6; padding-top: 10px; }
+.pfx-o7 { order: 7; } .pfx-o8 { order: 8; } .pfx-o9 { order: 9; } .pfx-o10 { order: 10; }
+.pfx-root > :not(.pfx-top):not(.pfx-cover):not(.pfx-o3):not(.pfx-identity):not(.pfx-o5):not(.pfx-card):not(.pfx-o7):not(.pfx-o8):not(.pfx-o9) { order: 10; }
+
+/* top bar */
+.pfx-icon { width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: transparent; color: var(--pfx-fg); border-radius: 9999px; padding: 0; }
+.pfx-title { text-align: center; font-size: 17px !important; font-weight: 800 !important; color: var(--pfx-fg) !important; letter-spacing: -0.01em; }
+.pfx-title::before { content: "@"; }
+.pfx-top [data-testid="profile-three-dots"] { color: var(--pfx-fg); background: transparent !important; }
+
+/* the picture: gradient ring, a gap in the page colour, half on the cover */
+.pfx-identity { padding: 0; }
+.pfx-identity > .flex { margin-top: -44px; }
+.pfx-ring { background: linear-gradient(45deg, #f9a94b 0%, #e1306c 52%, #833ab4 100%); }
+.pfx-identity .group > div > .rounded-full, .pfx-identity img { background: var(--page, #000); }
+
+/* the buttons beside the picture */
+.pfx-btnrow { margin: -42px 0 0 108px; justify-content: flex-end; width: auto; gap: 6px; min-height: 34px; }
+.pfx-btnrow > button, .pfx-btnrow > a { flex: 0 0 auto !important; width: auto !important; height: 34px; min-height: 34px; padding: 0 14px !important; border-radius: 10px !important; border: 0 !important; font-size: 14px !important; font-weight: 600 !important; line-height: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--pfx-sec-bg) !important; color: var(--pfx-sec-fg) !important; box-shadow: none !important; }
+.pfx-btnrow > button svg { width: 18px; height: 18px; }
+.pfx-btnrow > button[data-testid="profile-edit"], .pfx-btnrow > button.bg-noob:first-child { background: var(--pfx-pri-bg) !important; color: var(--pfx-pri-fg) !important; }
+.pfx-btnrow > button[data-testid="profile-avatars-button"], .pfx-btnrow > button[data-testid="profile-add-story"], .pfx-btnrow > button[aria-label="Share Profile"] { width: 38px !important; padding: 0 !important; }
+.pfx-btnrow > button[data-testid="profile-add-story"] { font-size: 0 !important; gap: 0; }
+.pfx-btnrow > button[data-testid="profile-add-story"] svg { width: 20px; height: 20px; }
+.pfx-btnrow > button.bg-red-600 { background: #ed4956 !important; color: #fff !important; }
+.pfx-btnrow > button:active { transform: scale(0.96); }
+
+/* name, handle, bio, link */
+.pfx-card [data-testid="profile-name"] { font-size: 17px !important; line-height: 1.25 !important; font-weight: 800 !important; color: var(--pfx-fg) !important; }
+.pfx-card [data-testid="profile-name"] svg { width: 18px; height: 18px; }
+.pfx-handle-row { margin-top: 1px; }
+.pfx-handle-row [data-testid="profile-handle"] { font-size: 14px; color: var(--pfx-mute) !important; }
+.pfx-card p.text-sm.text-white { font-size: 14px; line-height: 1.4; color: var(--pfx-fg) !important; }
+.pfx-link { color: var(--pfx-link) !important; padding: 0 !important; border: 0 !important; background: none !important; font-size: 14px; }
+.pfx-card .mt-4.space-y-3 { margin-top: 8px; }
+
+/* the three numbers on one line */
+.pfx-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; margin-top: 12px; font-size: 14px; color: var(--pfx-fg); }
+.pfx-stats > * { background: none; border: 0; padding: 0; color: inherit; font: inherit; }
+.pfx-stats b { font-weight: 800; }
+
+/* highlights */
+.pfx-hl { margin-top: 12px; }
+.pfx-hl .w-16 { width: 62px; height: 62px; }
+.pfx-hl .text-xs { font-size: 12px; }
+
+/* tabs: text, the open one bold with an underline */
+.pfx-tabs { border-bottom: 1px solid var(--pfx-line); margin-top: 6px; }
+.pfx-tab { padding: 12px 16px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: transparent; color: var(--pfx-mute); font: inherit; font-size: 15px; font-weight: 600; }
+.pfx-tab.is-on { color: var(--pfx-fg); border-bottom-color: var(--pfx-fg); font-weight: 800; }

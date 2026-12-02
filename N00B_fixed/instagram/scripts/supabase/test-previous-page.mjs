@@ -79,6 +79,10 @@ const REVIEWED = new Set([
   'Chat/ChatView.tsx|setCallIsOutgoing|setShowCallModal(true)',                            // an incoming call replaces what was on screen
   'src/App.tsx|setLiveLoungeMeetingId|setShowLiveLoungeUpsell(true)',                      // a notification opens a page of another tab: the notification list closes (the tab is under it)
   'Stories/StoryTray.tsx|setSelectedNoteViewer|onOpenStatusNoteModal(',                    // the note viewer plays a song by itself: it must stop while the note is edited
+  'Profile/ProfileView.tsx|setShowQrScannerPage|setQrFromScanner(true)',                    // My QR opened from the scanner: the scanner steps aside and comes back when My QR is closed (Back returns to it)
+  'Profile/ProfileView.tsx|setQrFromScanner|setShowQrScannerPage(true)',                    // ...and that is the coming back
+  'Ads/ReelsAdHost.tsx|setReady|setArmed(true)',                                            // an ad page between reels: its own state, the reels stay underneath
+  'Ads/ReelsAdHost.tsx|setOpen|onOpenChange(',                                              // (same)
   'Profile/ProfileView.tsx|setActiveHighlightForViewer|setShowHighlightManager(true)',    // the highlight viewer plays stories by itself: it must stop while the highlight is edited
   'Profile/ProfileView.tsx|setEditingHighlight|setShowHighlightManager(true)',            // a new highlight: nothing was open
   // the Settings hub walks the browser history itself (its own back stack)

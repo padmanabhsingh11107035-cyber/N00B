@@ -17,8 +17,8 @@ const line = /<button\s+onClick=\{\(\) => setShowMutualFollowersSheet\(true\)\}\
 check(!!line, 'the line is found');
 check(/max-w-full/.test(line?.[1] || '') && /min-w-0/.test(line?.[1] || ''), 'its button can not grow wider than the card (max-w-full min-w-0)', line?.[1]);
 check(/min-w-0/.test(line?.[2] || '') && /break-words/.test(line?.[2] || '') && !/truncate/.test(line?.[2] || ''), 'the text wraps onto a second line instead of running off the screen', line?.[2]);
-check(/<div className="flex items-center gap-1 min-w-0 flex-1">\s*<h1 className=\{`[^`]*truncate min-w-0[^`]*`\} data-testid="profile-username">\{targetUser\.username\}<\/h1>/.test(pv), 'the @username in the bar above a profile shrinks instead of pushing the bar wider');
-check(/<h2 className="[^"]*min-w-0 break-words \[overflow-wrap:anywhere\]">\{targetUser\.displayName \|\| targetUser\.username\}<\/h2>/.test(pv), 'a long display name beside the picture wraps');
+check(/<div className=\{`flex items-center gap-1 min-w-0 flex-1 [^`]*`\}>\s*<h1 className=\{`[^`]*truncate min-w-0[^`]*`\} data-testid="profile-username">\{targetUser\.username\}<\/h1>/.test(pv), 'the @username in the bar above a profile shrinks instead of pushing the bar wider');
+check(/<h2 className="[^"]*min-w-0 break-words \[overflow-wrap:anywhere\]" data-testid="profile-name">/.test(pv), 'a long display name beside the picture wraps');
 
 section('2. The Ask card, the post header, the story header');
 const fun = read('src/components/Profile/ProfileFunCards.tsx');

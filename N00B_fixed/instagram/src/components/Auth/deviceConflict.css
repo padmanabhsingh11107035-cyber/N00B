@@ -1,0 +1,40 @@
+/* "You're signed in on another device": Instagram's account-screen look. A clean full-screen sheet, the Instagram gradient ring around a phone, a rounded device card, blue buttons, grey small
+   text. Dark by default; light when the app is in Light mode. */
+.dc-root { --dc-bg: #000; --dc-surface: #121212; --dc-line: #262626; --dc-ink: #f5f5f5; --dc-mute: #a8a8a8; --dc-blue: #0095f6; --dc-blue2: #1877f2; --dc-icon-bg: #1c1c1c;
+  position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: calc(max(var(--sat, 0px), env(safe-area-inset-top, 0px)) + 16px) 20px calc(env(safe-area-inset-bottom, 0px) + 16px);
+  background: var(--dc-bg); color: var(--dc-ink); overflow-y: auto; font-family: -apple-system, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', system-ui, sans-serif; animation: dc-fade .22s ease-out both; }
+:root[data-theme="light"] .dc-root { --dc-bg: #fff; --dc-surface: #fafafa; --dc-line: #dbdbdb; --dc-ink: #262626; --dc-mute: #737373; --dc-icon-bg: #efefef; }
+.dc-root *, .dc-root *::before, .dc-root *::after { box-sizing: border-box; }
+@keyframes dc-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dc-rise { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes dc-spin { to { transform: rotate(360deg); } }
+@keyframes dc-pulse { 0% { box-shadow: 0 0 0 0 rgba(48, 209, 88, .55); } 70%, 100% { box-shadow: 0 0 0 7px rgba(48, 209, 88, 0); } }
+
+/* two soft Instagram-coloured glows behind the sheet */
+.dc-glow { position: absolute; width: 340px; height: 340px; border-radius: 50%; filter: blur(90px); opacity: .32; pointer-events: none; }
+.dc-g1 { left: -120px; top: -90px; background: #d62976; } .dc-g2 { right: -130px; bottom: -110px; background: #4f5bd5; }
+:root[data-theme="light"] .dc-glow { opacity: .16; }
+
+.dc-sheet { position: relative; width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; text-align: center; animation: dc-rise .34s cubic-bezier(.2, .9, .3, 1.1) both; }
+.dc-ring { width: 108px; height: 108px; display: grid; place-items: center; border-radius: 50%; padding: 3.5px; background: conic-gradient(from 210deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75); animation: dc-spin 9s linear infinite; }
+.dc-ring-in { width: 100%; height: 100%; display: grid; place-items: center; border-radius: 50%; background: var(--dc-bg); color: var(--dc-ink); animation: dc-spin 9s linear infinite reverse; }
+.dc-title { margin: 22px 0 0; font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
+.dc-sub { margin: 10px 4px 0; font-size: 15px; line-height: 1.45; color: var(--dc-mute); }
+
+.dc-list { width: 100%; margin-top: 26px; display: flex; flex-direction: column; gap: 10px; }
+.dc-card { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border-radius: 16px; background: var(--dc-surface); border: 1px solid var(--dc-line); text-align: left; }
+.dc-dev { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: var(--dc-icon-bg); color: var(--dc-ink); }
+.dc-info { flex: 1; min-width: 0; }
+.dc-name { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dc-seen { margin: 2px 0 0; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--dc-mute); }
+.dc-dot { width: 8px; height: 8px; border-radius: 50%; background: #30d158; animation: dc-pulse 1.8s ease-out infinite; }
+.dc-logout { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--dc-blue); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: transform .12s, background .15s; }
+.dc-logout:hover { background: var(--dc-blue2); }
+.dc-logout:active { transform: scale(.95); }
+.dc-logout:disabled { opacity: .6; cursor: default; }
+
+.dc-safe { margin: 20px 0 0; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; color: var(--dc-mute); }
+.dc-cancel { margin-top: 14px; width: 100%; height: 48px; border: 1px solid var(--dc-line); border-radius: 12px; background: transparent; color: var(--dc-ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.dc-cancel:active { background: var(--dc-surface); }
+@media (prefers-reduced-motion: reduce) { .dc-ring, .dc-ring-in, .dc-dot { animation: none; } }
+@media (max-height: 640px) { .dc-ring { width: 84px; height: 84px; } .dc-title { margin-top: 14px; font-size: 21px; } .dc-list { margin-top: 18px; } }

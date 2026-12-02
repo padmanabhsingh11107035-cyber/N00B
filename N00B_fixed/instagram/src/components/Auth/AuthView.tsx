@@ -57,6 +57,7 @@ import { NoobStackLoader } from '../Common/NoobStackLoader';
 import { tabSessions } from '../../services/supabase';
 import { getDeviceId, getDeviceLabel } from '../../utils/deviceId';
 import { formatRelativeTime } from '../../utils/formatTime';
+import { DeviceConflictSheet } from './DeviceConflictSheet';
 import { TermsAndConditions } from '../Legal/TermsAndConditions';
 import { PrivacyPolicy } from '../Legal/PrivacyPolicy';
 import { BirthdayWheelPicker } from './BirthdayWheelPicker';
@@ -2082,52 +2083,19 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthSuccess, notice }) => 
           instead of the app when the account is already active on another device — picking "Log
           out" revokes that device's session and, once no conflict remains, continues straight in. */}
       {deviceConflict && (
-        <div className="fixed inset-0 z-[80] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-sm bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-4">
-            <div className="text-center space-y-2">
-              <div className="w-14 h-14 mx-auto rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center">
-                <Smartphone className="w-7 h-7 text-amber-400" />
-              </div>
-              <h3 className="text-sm font-bold text-white">You're already signed in elsewhere</h3>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                NOOB only allows one device at a time. Log out of the device below to continue signing in here.
-              </p>
-            </div>
-            <div className="space-y-2">
-              {deviceConflict.map((d) => (
-                <div key={d.deviceId} className="flex items-center justify-between gap-3 bg-black/40 border border-zinc-800 rounded-2xl px-3.5 py-3">
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-white truncate">{d.label}</p>
-                    <p className="text-[10px] text-zinc-500">Active {formatRelativeTime(d.lastSeenAt)}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleLogOutOtherDevice(d.deviceId)}
-                    disabled={deviceActionBusy === d.deviceId}
-                    className="shrink-0 flex items-center gap-1.5 px-3 py-2 bg-red-500/15 border border-red-500/40 text-red-400 text-[11px] font-bold rounded-xl cursor-pointer hover:bg-red-500/25 disabled:opacity-50 transition-colors"
-                  >
-                    {deviceActionBusy === d.deviceId ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <LogOut className="w-3.5 h-3.5" />}
-                    Log out
-                  </button>
-                </div>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={async () => {
-                // This device authenticated successfully but never finished entering the app — leaving
-                // that session dangling would just mean this box reappears from a fresh load; sign it
-                // back out so cancelling actually returns to a clean, logged-out login screen.
-                await logoutUser();
-                setDeviceConflict(null);
-                setPendingAuthUser(null);
-              }}
-              className="w-full py-2.5 text-xs font-semibold text-zinc-400 hover:text-white cursor-pointer"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
+        <DeviceConflictSheet
+          devices={deviceConflict.map((d) => ({ id: d.deviceId, label: d.label, seen: formatRelativeTime(d.lastSeenAt), recent: Date.now() - new Date(d.lastSeenAt).getTime() < 5 * 60 * 1000 }))}
+          busyId={deviceActionBusy}
+          onLogOut={handleLogOutOtherDevice}
+          onCancel={async () => {
+            // This device authenticated successfully but never finished entering the app — leaving
+            // that session dangling would just mean this box reappears from a fresh load; sign it
+            // back out so cancelling actually returns to a clean, logged-out login screen.
+            await logoutUser();
+            setDeviceConflict(null);
+            setPendingAuthUser(null);
+          }}
+        />
       )}
 
       {/* Help for people who can not log in: the NOOB support character, bottom right. It opens a chat that asks for the email, the problem and the User ID, and can email a one-time code that logs

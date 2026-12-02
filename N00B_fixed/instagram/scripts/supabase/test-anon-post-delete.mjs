@@ -14,5 +14,7 @@ check(sql2.includes('m.author_id = auth.uid()') && sql2.includes('revoke execute
 check(/'my-anonymous'/.test(rt) && /MyAnonymousPage/.test(read('src/components/Fun/FunHub.tsx')) && /data-testid="my-anonymous-page"/.test(my), 'the page has its own address /my-anonymous and opens through the Fun hub');
 check(/data-testid="profile-anon-card"/.test(fc) && /<ProfileAnonCard isOwnProfile/.test(read('src/components/Profile/ProfileView.tsx')) && fc.includes('if (!isOwnProfile'), 'my own profile has the row, nobody else sees it');
 check(/data-testid="anon-you"/.test(read('src/components/Feed/HomeMix.tsx')) && read('src/components/Feed/HomeMix.tsx').includes('mine && user ?'), 'the writer sees their own name on the post, only when it is theirs');
+check(hm.includes('const syncHeight') && hm.includes('style={h ? { height: h } : undefined}') && css.includes('.hm-pics { display: flex; align-items: flex-start;'), 'several pictures: the strip is exactly as tall as the picture showing (a shorter one leaves no empty space)');
+check(/\.hm-pic \{[^}]*max-height: min\(78vh, 760px\); object-fit: contain;/.test(css) && !/\.hm-pic \{[^}]*max-height: 520px/.test(css), 'a picture is shown whole on a laptop (not cut to a fixed height)');
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

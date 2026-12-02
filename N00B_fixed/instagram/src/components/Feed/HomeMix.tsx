@@ -211,6 +211,17 @@ const AnonPics: React.FC<{ keys: string[]; canRemove?: boolean; busy?: boolean; 
   const [at, setAt] = useState(0);
   const [armedKey, setArmedKey] = useState<string | null>(null);
   const strip = useRef<HTMLDivElement>(null);
+  const [h, setH] = useState<number | null>(null);   // the height of the picture that is showing: the strip is exactly that tall, so a shorter picture leaves no empty space under it
+  const syncHeight = React.useCallback((i: number) => {
+    const el = strip.current?.children[i] as HTMLElement | undefined;
+    if (el && el.offsetHeight > 0) setH(el.offsetHeight);
+  }, []);
+  useEffect(() => { syncHeight(at); }, [at, keys.length, syncHeight]);
+  useEffect(() => {
+    const on = () => syncHeight(at);
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, [at, syncHeight]);
   const onScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const el = e.currentTarget;
     const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
@@ -231,10 +242,10 @@ const AnonPics: React.FC<{ keys: string[]; canRemove?: boolean; busy?: boolean; 
   );
   return (
     <div className="hm-pics-wrap" data-testid="home-anon-pics">
-      <div className="hm-pics" ref={strip} onScroll={onScroll}>
+      <div className="hm-pics" ref={strip} onScroll={onScroll} style={h ? { height: h } : undefined}>
         {keys.map((k) => (
           <div key={k} className="hm-slide">
-            <img src={resolveMedia(k)} alt="" loading="lazy" decoding="async" className="hm-pic" data-testid="home-anon-pic" draggable={false} />
+            <img src={resolveMedia(k)} alt="" loading="lazy" decoding="async" className="hm-pic" data-testid="home-anon-pic" draggable={false} onLoad={() => syncHeight(at)} />
             {bin(k)}
           </div>
         ))}

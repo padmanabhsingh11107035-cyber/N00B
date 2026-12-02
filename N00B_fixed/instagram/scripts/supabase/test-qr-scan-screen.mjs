@@ -15,5 +15,8 @@ check(pv.includes('onMyQr={() => { setShowQrScannerPage(false); setQrFromScanner
 check(pv.includes('if (qrFromScanner) { setQrFromScanner(false); setShowQrScannerPage(true); }'), 'My QR opened from the scanner: Back returns to the scanner, not to the page under it');
 check(qrCss.includes('.qr-body { justify-content: flex-start;') && qrCss.includes('.qr-card { margin-top: auto; }') && qrCss.includes('calc(100dvh - 560px)'), 'My QR page: nothing is cut at the top or bottom (centred with auto margins, the code shrinks on a short screen)');
 check(/\.dr-reel-line \{ position: absolute; z-index: 2;/.test(read('src/components/Draw/draw.css')) && /\.dr-reel-strip \{ display: flex; position: relative; z-index: 1;/.test(read('src/components/Draw/draw.css')), 'NOOB Draw: the green pointer line is in front of the prize boxes');
+const dc = read('src/components/Auth/DeviceConflictSheet.tsx'), dcCss = read('src/components/Auth/deviceConflict.css'), authView = read('src/components/Auth/AuthView.tsx');
+check(dc.includes('data-testid="device-conflict-logout"') && dc.includes('data-testid="device-conflict-cancel"') && dc.includes("You're signed in on another device") && dcCss.includes('conic-gradient') && dcCss.includes(':root[data-theme="light"] .dc-root'), 'the "signed in on another device" page: Instagram look (gradient ring, device card, blue Log out), dark and light');
+check(authView.includes('<DeviceConflictSheet') && authView.includes('onLogOut={handleLogOutOtherDevice}') && authView.includes('await logoutUser();') && !authView.includes('You\'re already signed in elsewhere'), 'the login screen uses it, with the same Log out and Cancel behaviour as before');
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

@@ -358,8 +358,9 @@ header.hv-top .hv-seg button { flex: 1 1 0 !important; min-width: 0; text-align:
 .hv-card:active { transition: transform .12s; }
 @media (prefers-reduced-motion: reduce) { header.hv-top { transition: none; } .hv-feed > article.hv-card { animation: none; } }
 
-/* Frosted glass over the top 25% of the screen once the page has moved (only over the middle column on a laptop). The top bar sits on it; stories and posts blur beneath and fade out toward its lower edge. */
-.hs-glass { position: fixed; top: 0; left: var(--doodle-l, 0px); right: var(--doodle-r, 0px); height: 25vh; z-index: 30; pointer-events: none; opacity: 0; transition: opacity .35s ease; background: linear-gradient(to bottom, color-mix(in srgb, var(--page) 78%, transparent) 0%, color-mix(in srgb, var(--page) 38%, transparent) 60%, transparent 100%); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); }
-.hs-glass.is-on { opacity: 1; }
+/* Frosted glass over the top 25% of the screen once the page has moved (only over the middle column on a laptop), like Zomato's: a tinted blur you can still see the posts through, a clear bright edge at the bottom with a soft shadow under it, a thin highlight on top. It drops in with a small spring. */
+.hs-glass { position: fixed; top: 0; left: var(--doodle-l, 0px); right: var(--doodle-r, 0px); height: 25vh; z-index: 30; pointer-events: none; opacity: 0; transform: translateY(-14px); transition: opacity .3s ease, transform .5s cubic-bezier(.2, .9, .25, 1.15); background: linear-gradient(to bottom, color-mix(in srgb, var(--page) 74%, transparent) 0%, color-mix(in srgb, var(--page) 52%, transparent) 100%); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); border-bottom: 1px solid rgba(255, 255, 255, .18); border-radius: 0 0 22px 22px; box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .10), inset 0 -1px 0 rgba(255, 255, 255, .05); }
+:root[data-theme="light"] .hs-glass { border-bottom-color: rgba(20, 20, 40, .14); box-shadow: 0 14px 30px -16px rgba(20, 20, 40, .35), inset 0 1px 0 rgba(255, 255, 255, .7); }
+.hs-glass.is-on { opacity: 1; transform: none; }
 header.hv-top.hv-scrolled { background: transparent !important; box-shadow: none !important; }
 @media (prefers-reduced-motion: reduce) { .hs-glass { transition: none; } }

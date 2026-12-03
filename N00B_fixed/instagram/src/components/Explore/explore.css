@@ -178,7 +178,7 @@
 /* Suggested people as rows (2026-12-03), like the picture: ringed picture, name and @handle, why they are suggested, a blue Noob button. */
 .ex-rowlist { display: flex; flex-direction: column; gap: 10px; }
 .ex-ur { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 20px; background: var(--ex-card); border: 1px solid var(--ex-line); animation: ex-rise .5s cubic-bezier(.2, .8, .2, 1) backwards; min-width: 0; }
-.ex-ur-av { position: relative; flex: 0 0 auto; width: 58px; height: 58px; border-radius: 999px; padding: 2.5px; background: var(--ex-grad); }
+.ex-ur-av { position: relative; flex: 0 0 auto; width: 58px; height: 58px; border-radius: 999px; padding: 2.5px; background: var(--ex-surface-2); }
 .ex-ur-av img { width: 100%; height: 100%; border-radius: 999px; object-fit: cover; border: 2.5px solid var(--ex-card); display: block; background: var(--ex-surface); }
 .ex-ur-on { position: absolute; right: 1px; bottom: 1px; width: 14px; height: 14px; border-radius: 999px; background: #2fbf71; border: 2.5px solid var(--ex-card); }
 .ex-ur-main { flex: 1 1 auto; min-width: 0; cursor: pointer; }
@@ -200,13 +200,15 @@
 }
 @media (prefers-reduced-motion: reduce) { .ex-ur { animation: none; } }
 
-/* Explore's background: no doodle here, a soft colour design instead (violet, pink and amber glows on deep ink in Dark; the same glows, pale, on warm white in Light). It replaces the page's
-   doodle layer (body::after, which already stays inside the middle box on a laptop) only while Explore is open. Not shown when the person switched the background off in Settings. */
-html[data-page="explore"] body::after {
-  background: radial-gradient(70% 42% at 8% 0%, rgba(124, 92, 255, .38), transparent 72%), radial-gradient(60% 38% at 100% 10%, rgba(255, 77, 141, .30), transparent 70%), radial-gradient(80% 46% at 50% 105%, rgba(255, 174, 66, .20), transparent 72%), linear-gradient(180deg, #0f0c1d 0%, #0a0a0f 100%);
-  opacity: 1;
-}
-html[data-theme="light"][data-page="explore"] body::after {
-  background: radial-gradient(70% 42% at 8% 0%, rgba(124, 92, 255, .20), transparent 72%), radial-gradient(60% 38% at 100% 10%, rgba(255, 77, 141, .16), transparent 70%), radial-gradient(80% 46% at 50% 105%, rgba(255, 174, 66, .20), transparent 72%), linear-gradient(180deg, #fbf8ff 0%, #ffffff 100%);
-  opacity: 1;
-}
+/* Explore's background: plain and calm, like paper and ink - one warm tone, no glow, no gradient colours. */
+html[data-page="explore"] body::after { background: linear-gradient(180deg, #17140f 0%, #100e0b 100%); opacity: 1; }
+html[data-theme="light"][data-page="explore"] body::after { background: linear-gradient(180deg, #f7f1e6 0%, #f2ebdd 100%); opacity: 1; }
+html[data-page="explore"] { --ex-surface: rgba(255, 240, 215, .07); --ex-surface-2: rgba(255, 240, 215, .13); --ex-line: rgba(255, 240, 215, .12); --ex-muted: #a8a093; --ex-card: #1d1914; }
+html[data-theme="light"][data-page="explore"] { --ex-surface: #ebe3d3; --ex-surface-2: #e0d6c2; --ex-line: rgba(60, 45, 20, .14); --ex-muted: #75695a; --ex-card: #fffdf8; }
+html[data-page="explore"] .exs-mic { background-image: none; border: 1px solid var(--ex-line); box-shadow: none; }
+html[data-page="explore"] .exs-mic.is-on { animation: none; border-color: #0095f6; }
+html[data-page="explore"] .exs-pill:focus-within { border-color: #0095f6; box-shadow: 0 0 0 3px rgba(0, 149, 246, .18); }
+html[data-page="explore"] .exs-veg input:focus-visible + i { outline-color: #0095f6; }
+.ex-chips-2 { margin-top: 8px; align-items: center; }
+.ex-chips-l { flex: none; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ex-muted); padding: 0 2px 0 6px; }
+.ex-chip-s { height: 32px; padding: 0 13px; font-size: 12.5px; }

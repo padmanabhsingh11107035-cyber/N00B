@@ -15,6 +15,6 @@ check(/data-testid="explore-mic"/.test(src) && /data-testid="explore-verified-sw
 check(/className="ex-ur"/.test(src) && /ex-ur-follow/.test(src) && /ex-why is-on/.test(src) && !/className="ex-fb"/.test(src), 'suggested people are rows (ringed picture, name and @handle, why they are suggested, a blue Noob button), not big cards');
 const excss = read('src/components/Explore/explore.css');
 check(!/setDismissed|Remove @\$\{user\.username\} from suggestions/.test(src) && !/ex-ur-icon" onClick=\{\(\) => set/.test(src), 'no cross under the Noob button (nothing to dismiss a person with)');
-check(excss.includes('html[data-page="explore"] body::after') && excss.includes('html[data-theme="light"][data-page="explore"] body::after') && /radial-gradient\(70% 42% at 8% 0%, rgba\(124, 92, 255/.test(excss), 'Explore has no doodle behind it: a soft colour design (violet, pink and amber glows) in Dark and in Light');
+check(excss.includes('html[data-page="explore"] body::after') && excss.includes('html[data-theme="light"][data-page="explore"] body::after') && !/radial-gradient/.test(excss.slice(excss.indexOf('plain and calm'))), 'Explore has no doodle behind it: a plain warm tone (no glow) in Dark and in Light');
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

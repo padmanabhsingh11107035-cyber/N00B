@@ -149,6 +149,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialSearchQuery]);
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [sortBy, setSortBy] = useState<'shuffled' | 'followers' | 'az' | 'new'>('shuffled');
+  const [extra, setExtra] = useState<{ bio: boolean; city: boolean; interests: boolean }>({ bio: false, city: false, interests: false });
   const [peopleFilter, setPeopleFilter] = useState<'all' | 'online' | 'verified' | 'business' | 'popular' | 'private' | 'nearby'>('all');
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [hintIdx, setHintIdx] = useState(0);
@@ -375,6 +377,9 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const people = usersList.filter((u) => {
     if (u.id === currentUser?.id) return false;
     if (verifiedOnly && !u.isVerified) return false;
+    if (extra.bio && !(u.bio || '').trim()) return false;
+    if (extra.city && !((currentUser as { city?: string } | undefined)?.city && (u.city || '').trim().toLowerCase() === String((currentUser as { city?: string }).city).trim().toLowerCase())) return false;
+    if (extra.interests && !((u.interests || []).length)) return false;
     switch (peopleFilter) {
       case 'online': return isUserOnline(u.id);
       case 'verified': return !!u.isVerified;
@@ -385,7 +390,11 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       default: return true;
     }
   });
-  const orderedPeople = peopleFilter === 'popular' ? people.slice().sort((a, b) => (b.followersCount || 0) - (a.followersCount || 0)) : people;
+  const byFollowers = (a: User, b: User): number => (b.followersCount || 0) - (a.followersCount || 0);
+  const orderedPeople = sortBy === 'followers' || peopleFilter === 'popular' ? people.slice().sort(byFollowers)
+    : sortBy === 'az' ? people.slice().sort((a, b) => (a.displayName || a.username || '').localeCompare(b.displayName || b.username || ''))
+    : sortBy === 'new' ? people.slice().reverse()
+    : people;
   const onlinePeople = usersList.filter((u) => u.id !== currentUser?.id && isUserOnline(u.id)).slice(0, 16);
   const totalItemsCount = orderedPeople.length;
 
@@ -527,6 +536,16 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           <button key={id} onClick={() => { setPeopleFilter(id); setVisibleCount(ITEMS_PER_PAGE); }} className={`ex-chip cursor-pointer ${peopleFilter === id ? 'ex-on' : ''}`} aria-pressed={peopleFilter === id}>{label}</button>
         ))}
       </div>
+      <div className="ex-chips ex-chips-2" data-testid="explore-people-sort">
+        <span className="ex-chips-l">Sort</span>
+        {([['shuffled', 'Mixed'], ['followers', 'Most followers'], ['az', 'A to Z'], ['new', 'Newest first']] as const).map(([id, label]) => (
+          <button key={id} onClick={() => { setSortBy(id); setVisibleCount(ITEMS_PER_PAGE); }} className={`ex-chip ex-chip-s cursor-pointer ${sortBy === id ? 'ex-on' : ''}`} aria-pressed={sortBy === id}>{label}</button>
+        ))}
+        <span className="ex-chips-l">Only</span>
+        {([['bio', 'Has a bio'], ['city', 'My city'], ['interests', 'Has interests']] as const).map(([id, label]) => (
+          <button key={id} onClick={() => { setExtra((e) => ({ ...e, [id]: !e[id] })); setVisibleCount(ITEMS_PER_PAGE); }} className={`ex-chip ex-chip-s cursor-pointer ${extra[id] ? 'ex-on' : ''}`} aria-pressed={extra[id]}>{label}</button>
+        ))}
+      </div>
       </div>
 
       {/* Active now: the people who are online, as round pictures (like a story row) */}
@@ -555,7 +574,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           <button onClick={() => { void loadUsers(searchQuery); }} className="ex-btn ex-primary mt-4 cursor-pointer">Try again</button>
         </div>
       ) : paginatedUsers.length === 0 ? (
-        <FriendlyEmpty kind={q ? 'search' : 'people'} title={q ? 'No one found' : 'No one to suggest here'} text={q ? 'Try another search word.' : 'Try another filter, or switch off Verified only.'} action={q ? { label: 'Clear search', onClick: () => setSearchQuery('') } : (peopleFilter !== 'all' || verifiedOnly) ? { label: 'Show everyone', onClick: () => { setPeopleFilter('all'); setVerifiedOnly(false); } } : undefined} />
+        <FriendlyEmpty kind={q ? 'search' : 'people'} title={q ? 'No one found' : 'No one to suggest here'} text={q ? 'Try another search word.' : 'Try another filter, or switch off Verified only.'} action={q ? { label: 'Clear search', onClick: () => setSearchQuery('') } : (peopleFilter !== 'all' || verifiedOnly || extra.bio || extra.city || extra.interests) ? { label: 'Show everyone', onClick: () => { setPeopleFilter('all'); setVerifiedOnly(false); setExtra({ bio: false, city: false, interests: false }); setSortBy('shuffled'); } } : undefined} />
       ) : (
         <div className="ex-rowlist" data-testid="explore-people-grid">
           {paginatedUsers.map((user, i) => {

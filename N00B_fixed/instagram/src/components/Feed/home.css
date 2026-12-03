@@ -248,7 +248,7 @@ article.hv-card { position: relative; background: var(--hv-surface) !important; 
 
 /* thin line between Home items (posts, videos, thoughts, polls), like X/Twitter */
 .hv-feed > * { position: relative; }
-.hv-feed > *:not(:last-child)::after { content: ''; position: absolute; left: -10px; right: -10px; bottom: -8px; height: 1px; background: var(--hv-line); pointer-events: none; }
+.hv-feed > *:not(:last-child)::after { content: ''; position: absolute; left: 50%; right: auto; width: calc(100vw - var(--doodle-l, 0px) - var(--doodle-r, 0px)); transform: translateX(-50%); bottom: -8px; height: 1px; background: var(--hv-line); pointer-events: none; }
 
 /* ---- the For You / Following switch: wide, using the room the header has ----
    It fills the middle of the header (up to 300 px), the two (or three) sides get the same width, the text grows a little on bigger phones, and on a small phone or with large system text

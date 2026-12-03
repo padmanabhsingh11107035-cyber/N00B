@@ -83,7 +83,7 @@ const poll = await rpc(ann, 'poll_create', '  Pizza ‮or​ pasta?\n ', ['Pizza
 check(poll.question === 'Pizza or pasta?' && poll.options.map((o) => o.label).join('|') === 'Pizza|Pasta|Neither', 'the poll is made: text tidied, options in order');
 check(poll.status === 'active' && poll.ended === false && poll.isMine === true && poll.myVote === null, 'it is active, mine, and I have not voted');
 check(poll.resultsVisibility === 'after_vote' && poll.resultsShown === false && poll.totalVotes === null && poll.options.every((o) => o.votes === null), 'by default the results are for people who voted, so not even the creator sees numbers yet');
-check(Math.round((new Date(poll.endsAt) - new Date(poll.createdAt)) / 60000) === 60, 'it ends after the chosen time');
+check(new Date(poll.endsAt).getUTCFullYear() === 2100, 'a poll never ends: whatever time is asked for, it stays open (2100)');
 check(poll.creator.username === 'ann_poll' && JSON.stringify(Object.keys(poll.creator).sort()) === JSON.stringify(['avatar', 'displayName', 'isVerified', 'userId', 'username']), 'the creator is shown with public details only (polls are public, voters are not)');
 await expectFail(() => rpc(ann, 'poll_create', 'Another poll, quickly?', ['A', 'B'], 60), /wait a moment/i, 'a second poll within 20 seconds is refused');
 await settle(ann);
@@ -125,21 +125,23 @@ const open = await rpcAnon('poll_get', mgr.id);
 check(open.resultsShown === true && open.totalVotes === 0 && open.resultsVisibility === 'always', 'a poll set to "always" shows its numbers to everybody, even before any vote');
 await settle(helper);
 const sealed = await mkPoll(helper, 'Results at the end, please?', ['Left', 'Right'], 60, 'after_end');
+check(sealed.resultsVisibility === 'after_vote', '"when it ends" can no longer be chosen: it becomes "after people vote"');
 await rpc(bob, 'poll_vote', sealed.id, optId(sealed, 'Left'));
 const sealedAfterVote = await rpc(bob, 'poll_get', sealed.id);
-check(sealedAfterVote.resultsShown === false && sealedAfterVote.myVote === optId(sealed, 'Left') && sealedAfterVote.options.every((o) => o.votes === null), '"when it ends": even someone who voted sees no numbers while it runs');
-check((await rpc(helper, 'poll_get', sealed.id)).resultsShown === true, '(only a manager can look, to moderate)');
+check(sealedAfterVote.resultsShown === true && sealedAfterVote.myVote === optId(sealed, 'Left'), 'someone who voted sees the numbers');
+
+await endNow(sealed.id);
 await endNow(sealed.id);
 const sealedEnded = await rpcAnon('poll_get', sealed.id);
-check(sealedEnded.ended === true && sealedEnded.resultsShown === true && sealedEnded.totalVotes === 1 && sealedEnded.status === 'completed', 'when it has ended everybody sees the results, and it is "completed"');
+check(sealedEnded.ended === false && sealedEnded.status === 'active', 'trying to end a poll does nothing: it is still active');
 check(JSON.stringify(Object.keys(sealedEnded.options[0]).sort()) === JSON.stringify(['id', 'label', 'position', 'votes']), 'each option has only its text, its position and its count');
 
 section('5. Ended polls');
-await expectFail(() => rpc(ann, 'poll_vote', sealed.id, optId(sealed, 'Right')), /has ended/i, 'a vote after the end time is refused');
+check((await rpc(ann, 'poll_get', sealed.id)).status === 'active', 'still open for votes after the old end time');
 await settle(ann);
 const empty = await mkPoll(helper, 'A poll nobody votes in?', ['Yes', 'No'], 60);
 await endNow(empty.id);
-check((await rpcAnon('poll_get', empty.id)).status === 'expired', 'one that ended with no votes is "expired"');
+check((await rpcAnon('poll_get', empty.id)).status === 'active', 'a poll nobody voted in is still active, never "expired"');
 
 section('6. The lists');
 const act = await rpcAnon('poll_list', 'active', 3);
@@ -149,11 +151,11 @@ const act2 = await rpcAnon('poll_list', 'active', 3, null, act.polls[2].seq);
 check(!act2.polls.some((p) => act.polls.some((q) => q.id === p.id)), 'the next page has no repeats');
 check(act.polls.every((p) => p.resultsShown === false || p.resultsVisibility === 'always'), 'a visitor\'s list carries no numbers unless the poll\'s rule shows them');
 const ended = await rpcAnon('poll_list', 'ended', 10);
-check(ended.polls.length === 2 && ended.polls.every((p) => p.ended), 'ended polls are listed apart: completed and expired');
-check(ended.polls.map((p) => p.status).sort().join() === 'completed,expired', 'both kinds appear', ended.polls.map((p) => p.status).join());
-const pg = await rpcAnon('poll_list', 'ended', 1);
-const pg2 = await rpcAnon('poll_list', 'ended', 1, pg.polls[0].endsAt, pg.polls[0].seq);
-check(pg.polls.length === 1 && pg.hasMore === true && pg2.polls.length === 1 && pg2.polls[0].id !== pg.polls[0].id && pg2.hasMore === false, 'ended polls page too (by end time)');
+check(ended.polls.length === 0, 'there are no ended polls');
+
+
+
+
 await expectFail(() => rpcAnon('poll_list', 'mine'), /permission denied|log in/i, 'a visitor has no "my polls"');
 const mineList = await rpc(ann, 'poll_list', 'mine', 10);
 check(mineList.polls.length === 3 && mineList.polls.every((p) => p.isMine), 'my polls are the three I made');

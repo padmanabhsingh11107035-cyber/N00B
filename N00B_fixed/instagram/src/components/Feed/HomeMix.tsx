@@ -481,7 +481,7 @@ const PollCard: React.FC<{ poll: Poll; canManage: boolean; onChanged: (p: Poll) 
   const [reporting, setReporting] = useState(false);
   const [note, setNote] = useState('');
   const [armed, press] = useArmed();
-  const active = poll.status === 'active' && new Date(poll.endsAt).getTime() > now;
+  const active = poll.status === 'active';
   const voted = poll.myVote !== null;
   const interactive = active && !voted;
   const counts = poll.options.map((o) => o.votes ?? 0);
@@ -520,7 +520,6 @@ const PollCard: React.FC<{ poll: Poll; canManage: boolean; onChanged: (p: Poll) 
             <span className="hm-sub">Poll · {ago(poll.createdAt, now)}</span>
           </span>
         </button>
-        <span className={`hm-time ${active ? 'is-live' : ''}`}><Clock className="w-3.5 h-3.5" aria-hidden="true" />{timeLeft(poll.endsAt, now)}</span>
       </header>
       <h3 className="hm-q break-words [overflow-wrap:anywhere]">{poll.question}</h3>
       <div className="hm-opts" role={interactive ? 'radiogroup' : undefined} aria-label={interactive ? 'Options' : undefined}>

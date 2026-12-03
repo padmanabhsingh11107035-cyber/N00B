@@ -25,7 +25,7 @@ import { Card, EmptyState, ErrorState, SkeletonCards, BusyLabel, useToast, frien
 import { shareCardAsStory, shareCardAsPost } from './shareCard';
 import type { FunPageProps } from './types';
 
-// Public Polls: ask the community a question with 2 to 8 options and a time limit. One vote per person (kept by the database); the results appear under the rule the creator chose
+// Public Polls: ask the community a question with 2 to 8 options (a poll never ends). One vote per person (kept by the database); the results appear under the rule the creator chose
 // (always, after you vote, or when the poll ends); a poll can be shared as a link, a Story or a Post, reported (three reports hide it until an administrator decides) and removed
 // by its creator or an administrator. The numbers are always the database's - this page never adds a vote itself. Who voted for what is not in anything this page receives.
 
@@ -41,8 +41,7 @@ const DURATIONS = [
 ];
 const RESULT_RULES: ReadonlyArray<{ id: PollResultsRule; label: string; hint: string }> = [
   { id: 'after_vote', label: 'After people vote', hint: 'A voter sees the results at once' },
-  { id: 'always', label: 'Always', hint: 'Everyone can see the numbers' },
-  { id: 'after_end', label: 'When it ends', hint: 'Nobody sees numbers until then' }
+  { id: 'always', label: 'Always', hint: 'Everyone can see the numbers' }
 ];
 
 const plural = (n: number, one: string, many: string): string => `${n.toLocaleString()} ${n === 1 ? one : many}`;
@@ -147,7 +146,7 @@ const PollCard: React.FC<{
   const toStory = async () => { if (!loggedIn) { onLogin?.(); return; } setBusy(true); try { await shareCardAsStory(spec); say('Added to your Story.', 'ok'); } catch (e) { say(friendly(e, 'Could not add it to your Story.'), 'err'); } finally { setBusy(false); } };
   const toPost = async () => { if (!loggedIn) { onLogin?.(); return; } setBusy(true); try { await shareCardAsPost(spec, `${poll.question}\n\nVote: ${link}`); say('Posted on your profile.', 'ok'); } catch (e) { say(friendly(e, 'Could not post it.'), 'err'); } finally { setBusy(false); } };
 
-  const chip = poll.status === 'hidden' ? 'Hidden for review' : active ? timeLeftLabel(poll.endsAt, now) : poll.status === 'completed' ? `Completed · ${timeAgo(poll.endsAt)}` : `Expired · no votes`;
+  const chip = poll.status === 'hidden' ? 'Hidden for review' : active ? '' : poll.status === 'completed' ? `Completed · ${timeAgo(poll.endsAt)}` : `Expired · no votes`;
   const small = 'fx-act';
 
   return (
@@ -203,9 +202,9 @@ const PollCard: React.FC<{
 
       <div className="fx-poll-foot">
         <p aria-live="polite">
-          {poll.resultsShown && poll.totalVotes !== null ? <><BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />{plural(poll.totalVotes, 'vote', 'votes')} in total</> : voted ? <><Lock className="w-3.5 h-3.5" aria-hidden="true" />Your vote is in. The results appear when the poll ends.</> : poll.resultsVisibility === 'after_end' ? <><Lock className="w-3.5 h-3.5" aria-hidden="true" />The results appear when the poll ends.</> : <><Lock className="w-3.5 h-3.5" aria-hidden="true" />The results appear after you vote.</>}
+          {poll.resultsShown && poll.totalVotes !== null ? <><BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />{plural(poll.totalVotes, 'vote', 'votes')} in total</> : voted ? <><Lock className="w-3.5 h-3.5" aria-hidden="true" />Your vote is in.</> : <><Lock className="w-3.5 h-3.5" aria-hidden="true" />The results appear after you vote.</>}
         </p>
-        <span className={`fx-time ${active ? 'is-live' : ''}`}><Clock className="w-3.5 h-3.5" aria-hidden="true" />{chip}</span>
+        {chip && <span className={`fx-time ${active ? 'is-live' : ''}`}><Clock className="w-3.5 h-3.5" aria-hidden="true" />{chip}</span>}
       </div>
 
       <div className="fx-acts fx-poll-acts">
@@ -282,12 +281,6 @@ export const CreateForm: React.FC<{ onCreated: (p: Poll) => void; onCancel: () =
               </div>
             ))}
             {options.length < POLL_MAX_OPTIONS && <button type="button" onClick={() => setOptions((list) => [...list, ''])} className="fx-textbtn"><Plus className="w-4 h-4" aria-hidden="true" />Add an option</button>}
-          </div>
-          <div className="fx-field">
-            <p className="fx-label" id="poll-dur">How long should it run?</p>
-            <div className="fx-chips" role="radiogroup" aria-labelledby="poll-dur">
-              {DURATIONS.map((d) => <button key={d.minutes} type="button" role="radio" aria-checked={minutes === d.minutes} onClick={() => setMinutes(d.minutes)} className="fx-pill">{d.label}</button>)}
-            </div>
           </div>
           <div className="fx-field">
             <p className="fx-label" id="poll-res">When are the results shown?</p>
@@ -399,7 +392,6 @@ const PollsPage: React.FC<FunPageProps> = ({ currentUser, target, onLogin, onOpe
     <div className="fx-stack">
       <div className="fx-seg" role="tablist" aria-label="Polls">
         <button type="button" role="tab" aria-selected={tab === 'active'} onClick={() => setTab('active')} className={tabCls(tab === 'active')}>Active</button>
-        <button type="button" role="tab" aria-selected={tab === 'ended'} onClick={() => setTab('ended')} className={tabCls(tab === 'ended')}>Ended</button>
         <button type="button" role="tab" aria-selected={tab === 'mine'} onClick={() => (loggedIn ? setTab('mine') : (say('Log in to see your polls.', 'err'), onLogin?.()))} className={tabCls(tab === 'mine')}>My polls</button>
       </div>
       <p className="fx-intro">Ask the community, vote once, and watch the results arrive.</p>

@@ -25,16 +25,16 @@ check(/if \(!loggedIn\) \{ say\('Log in to vote\.', 'err'\); onLogin\?\.\(\); re
 check(/onChanged\(await votePoll\(poll\.id, picked\)\)/.test(page), 'the numbers shown are the ones the database sends back with the vote, never worked out here');
 check(/already voted\|ended\|not available/.test(page) && /fetchPoll\(poll\.id\)/.test(page), 'if the database says the vote was already made or the poll ended, the page shows the real state');
 check(/poll\.resultsShown && \(/.test(page) && /transition-\[width\] duration-500 ease-out/.test(page), 'result bars appear only when the database says the results may be shown, and grow smoothly');
-check(/The results appear after you vote\./.test(page) && /The results appear when the poll ends\./.test(page) && /Your vote is in\. The results appear when the poll ends\./.test(page), 'a poll whose results are hidden says when they will appear');
+check(/The results appear after you vote./.test(page), 'a poll whose results are hidden says when they will appear');
 check(/plural\(poll\.totalVotes, 'vote', 'votes'\)/.test(page) && /plural\(counts\[i\], 'vote', 'votes'\)/.test(page), 'the number of votes for each option and the total are shown');
-check(/timeLeftLabel\(poll\.endsAt, now\)/.test(page) && /setInterval\(\(\) => setNow\(Date\.now\(\)\), 30_000\)/.test(page), 'the time left is shown and counts down');
+check(!/timeLeftLabel\(poll\.endsAt, now\)/.test(page) && !/poll-dur/.test(page) && !/after_end/.test(page), 'a poll never ends: no time left, no "how long" choice, no "when it ends" results rule');
 check(/Completed ·/.test(page) && /Expired · no votes/.test(page) && /Hidden for review/.test(page), 'active, completed, expired and hidden polls are told apart');
 check(/aria-label=\{poll\.resultsShown \? `\$\{o\.label\}: \$\{pcts\[i\]\}%/.test(page) && /aria-live="polite"/.test(page), 'results are announced to screen readers');
 
 section('3. Creating a poll');
 check(/Create poll/.test(page) && /POLL_QUESTION_MAX/.test(page) && /POLL_MAX_OPTIONS/.test(page) && /Add an option/.test(page), 'a form with a question, 2 to 8 options, and a way to add and remove them');
 check(/DURATIONS = \[/.test(page) && /43200/.test(page) && /'1 hour'/.test(page) && /'30 days'/.test(page), 'a time limit from 1 hour to 30 days');
-check(/RESULT_RULES/.test(page) && /'after_vote'/.test(page) && /'always'/.test(page) && /'after_end'/.test(page), 'the creator chooses when the results are shown');
+check(/RESULT_RULES/.test(page) && /'after_vote'/.test(page) && /'always'/.test(page), 'the creator chooses when the results are shown (after people vote, or always)');
 check(/disabled=\{!ready\}/.test(page) && /question\.trim\(\)\.length >= 5 && filled\.length >= 2/.test(page), 'the button is off until there is a question and two options');
 check(/createPoll\(\{ question, options: filled, durationMinutes: minutes, results \}\)/.test(page) && /Your poll is live!/.test(page), 'it creates the poll through the database, and says so');
 check(/Everyone sees your name on it, but nobody sees who voted for what\./.test(page), 'it says what is public and what is not');
@@ -48,7 +48,7 @@ check(/const canRemove = poll\.isMine \|\| canManage/.test(page) && /if \(!armed
 check(/fetchFunCanManage\(\)/.test(page) && /fetchPollReports\(\)/.test(page) && /This poll is fine: clear the reports/.test(page), 'managers see reported polls, why, and can clear the reports');
 
 section('5. The lists');
-check(/'active'/.test(page) && /'ended'/.test(page) && /'mine'/.test(page) && /Active<\/button>/.test(page) && /Ended<\/button>/.test(page) && /My polls<\/button>/.test(page), 'Active, Ended and My polls');
+check(/'active'/.test(page) && /'ended'/.test(page) && /'mine'/.test(page) && /Active<\/button>/.test(page) && !/Ended<\/button>/.test(page) && /My polls<\/button>/.test(page), 'Active and My polls (no Ended tab)');
 check(/fetchPolls\(\{ tab, limit: PAGE_SIZE, before: \{ time: last\.endsAt, seq: last\.seq \} \}\)/.test(page) && /Load more/.test(page), 'a page at a time');
 check(!/REFRESH_MS/.test(page) && !/setInterval\(\(\) => \{ if \(document\.visibilityState/.test(page), 'nothing reloads the poll pages by themselves: a vote brings the numbers back at once, and the page is fresh when opened (only Home refreshes)');
 check(/<SkeletonCards/.test(page) && /<ErrorState/.test(page) && /<EmptyState/.test(page), 'loading placeholders, an error with "Try again", and empty states');

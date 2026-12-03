@@ -1,4 +1,4 @@
-import { GameBanner, GAME_BANNER } from './GameBanner';
+import { GameBanner } from './GameBanner';
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { LoadingPage } from '../Common/LoadingPages';
 import './gamesZ.css';
@@ -104,7 +104,6 @@ export const GamesView: React.FC<GamesViewProps> = ({
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     return () => { mo.disconnect(); forceStripColour(null); };
   }, [gameOpen]);
-  const critterGame = ALL_50_MINI_GAMES.find((g) => g.id === GAME_BANNER.game) ?? null;
   const [showMenu, setShowMenu] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -312,8 +311,8 @@ export const GamesView: React.FC<GamesViewProps> = ({
         </div>
       </header>
 
-      {/* the banner under the header (about 30% of the screen): a short Critter Kart video; a tap opens the game */}
-      {critterGame && activeTab === 'games' && !searching && <GameBanner onPlay={() => setSelectedGameForPlay(critterGame)} />}
+      {/* the banner under the header (about 30% of the screen): short videos of our games, one after the other; a tap opens the game on show */}
+      {activeTab === 'games' && !searching && <GameBanner onPlay={(id) => { const g = ALL_50_MINI_GAMES.find((m) => m.id === id); if (g) setSelectedGameForPlay(g); }} />}
 
       {(showSearch || searchQuery) && (
         <div className="relative mb-3">

@@ -4,3 +4,12 @@
 .gb-banner:active { opacity: .94; transition: opacity .12s; }
 .gb-media { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 @media (min-width: 768px) { .gb-banner { width: min(100%, calc(30vh * 1.406)); margin: 4px auto 18px; border-radius: 22px; box-shadow: 0 14px 30px -18px rgba(0, 0, 0, .6); } }
+.gb-banner { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.gb-banner:focus-visible { outline: 2px solid #8b6cff; outline-offset: -2px; }
+.gb-slide { position: absolute; inset: 0; transition: transform .5s cubic-bezier(.3, .8, .2, 1); will-change: transform; }
+.gb-dots { position: absolute; left: 0; right: 0; bottom: 7px; display: flex; justify-content: center; gap: 5px; pointer-events: none; }
+.gb-dot { position: relative; width: 6px; height: 6px; padding: 0; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .55); box-shadow: 0 0 0 1px rgba(0, 0, 0, .18); pointer-events: auto; transition: width .3s cubic-bezier(.3, 1.4, .5, 1), background .2s; }
+.gb-dot::after { content: ""; position: absolute; inset: -12px -4px; }
+.gb-dot.is-on { width: 20px; background: #fff; }
+@media (prefers-reduced-motion: reduce) { .gb-slide, .gb-dot { transition: none; } }
+

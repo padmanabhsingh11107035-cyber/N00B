@@ -201,6 +201,12 @@ async function boot() {
     const { SettingsHub } = await import('../src/components/Settings/SettingsHub.tsx');
     const actions = new Proxy({}, { get: () => () => console.info('[harness] settings action') });
     Page = () => h(SettingsHub, { ctx: { currentUser, allUsers: [currentUser], onUserUpdated: noop, actions, isStaff: admin, canLogout: true, canDeleteAccount: true }, onClose: () => console.info('[harness] onClose') });
+  } else if (page === 'profile') {
+    // a profile: &own=1 for my own; otherwise someone else's. It opens as the picture card.
+    const { ProfileView } = await import('../src/components/Profile/ProfileView.tsx');
+    const other = { ...currentUser, id: 'other-1', username: 'priya.nair', displayName: 'Priya Nair', followingIds: [currentUser.id], isFollowing: false } as any;
+    const own = new URLSearchParams(location.search).get('own') === '1';
+    Page = () => h(ProfileView as any, { currentUser, viewingUser: own ? null : other, allUsers: [], posts: [], reels: [], onSelectPost: noop, onUpdateBio: noop, onOpenProfessionalDashboard: noop, onToggleFollowUser: async () => ({ success: true, isFollowing: true, followersCount: 1 }), onGoBack: () => console.info('[harness] back') });
   } else if (page === 'games') {
     // the Games page (the people list is the harness user only; the leaderboard comes from the mocks, or is empty)
     const { GamesView } = await import('../src/components/Games/GamesView.tsx');

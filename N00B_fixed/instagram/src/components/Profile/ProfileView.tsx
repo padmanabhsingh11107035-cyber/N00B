@@ -138,6 +138,7 @@ import { safeExternalUrl } from '../../utils/safeUrl';
 import { MutualFollowersSheet } from './MutualFollowersSheet';
 import { ShareToChatModal } from './ShareToChatModal';
 import { ProfileQrModal } from './ProfileQrModal';
+import { ProfileCard } from './ProfileCard';
 import './profileIg.css';
 import type { SettingsContext } from '../Settings/types';
 import { LoadingPage } from '../Common/LoadingPages';
@@ -200,7 +201,7 @@ interface ProfileViewProps {
   onOpenCreate?: () => void;
 }
 
-export const ProfileView: React.FC<ProfileViewProps> = ({
+const ProfileViewFull: React.FC<ProfileViewProps> = ({
   currentUser,
   viewingUser,
   allUsers = [],
@@ -2006,5 +2007,43 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         />
       )}
     </div>
+  );
+};
+
+// A profile opens as the picture card first (ProfileCard); tapping the picture goes on to the full page above.
+export const ProfileView: React.FC<ProfileViewProps> = (props) => {
+  const { currentUser, viewingUser, onToggleFollowUser, onGoBack, onNavigateToChatWithUser } = props;
+  const target: User = viewingUser || currentUser;
+  const isOwn = !viewingUser || viewingUser.id === currentUser.id;
+  const [fullFor, setFullFor] = useState<string | null>(null);
+  const [following, setFollowing] = useState<boolean>(() => (target.isFollowing !== undefined ? !!target.isFollowing : !!currentUser.followingIds?.includes(target.id)));
+  const [requested, setRequested] = useState<boolean>(() => !!target.isFollowRequested);
+  useEffect(() => {
+    setFollowing(target.isFollowing !== undefined ? !!target.isFollowing : !!currentUser.followingIds?.includes(target.id));
+    setRequested(!!target.isFollowRequested);
+  }, [target.id, target.isFollowing, target.isFollowRequested, currentUser.followingIds]);
+  if (fullFor === target.id) return <ProfileViewFull {...props} />;
+  const toggle = async () => {
+    if (!onToggleFollowUser) return;
+    const before = { following, requested };
+    setFollowing(!following && target.accountType !== 'private');
+    setRequested(!following && target.accountType === 'private');
+    try {
+      const res = await onToggleFollowUser(target.id);
+      if (res) { setFollowing(!!res.isFollowing); setRequested(!!res.isFollowRequested); }
+    } catch { setFollowing(before.following); setRequested(before.requested); }
+  };
+  return (
+    <ProfileCard
+      target={target}
+      isOwn={isOwn}
+      following={following}
+      requested={requested}
+      followsMe={!!target.followingIds?.includes(currentUser.id)}
+      onToggleFollow={() => void toggle()}
+      onOpenFull={() => setFullFor(target.id)}
+      onBack={isOwn ? undefined : onGoBack}
+      onChat={() => onNavigateToChatWithUser?.(target)}
+    />
   );
 };

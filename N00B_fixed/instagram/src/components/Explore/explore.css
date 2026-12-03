@@ -174,3 +174,29 @@
 .ex-row-cap { display: block; font-size: 12.5px; color: var(--ex-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ex-row-n { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--ex-muted); flex: 0 0 auto; }
 @media (prefers-reduced-motion: reduce) { .exs-hintword, .exs-mic.is-on, .ex-fb { animation: none; } .exs-veg i::after { transition: none; } }
+
+/* Suggested people as rows (2026-12-03), like the picture: ringed picture, name and @handle, why they are suggested, a blue Noob button. */
+.ex-rowlist { display: flex; flex-direction: column; gap: 10px; }
+.ex-ur { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 20px; background: var(--ex-card); border: 1px solid var(--ex-line); animation: ex-rise .5s cubic-bezier(.2, .8, .2, 1) backwards; min-width: 0; }
+.ex-ur-av { position: relative; flex: 0 0 auto; width: 58px; height: 58px; border-radius: 999px; padding: 2.5px; background: var(--ex-grad); }
+.ex-ur-av img { width: 100%; height: 100%; border-radius: 999px; object-fit: cover; border: 2.5px solid var(--ex-card); display: block; background: var(--ex-surface); }
+.ex-ur-on { position: absolute; right: 1px; bottom: 1px; width: 14px; height: 14px; border-radius: 999px; background: #2fbf71; border: 2.5px solid var(--ex-card); }
+.ex-ur-main { flex: 1 1 auto; min-width: 0; cursor: pointer; }
+.ex-ur-name { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 15.5px; color: var(--ex-text); }
+.ex-ur-name b { font-weight: 800; min-width: 0; }
+.ex-ur-handle { font-size: 13px; color: var(--ex-muted); }
+.ex-ur-why { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.ex-why { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; color: var(--ex-muted); background: var(--ex-surface); }
+.ex-why.is-on { color: #2fbf71; background: rgba(47, 191, 113, .14); }
+.ex-why.is-v { color: #3b9cff; background: rgba(59, 156, 255, .14); }
+.ex-ur-actions { flex: 0 0 auto; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.ex-ur-follow { height: 34px; min-width: 92px; padding: 0 16px; border-radius: 10px; background: #0095f6; color: #fff; font-size: 13.5px; font-weight: 800; box-shadow: 0 6px 16px -8px rgba(0, 149, 246, .8); }
+.ex-ur-follow.is-done { background: var(--ex-surface-2); color: var(--ex-text); box-shadow: none; }
+.ex-ur-follow:disabled { opacity: .6; }
+.ex-ur-icon { display: none; }
+@media (min-width: 560px) {
+  .ex-ur-actions { flex-direction: row; align-items: center; }
+  .ex-ur-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--ex-surface); color: var(--ex-text); }
+}
+@media (max-width: 559px) { .ex-ur-actions .ex-ur-icon:last-child { display: grid; place-items: center; width: 100%; height: 26px; border-radius: 8px; background: transparent; color: var(--ex-muted); } }
+@media (prefers-reduced-motion: reduce) { .ex-ur { animation: none; } }

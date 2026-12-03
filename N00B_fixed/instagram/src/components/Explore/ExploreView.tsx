@@ -566,34 +566,35 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       ) : paginatedUsers.length === 0 ? (
         <FriendlyEmpty kind={q ? 'search' : 'people'} title={q ? 'No one found' : 'No one to suggest here'} text={q ? 'Try another search word.' : 'Try another filter, or switch off Verified only.'} action={q ? { label: 'Clear search', onClick: () => setSearchQuery('') } : (peopleFilter !== 'all' || verifiedOnly) ? { label: 'Show everyone', onClick: () => { setPeopleFilter('all'); setVerifiedOnly(false); } } : undefined} />
       ) : (
-        <div className="ex-pgrid" data-testid="explore-people-grid">
+        <div className="ex-rowlist" data-testid="explore-people-grid">
           {paginatedUsers.map((user, i) => {
             const isPrivate = user.accountType === 'private';
             const isBusiness = user.accountType === 'business' || user.isBusiness;
             const compact = (n?: number) => Intl.NumberFormat('en', { notation: 'compact' }).format(n || 0);
             return (
               <React.Fragment key={user.id}>
-                <article className="ex-fb" style={{ animationDelay: `${(i % 8) * 40}ms` }} data-testid="explore-person-card">
-                  <div className="ex-fb-cover" style={coverBackground(user)} onClick={() => onNavigateToUserProfile?.(user)} />
-                  <button type="button" className="ex-fb-x" onClick={() => setDismissed((d) => new Set(d).add(user.id))} aria-label={`Remove @${user.username} from suggestions`}><X className="w-3.5 h-3.5" /></button>
-                  <button type="button" className="ex-fb-av" onClick={() => onNavigateToUserProfile?.(user)} aria-label={`Open @${user.username}`}>
+                <article className="ex-ur" style={{ animationDelay: `${(i % 8) * 40}ms` }} data-testid="explore-person-card">
+                  <button type="button" className="ex-ur-av" onClick={() => onNavigateToUserProfile?.(user)} aria-label={`Open @${user.username}`}>
                     <img loading="lazy" decoding="async" src={user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80'} alt="" referrerPolicy="no-referrer" />
-                    {isUserOnline(user.id) && <span className="ex-online" />}
+                    {isUserOnline(user.id) && <span className="ex-ur-on" />}
                   </button>
-                  <div className="ex-fb-body">
-                    <div className="ex-fb-name"><b className="truncate" onClick={() => onNavigateToUserProfile?.(user)}>{user.displayName || user.username}</b>{user.isVerified && <VerifiedBadge size="sm" />}</div>
-                    <span className="ex-fb-handle block truncate">@{user.username}</span>
-                    <p className="ex-fb-bio">{user.bio || 'Connecting on NOOB!'}</p>
-                    <div className="ex-fb-meta">
-                      <span><b>{compact(user.followersCount)}</b> followers</span>
-                      {isBusiness ? <span className="ex-tag"><Briefcase className="w-3 h-3" /> Business</span> : isPrivate ? <span className="ex-tag"><Lock className="w-3 h-3" /> Private</span> : null}
+                  <div className="ex-ur-main" onClick={() => onNavigateToUserProfile?.(user)}>
+                    <div className="ex-ur-name"><b className="truncate">{user.displayName || user.username}</b>{user.isVerified && <VerifiedBadge size="sm" />}</div>
+                    <span className="ex-ur-handle block truncate">@{user.username}</span>
+                    <div className="ex-ur-why">
+                      {isUserOnline(user.id) ? <span className="ex-why is-on">● Online now</span> : null}
+                      {user.isVerified ? <span className="ex-why is-v">Verified</span> : null}
+                      {(user.followersCount || 0) >= 50 ? <span className="ex-why">🔥 {compact(user.followersCount)} followers</span> : <span className="ex-why">{compact(user.followersCount)} followers</span>}
+                      {myCountry && user.countryCode === myCountry ? <span className="ex-why">📍 Near you</span> : null}
+                      {isBusiness ? <span className="ex-why"><Briefcase className="w-3 h-3" /> Business</span> : isPrivate ? <span className="ex-why"><Lock className="w-3 h-3" /> Private</span> : null}
                     </div>
-                    <div className="ex-fb-actions">
-                      <button type="button" className={`ex-btn flex-1 justify-center ${user.isFollowing || user.isFollowRequested ? 'ex-quiet' : 'ex-primary'}`} style={{ height: 36 }} onClick={() => handleToggleFollow(user.id)} disabled={followLoadingId === user.id}>
-                        <Bounce value={user.isFollowing ? 'f' : user.isFollowRequested ? 'r' : 'n'}>{user.isFollowing ? <><UserCheck className="w-4 h-4" /> Noobed</> : user.isFollowRequested ? <><Clock className="w-4 h-4" /> Requested</> : isPrivate ? <><Lock className="w-4 h-4" /> Request</> : <><UserPlus className="w-4 h-4" /> Noob</>}</Bounce>
-                      </button>
-                      {onStartChat && <button type="button" className="ex-icon-btn" style={{ width: 36, height: 36, borderRadius: 12 }} onClick={() => onStartChat(user)} aria-label={`Message @${user.username}`}><MessageSquare className="w-4 h-4" /></button>}
-                    </div>
+                  </div>
+                  <div className="ex-ur-actions">
+                    <button type="button" className={`ex-ur-follow${user.isFollowing || user.isFollowRequested ? ' is-done' : ''}`} onClick={() => handleToggleFollow(user.id)} disabled={followLoadingId === user.id}>
+                      <Bounce value={user.isFollowing ? 'f' : user.isFollowRequested ? 'r' : 'n'}>{user.isFollowing ? '✓ Noobed' : user.isFollowRequested ? 'Requested' : isPrivate ? 'Request' : 'Noob'}</Bounce>
+                    </button>
+                    {onStartChat && <button type="button" className="ex-ur-icon" onClick={() => onStartChat(user)} aria-label={`Message @${user.username}`}><MessageSquare className="w-4 h-4" /></button>}
+                    <button type="button" className="ex-ur-icon" onClick={() => setDismissed((d) => new Set(d).add(user.id))} aria-label={`Remove @${user.username} from suggestions`}><X className="w-4 h-4" /></button>
                   </div>
                 </article>
                 {!q && i === 7 && <div className="ex-pgrid-wide"><ExplorePeopleStrip key={`p-${peopleSeed}`} title="Popular right now" users={suggestPeople(usersList, currentUser?.id, 0, true)} onOpen={(u) => onNavigateToUserProfile?.(u)} onFollow={handleToggleFollow} busyId={followLoadingId} /></div>}

@@ -15,6 +15,8 @@ check(css.includes(':root[data-theme="light"] .pfx') && css.includes('--pfx-pri-
 check(css.includes('.pfx-card { display: contents; }') && css.includes('.pfx-card > * { order: 6; }') && css.indexOf('.pfx-card > * { order: 6; }') < css.lastIndexOf('.pfx-o5 { order: 5; }') && css.includes('.pfx-card > [data-testid="profile-invite"]'), 'nothing overlaps: the details card takes no box of its own, so the button row (inside it) is placed beside the picture and every other block stacks below');
 check(css.includes('.pfx-tabs, .pfx-hl, .pfx [class*="overflow-x-auto"] { overflow-y: hidden !important; overscroll-behavior: contain; touch-action: pan-x pan-y; }'), 'the tabs row and the other sideways rows of the profile page move only sideways (they no longer bounce up and down under a drag)');
 check(css.includes('.pfx-btnrow { position: relative; z-index: 4;') && css.includes('.pfx-identity { pointer-events: none; }') && css.includes('flex: 0 0 auto; width: 18px !important'), 'the buttons beside the picture sit above the picture block (they can be tapped) and their icons keep their size');
+const pcv = read('src/components/Profile/ProfileCover.tsx');
+check(!pv.includes('forceStripColour') && !pv.includes('coverTopColour(targetUser)') && pcv.includes('calmDefault && !v') && pcv.includes('coverBackground(user, shown, true)') && css.includes('--cover-n1: #2a2a33') && css.includes(':root[data-theme="light"] { --cover-n1'), 'nobody sees a colour they did not choose on a profile: the strip behind the clock stays the page colour, and a cover nobody chose is a calm grey in dark and light (a chosen colour, set or photo still shows)');
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
 

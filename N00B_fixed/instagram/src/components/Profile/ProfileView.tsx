@@ -3,8 +3,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { showErrorDialog } from '../../utils/errorDialog';
 import { linkify } from '../Common/Linkified';
 import { SocialLinkButtons } from './SocialLinkButtons';
-import { ProfileCover, coverTopColour, coverValue } from './ProfileCover';
-import { forceStripColour } from '../../utils/statusStrip';
+import { ProfileCover } from './ProfileCover';
 import { usePageHidden } from '../../utils/pageLayers';
 import { ProfileSuggestions } from './ProfileSuggestions';
 import './profileExtras.css';
@@ -637,14 +636,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     }
   }), [currentUser, allUsers, posts, reels, onUserUpdated, onNavigateToUserProfile, onToggleFollowUser, onLogout, onDeleteMyAccount, onOpenProfessionalDashboard, closeSettingsHub]);
 
-  // Someone else's profile: the strip behind the clock / camera takes the colour of their cover (and goes back to normal when this page is left or hidden)
-  const profileHidden = usePageHidden();
-  const topColour = !isOwnProfile ? coverTopColour(targetUser) : null;
-  useEffect(() => {
-    if (!topColour || profileHidden) return;
-    forceStripColour(topColour);
-    return () => forceStripColour(null);
-  }, [topColour, profileHidden, coverValue(targetUser)]);
+  // (The strip behind the clock / camera used to take the colour of the other person's cover. The profile now has a flat top bar like Instagram's, so the strip stays the page's own colour:
+  //  a coloured strip above a grey bar looked like a random blue stripe, most of all in Android's browser.)
 
   const handleProfileUpdated = (updatedUser: User) => {
     if (onUserUpdated) {

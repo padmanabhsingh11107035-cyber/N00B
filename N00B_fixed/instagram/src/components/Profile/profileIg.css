@@ -85,3 +85,7 @@
 .pfx-btnrow > button svg, .pfx-btnrow > a svg { flex: 0 0 auto; width: 18px !important; height: 18px !important; min-width: 18px; }
 .pfx-identity { pointer-events: none; }
 .pfx-identity .group, .pfx-identity button, .pfx-identity a { pointer-events: auto; }
+
+/* the calm cover of a profile whose owner never chose one (ProfileCover.coverBackground, calmDefault) */
+:root { --cover-n1: #2a2a33; --cover-n2: #16161d; }
+:root[data-theme="light"] { --cover-n1: #e8e8ee; --cover-n2: #d2d2dc; }

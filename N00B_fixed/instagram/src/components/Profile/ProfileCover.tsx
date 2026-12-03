@@ -48,8 +48,10 @@ export function coverTopColour(u: Pick<User, 'id' | 'socialLinks'>): string {
 }
 
 /** The CSS background of a person's cover */
-export function coverBackground(u: Pick<User, 'id' | 'socialLinks'>, valueOverride?: string): React.CSSProperties {
+export function coverBackground(u: Pick<User, 'id' | 'socialLinks'>, valueOverride?: string, calmDefault = false): React.CSSProperties {
   const v = valueOverride ?? coverValue(u);
+  // A profile page never paints a colour the person did not choose: with no choice the cover is a calm grey (dark and light, see profileIg.css), so nobody sees a random blue or purple on someone's profile.
+  if (calmDefault && !v) return { backgroundImage: 'linear-gradient(135deg, var(--cover-n1, #2a2a33) 0%, var(--cover-n2, #16161d) 100%)' };
   const glow = 'radial-gradient(120% 90% at 88% -10%, rgba(255,255,255,.30), transparent 55%)';
   if (v.startsWith('i:')) {
     return { backgroundImage: `url("${resolveMedia(v.slice(2))}")`, backgroundSize: 'cover', backgroundPosition: 'center' };
@@ -103,7 +105,7 @@ export const ProfileCover: React.FC<{ user: User; isOwn: boolean; onUpdated: (u:
   };
 
   return (
-    <div className="relative -mx-4 overflow-hidden h-[148px] sm:h-[190px]" style={bleed ? { ...coverBackground(user, shown), marginTop: 'calc(var(--sat, 0px) * -1 - 16px)', height: 'calc(184px + var(--sat, 0px))' } : coverBackground(user, shown)} data-testid="profile-cover">
+    <div className="relative -mx-4 overflow-hidden h-[148px] sm:h-[190px]" style={bleed ? { ...coverBackground(user, shown, true), marginTop: 'calc(var(--sat, 0px) * -1 - 16px)', height: 'calc(184px + var(--sat, 0px))' } : coverBackground(user, shown, true)} data-testid="profile-cover">
       {isOwn && (
         <button type="button" onClick={() => setOpen(true)} data-testid="profile-cover-edit" aria-label="Change cover"
           className="absolute right-3 bottom-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-xs font-bold text-white cursor-pointer active:scale-95 transition-transform">

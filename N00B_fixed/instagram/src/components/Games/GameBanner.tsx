@@ -27,7 +27,9 @@ export const slideOffset = (i: number, cur: number, n: number): number => {
   return d > n / 2 ? d - n : d;
 };
 
-export const GameBanner: React.FC<{ onPlay: (gameId: string) => void; slides?: GameBannerSlide[] }> = ({ onPlay, slides = GAME_BANNERS }) => {
+export interface GameBannerInfo { line: string; chips: string[] }
+
+export const GameBanner: React.FC<{ onPlay: (gameId: string) => void; slides?: GameBannerSlide[]; info?: (gameId: string) => GameBannerInfo | undefined }> = ({ onPlay, slides = GAME_BANNERS, info }) => {
   const n = slides.length;
   const [cur, setCur] = useState(0);
   const prevCur = useRef(0);
@@ -38,6 +40,7 @@ export const GameBanner: React.FC<{ onPlay: (gameId: string) => void; slides?: G
   const onScreen = useRef(false);
   const drag = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
+  const segs = useRef<Array<HTMLElement | null>>([]);
 
   const go = useCallback((to: number) => setCur((((to % n) + n) % n)), [n]);
   // a slide that jumps from the far left to the far right must not be seen travelling across the banner: only moves of one step are animated
@@ -76,49 +79,58 @@ export const GameBanner: React.FC<{ onPlay: (gameId: string) => void; slides?: G
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) { swiped.current = true; go(cur + (dx < 0 ? 1 : -1)); }
   };
 
+  const pad = (x: number): string => String(x).padStart(2, '0');
+  // the bar of the slide on show fills while its video plays
+  const tick = (i: number): void => {
+    const v = vids.current[i], b = segs.current[i];
+    if (v && b && v.duration > 0) b.style.setProperty('--p', String(Math.min(1, v.currentTime / v.duration)));
+  };
   return (
-    <div
-      ref={box}
-      className="gb-banner"
-      role="link"
-      tabIndex={0}
-      aria-roledescription="carousel"
-      aria-label={`Play ${slides[cur].title}`}
-      data-testid="games-banner"
-      onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY }; swiped.current = false; }}
-      onPointerUp={onUp}
-      onPointerCancel={() => { drag.current = null; }}
-      onClick={() => { if (swiped.current) { swiped.current = false; return; } onPlay(slides[cur].game); }}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPlay(slides[cur].game); } else if (e.key === 'ArrowRight') go(cur + 1); else if (e.key === 'ArrowLeft') go(cur - 1); }}
-    >
-      {slides.map((s, i) => {
-        const off = slideOffset(i, cur, n);
-        const jump = Math.abs(off - slideOffset(i, prevCur.current, n)) > 1;
-        return (
-          <div key={s.game} className="gb-slide" data-testid="games-banner-slide" aria-hidden={i !== cur} style={{ transform: `translateX(${off * 100}%)`, transition: jump ? 'none' : undefined }}>
-            {still || failed[i] ? (
-              <img src={s.poster} alt="" className="gb-media" draggable={false} />
-            ) : (
-              <video
-                ref={(el) => { vids.current[i] = el; }}
-                className="gb-media"
-                src={s.video}
-                poster={s.poster}
-                muted
-                playsInline
-                preload={i === cur || i === (cur + 1) % n ? 'auto' : 'metadata'}
-                disablePictureInPicture
-                onEnded={() => { if (i === cur && n > 1) go(cur + 1); else if (i === cur) { const v = vids.current[i]; if (v) { v.currentTime = 0; void v.play().catch(() => undefined); } } }}
-                onError={() => setFailed((f) => ({ ...f, [i]: true }))}
-              />
-            )}
-          </div>
-        );
-      })}
+    <div ref={box} className="gb-stage" aria-roledescription="carousel" data-testid="games-banner" data-still={still ? "1" : undefined}>
+      <div
+        className="gb-reel"
+        role="link"
+        tabIndex={0}
+        aria-label={`Play ${slides[cur].title}`}
+        onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY }; swiped.current = false; }}
+        onPointerUp={onUp}
+        onPointerCancel={() => { drag.current = null; }}
+        onClick={() => { if (swiped.current) { swiped.current = false; return; } onPlay(slides[cur].game); }}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPlay(slides[cur].game); } else if (e.key === 'ArrowRight') go(cur + 1); else if (e.key === 'ArrowLeft') go(cur - 1); }}
+      >
+        {slides.map((s, i) => {
+          const off = slideOffset(i, cur, n);
+          const jump = Math.abs(off - slideOffset(i, prevCur.current, n)) > 1;
+          return (
+            <div key={s.game} className="gb-slide" data-testid="games-banner-slide" aria-hidden={i !== cur} style={{ transform: `translateX(${off * 100}%)`, transition: jump ? 'none' : undefined }}>
+              {still || failed[i] ? (
+                <img src={s.poster} alt="" className="gb-media" draggable={false} />
+              ) : (
+                <video
+                  ref={(el) => { vids.current[i] = el; }}
+                  className="gb-media"
+                  src={s.video}
+                  poster={s.poster}
+                  muted
+                  playsInline
+                  preload={i === cur || i === (cur + 1) % n ? 'auto' : 'metadata'}
+                  disablePictureInPicture
+                  onTimeUpdate={() => tick(i)}
+                  onEnded={() => { if (i === cur && n > 1) go(cur + 1); else if (i === cur) { const v = vids.current[i]; if (v) { v.currentTime = 0; void v.play().catch(() => undefined); } } }}
+                  onError={() => setFailed((f) => ({ ...f, [i]: true }))}
+                />
+              )}
+            </div>
+          );
+        })}
+        <span className="gb-kick"><i aria-hidden="true" />Now showing<b>{pad(cur + 1)} / {pad(n)}</b></span>
+      </div>
       {n > 1 && (
-        <div className="gb-dots" data-testid="games-banner-dots">
+        <div className="gb-segs" data-testid="games-banner-dots">
           {slides.map((s, i) => (
-            <button key={s.game} type="button" className={`gb-dot${i === cur ? ' is-on' : ''}`} aria-label={`Show ${s.title}`} aria-current={i === cur} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); go(i); }} />
+            <button key={s.game} type="button" className={`gb-seg${i === cur ? ' is-on' : ''}${i < cur ? ' is-done' : ''}`} aria-label={`Show ${s.title}`} aria-current={i === cur} onClick={() => go(i)}>
+              <i ref={(el) => { segs.current[i] = el; }} />
+            </button>
           ))}
         </div>
       )}

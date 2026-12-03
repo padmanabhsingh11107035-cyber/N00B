@@ -1,15 +1,20 @@
-/* The banner at the top of the Games page: edge to edge on a phone (the page has 16 px of side padding, the banner steps out of it like the top bar does), about 30% of the screen tall (a little more on a narrow phone, so the whole title and the Play now button always fit: the video's shape is 1.4 : 1; never
-   smaller than 190 px or taller than 380 px), square corners, touching the top bar like Zomato's. On a wide screen it keeps a card shape of the same proportions, centred, instead of stretching. */
-.gb-banner { display: block; position: relative; width: calc(100% + 32px); margin: 0 -16px 14px; height: max(30vh, 71.1vw); min-height: 190px; max-height: 380px; padding: 0; border: 0; border-radius: 0; overflow: hidden; background: #2b7fd6; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.gb-banner:active { opacity: .94; transition: opacity .12s; }
+/* The banner at the top of the Games page: a rounded card with the promo videos of our games, one after the other, at the video's own shape (1.406 : 1, so the title and Play now button that are part of the picture
+   are never cropped). "Now showing 01 / 03" sits on its top edge and story-style segments on its bottom edge fill while the video plays. A swipe changes the video by hand; a tap opens the game on show. */
+.gb-stage { position: relative; margin: 6px 0 18px; }
+.gb-reel { position: relative; width: 100%; aspect-ratio: 1.406 / 1; max-width: 640px; margin: 0 auto; overflow: hidden; border-radius: 28px; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; background: #2b7fd6; user-select: none; -webkit-user-select: none; box-shadow: 0 26px 44px -26px rgba(0, 0, 0, .75), 0 0 0 1px rgba(255, 255, 255, .08); transition: scale .18s ease; }
+.gb-reel:active { scale: .985; }
+.gb-reel:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
 .gb-media { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
-@media (min-width: 768px) { .gb-banner { width: min(100%, calc(30vh * 1.406)); margin: 4px auto 18px; border-radius: 22px; box-shadow: 0 14px 30px -18px rgba(0, 0, 0, .6); } }
-.gb-banner { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.gb-banner:focus-visible { outline: 2px solid #8b6cff; outline-offset: -2px; }
 .gb-slide { position: absolute; inset: 0; transition: transform .5s cubic-bezier(.3, .8, .2, 1); will-change: transform; }
-.gb-dots { position: absolute; left: 0; right: 0; bottom: 7px; display: flex; justify-content: center; gap: 5px; pointer-events: none; }
-.gb-dot { position: relative; width: 6px; height: 6px; padding: 0; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .55); box-shadow: 0 0 0 1px rgba(0, 0, 0, .18); pointer-events: auto; transition: width .3s cubic-bezier(.3, 1.4, .5, 1), background .2s; }
-.gb-dot::after { content: ""; position: absolute; inset: -12px -4px; }
-.gb-dot.is-on { width: 20px; background: #fff; }
-@media (prefers-reduced-motion: reduce) { .gb-slide, .gb-dot { transition: none; } }
-
+.gb-kick { position: absolute; left: 14px; top: 14px; display: inline-flex; align-items: center; gap: 8px; height: 26px; padding: 0 11px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #fff; background: rgba(10, 10, 12, .5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); pointer-events: none; }
+.gb-kick i { width: 7px; height: 7px; border-radius: 50%; background: #ff5a66; animation: gb-pulse 1.8s ease-out infinite; }
+.gb-kick b { font-weight: 800; letter-spacing: .08em; padding-left: 8px; border-left: 1px solid rgba(255, 255, 255, .35); font-variant-numeric: tabular-nums; }
+@keyframes gb-pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 90, 102, .7); } 70%, 100% { box-shadow: 0 0 0 8px rgba(255, 90, 102, 0); } }
+.gb-segs { position: absolute; left: 26px; right: 26px; bottom: 14px; display: flex; gap: 6px; max-width: 588px; margin: 0 auto; pointer-events: none; }
+.gb-seg { position: relative; flex: 1; height: 4px; padding: 0; border: 0; border-radius: 3px; background: rgba(255, 255, 255, .38); pointer-events: auto; cursor: pointer; }
+.gb-seg::after { content: ""; position: absolute; inset: -12px 0; }
+.gb-seg i { display: block; height: 100%; border-radius: 3px; background: #fff; width: calc(var(--p, 0) * 100%); }
+.gb-seg.is-done i { width: 100%; }
+.gb-seg:not(.is-on):not(.is-done) i { width: 0; }
+.gb-stage[data-still] .gb-seg.is-on i { width: 100%; }
+@media (prefers-reduced-motion: reduce) { .gb-slide, .gb-reel { transition: none; } .gb-kick i { animation: none; } }

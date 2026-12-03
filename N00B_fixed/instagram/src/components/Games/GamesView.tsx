@@ -1,4 +1,5 @@
-import { GameBanner } from './GameBanner';
+import { GAME_BANNERS } from './GameBanner';
+import { GameLauncher, type LauncherItem } from './GameLauncher';
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { LoadingPage } from '../Common/LoadingPages';
 import './gamesZ.css';
@@ -185,7 +186,7 @@ export const GamesView: React.FC<GamesViewProps> = ({
     { key: 'brain', label: 'Brain & Strategy' },
     { key: 'social', label: 'Social & Party' }
   ];
-  const searching = searchQuery.trim() !== '' || selectedCategory !== 'all';
+  const searching = searchQuery.trim() !== '';
   // The home page of the games: rows of tiles, like a store shelf. Searching or picking a category shows the matches as one grid.
   const shelves: { id: string; title: string; games: MiniGameMeta[] }[] = [
     { id: 'new', title: 'New games', games: ALL_50_MINI_GAMES.filter((g) => g.isNew) },
@@ -197,6 +198,9 @@ export const GamesView: React.FC<GamesViewProps> = ({
   // everybody who has played at least one game, the most played first
   const players = allUsers.filter((u) => u.id !== currentUser.id && (u.gamesPlayedCount || 0) >= 1).sort((a, b) => (b.gamesPlayedCount || 0) - (a.gamesPlayedCount || 0));
 
+  // one continuous wall of covers: the new games first, then the ones with a picture of their own, then the rest
+  const rank = (g: MiniGameMeta) => (g.isNew ? 0 : 0) + (g.posters && g.posters[0] ? 0 : 2) + (g.isNew ? 0 : 1);
+  const mosaic = [...filteredGames].sort((a, b) => rank(a) - rank(b));
   const catLabel = (k: string) => CATEGORIES.find((c) => c.key === k)?.label || 'Game';
   // a game without a picture of its own gets a poster drawn by the page: one of six colourways (always the same one for the same game) and the game's initials
   const artOf = (g: MiniGameMeta) => {
@@ -246,10 +250,25 @@ export const GamesView: React.FC<GamesViewProps> = ({
     </button>
   );
 
+  // the stage (full-screen banner) is on the For You page when nothing is searched; the top bar floats clear over it until the page is scrolled
+  const heroOn = activeTab === 'games' && !searching;
+  // the covers of the front row: the three games with a video first, then our other big games that have a picture of their own
+  const launcherItems: LauncherItem[] = (() => {
+    const mk = (g: MiniGameMeta, poster: string, video?: string): LauncherItem => ({
+      id: g.id, title: g.title, poster, video,
+      line: (g.description.split(/(?<=[.!?])\s/)[0] || g.description).trim(),
+      chips: [catLabel(g.category), g.players, g.rewardNote || (g.pointsReward > 0 ? 'Earn NOOBs' : 'For fun')].filter(Boolean) as string[]
+    });
+    const withVideo = GAME_BANNERS.map((b) => { const g = ALL_50_MINI_GAMES.find((m) => m.id === b.game); return g ? mk(g, b.poster, b.video) : null; }).filter(Boolean) as LauncherItem[];
+    const ids = new Set(withVideo.map((x) => x.id));
+    const more = ALL_50_MINI_GAMES.filter((g) => !ids.has(g.id) && g.posters && g.posters[0]).slice(0, 9).map((g) => mk(g, g.posters![0]));
+    return [...withVideo, ...more];
+  })();
+
   return (
     <div className="gz w-full min-h-screen md:px-8 lg:px-12 px-4 pb-28 md:pb-12" data-testid="games-page">
       {/* Top bar: back (laptop / computer), the name, then search, points and the small buttons on the right */}
-      <header className="gz-top sticky top-0 z-30 -mx-4 md:-mx-8 lg:-mx-12 px-4 md:px-8 lg:px-12 py-3 flex items-center gap-2.5">
+      <header className={`gz-top sticky top-0 z-30 -mx-4 md:-mx-8 lg:-mx-12 px-4 md:px-8 lg:px-12 py-3 flex items-center gap-2.5`}>
         {onBack && (
           <button type="button" onClick={onBack} data-testid="games-back" className="gz-ib max-md:!hidden !w-auto px-3 gap-1 text-sm font-bold">
             <ChevronLeft className="w-5 h-5" />
@@ -312,7 +331,10 @@ export const GamesView: React.FC<GamesViewProps> = ({
       </header>
 
       {/* the banner under the header (about 30% of the screen): short videos of our games, one after the other; a tap opens the game on show */}
-      {activeTab === 'games' && !searching && <GameBanner onPlay={(id) => { const g = ALL_50_MINI_GAMES.find((m) => m.id === id); if (g) setSelectedGameForPlay(g); }} />}
+      {heroOn && <GameLauncher items={launcherItems} onPlay={(id) => { const g = ALL_50_MINI_GAMES.find((m) => m.id === id); if (g) setSelectedGameForPlay(g); }} />}
+
+      {/* everything under the stage is one sheet that rises over its lower edge */}
+      <div className="gz-sheet">
 
       {(showSearch || searchQuery) && (
         <div className="relative mb-3">
@@ -329,86 +351,29 @@ export const GamesView: React.FC<GamesViewProps> = ({
 
       {activeTab === 'games' ? (
         <>
-          {/* People who have played at least one game (their picture, then their name and how many games) */}
-          {!searching && (
-            <div className="flex gap-4 overflow-x-auto no-scrollbar pb-5 -mx-4 px-4 md:mx-0 md:px-0" data-testid="games-players">
-              {[{ ...currentUser, __me: true } as any, ...players].map((u: any) => (
-                <button
-                  key={u.id}
-                  type="button"
-                  onClick={() => { if (!u.__me && onNavigateToUserProfile) onNavigateToUserProfile(u); }}
-                  className="shrink-0 w-[72px] text-center cursor-pointer"
-                >
-                  <span className="gz-ava">
-                    <img src={u.avatar || '/noob-logo-circle.png'} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
-                  </span>
-                  <span className="gz-pname block truncate">{u.__me ? 'You' : (u.displayName || u.username)}</span>
-                  <span className="gz-pnum block truncate">{(u.gamesPlayedCount || 0).toLocaleString()} {(u.gamesPlayedCount || 0) === 1 ? 'game' : 'games'}</span>
-                </button>
-              ))}
-            </div>
-          )}
-
-          {/* The hottest games: our own big games, wide posters with their place */}
-          {!searching && hot.length > 0 && (
-            <section className="mb-6" data-testid="games-hottest">
-              <div className="flex items-center gap-3 mb-1">
-                <h2 className="gz-h">The hottest games</h2>
-                <span className="gz-rule" />
-              </div>
-              <p className="gz-sub mb-3">What's trending today on NOOB</p>
-              <div className="flex items-start gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 snap-x scroll-pl-4 md:scroll-pl-0 pb-2">
-                {hot.map((g, i) => (
-                  <button key={g.id} type="button" onClick={() => setSelectedGameForPlay(g)} className="gz-tile group shrink-0 snap-start self-start text-left cursor-pointer w-[84%] sm:w-[420px] lg:w-[500px]">
-                    <span className="gz-card">
-                      {poster(g, i + 1)}
-                      <span className="gz-body block">
-                        <span className="gz-name block truncate !text-[15px]">{g.title}</span>
-                        <span className="gz-desc block line-clamp-2 min-h-[2.8em]">{g.description}</span>
-                      </span>
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* Category chips */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-4 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
-            {CATEGORIES.map((cat) => (
-              <button key={cat.key} onClick={() => setSelectedCategory(cat.key)} aria-pressed={selectedCategory === cat.key} className="gz-chip">
-                {cat.label}
+          {searching && <h2 className="gz-h mt-1 mb-3 break-words">{searchQuery.trim() ? `Results for “${searchQuery.trim()}”` : CATEGORIES.find((c) => c.key === selectedCategory)?.label}</h2>}
+          {searching && (
+          <div className="gz-grid" data-testid="games-mason">
+            {mosaic.map((g, i) => (
+              <button key={g.id} type="button" onClick={() => setSelectedGameForPlay(g)} className="gz-m group" data-shape={['tall', 'sq', 'sq', 'tall', 'wide-ish', 'sq'][i % 6]} data-testid={`game-tile-${g.id}`}>
+                {g.posters && g.posters[0]
+                  ? <img src={g.posters[0]} alt="" loading="lazy" decoding="async" draggable={false} />
+                  : <span className="gz-art" data-c={artOf(g).c} data-testid="game-art"><span className="gz-mono" aria-hidden="true">{artOf(g).mono}</span></span>}
+                <span className="gz-m-shade" aria-hidden="true" />
+                {g.isNew && <span className="gz-new">NEW</span>}
+                <span className="gz-m-go" aria-hidden="true"><Play className="w-4 h-4 fill-current ml-0.5" /></span>
+                <span className="gz-m-t">
+                  <b>{g.title}</b>
+                  <small>{catLabel(g.category)} · {g.players}</small>
+                </span>
               </button>
             ))}
           </div>
-
-          {searching ? (
-            <>
-              <h2 className="gz-h mt-1 mb-3 break-words">{searchQuery.trim() ? `Results for “${searchQuery.trim()}”` : CATEGORIES.find((c) => c.key === selectedCategory)?.label}</h2>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3">
-                {filteredGames.map((g) => tile(g, true))}
-              </div>
-              {filteredGames.length === 0 && (
-                <div className="text-center py-16">
-                  <p className="gz-sub !text-sm break-words">No games found matching "{searchQuery}".</p>
-                  <button onClick={() => { setSearchQuery(''); setSelectedCategory('all'); }} className="gz-btn mt-3">Reset filters</button>
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="space-y-7 mt-1">
-              {shelves.map((s) => (
-                <section key={s.id} data-testid={`games-shelf-${s.id}`}>
-                  <button type="button" onClick={() => { if (s.id !== 'new') setSelectedCategory(s.id as GameCategory); }} className="w-full flex items-center gap-3 mb-3 cursor-pointer text-left">
-                    <h2 className="gz-h truncate">{s.title}</h2>
-                    <span className="gz-rule" />
-                    {s.id !== 'new' && <span className="gz-more">See all<ChevronRight className="w-4 h-4" /></span>}
-                  </button>
-                  <div className="flex items-start gap-3 overflow-x-auto no-scrollbar pb-2 -mx-4 px-4 md:mx-0 md:px-0 snap-x scroll-pl-4 md:scroll-pl-0">
-                    {s.games.map((g) => tile(g))}
-                  </div>
-                </section>
-              ))}
+          )}
+          {searching && filteredGames.length === 0 && (
+            <div className="text-center py-16">
+              <p className="gz-sub !text-sm break-words">No games found matching "{searchQuery}".</p>
+              <button onClick={() => { setSearchQuery(''); setSelectedCategory('all'); }} className="gz-btn mt-3">Reset filters</button>
             </div>
           )}
         </>
@@ -473,6 +438,8 @@ export const GamesView: React.FC<GamesViewProps> = ({
           </div>
         </div>
       )}
+
+      </div>
 
       {/* Interactive Game Play Modal */}
       {selectedGameForPlay && (

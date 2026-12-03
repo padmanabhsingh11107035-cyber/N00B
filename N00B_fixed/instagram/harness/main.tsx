@@ -192,6 +192,10 @@ async function boot() {
     root.setAttribute('data-page', 'home');
     Page = () => h('main', { className: 'relative w-full max-w-[480px] md:max-w-2xl md:mx-auto overflow-hidden shrink-0 pb-24' },
       h(FeedView as any, { currentUser, posts, stories: [], storyTray: { own: { hasStory: false, ring: 'none', startIndex: -1, storyIds: [] }, items: [{ kind: 'story', userId: 'u1', username: 'ana', avatar: '', isVerified: false, ring: 'new', closeFriends: false, startIndex: 0 }, { kind: 'story', userId: 'u2', username: 'ben', avatar: '', isVerified: false, ring: 'seen', closeFriends: false, startIndex: 1 }], viewerStories: [] }, onToggleLike: noop, onToggleSave: noop, onOpenStoryViewer: noop, onOpenCreateStory: noop, onOpenNotifications: noop, onRefreshFeed: noop, onOpenTab: noop }));
+  } else if (page === 'explore') {
+    // Explore: the people list comes from the mocks (search_users)
+    const { ExploreView } = await import('../src/components/Explore/ExploreView.tsx');
+    Page = () => h(ExploreView, { currentUser, posts: [], reels: [], onSelectPost: noop, onSelectReel: noop, onStartChat: noop, onNavigateToUserProfile: noop, onToggleFollowUser: async () => undefined });
   } else if (page === 'games') {
     // the Games page (the people list is the harness user only; the leaderboard comes from the mocks, or is empty)
     const { GamesView } = await import('../src/components/Games/GamesView.tsx');

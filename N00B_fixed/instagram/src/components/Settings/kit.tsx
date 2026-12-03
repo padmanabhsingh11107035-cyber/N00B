@@ -56,8 +56,12 @@ const DOODLES = [
 ];
 const doodleFor = (text: string): string => { let h = 0; for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return DOODLES[h % DOODLES.length]; };
 
+// the colour of a section's icon tiles (the same colour for the same title, so the groups of the list are told apart at a glance)
+const TONES = ['#0a84ff', '#30b0c7', '#34c759', '#ff9f0a', '#ff6482', '#af52de', '#5e5ce6', '#8e8e93'];
+const toneFor = (text: string): string => { let h = 7; for (const ch of text) h = (h * 33 + ch.charCodeAt(0)) >>> 0; return TONES[h % TONES.length]; };
+
 export const Section: React.FC<{ title?: string; note?: string; children: React.ReactNode; index?: number }> = ({ title, note, children, index }) => (
-  <section className="nst-sec" style={index === undefined ? undefined : ({ ['--i' as string]: Math.min(index, 9) } as React.CSSProperties)}>
+  <section className="nst-sec" style={{ ...(index === undefined ? {} : { ['--i' as string]: Math.min(index, 9) }), ['--nst-tone' as string]: toneFor(title || 'x') } as React.CSSProperties}>
     {title && <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d={doodleFor(title)} /></svg>{title}</h2>}
     <div className="nst-card">{children}</div>
     {note && <p className="nst-note-line">{note}</p>}
@@ -223,7 +227,7 @@ export const Empty: React.FC<{ icon?: RowProps['icon']; title: string; text?: st
 );
 
 export const Avatar: React.FC<{ user: Pick<User, 'avatar' | 'username'>; size?: number }> = ({ user, size = 40 }) => (
-  <img src={user.avatar || '/noob-logo-circle.png'} alt="" loading="lazy" draggable={false} className="rounded-full object-cover bg-zinc-800 border border-white/15 shrink-0" style={{ width: size, height: size }} />
+  <img src={user.avatar || '/noob-logo-circle.png'} alt="" loading="lazy" draggable={false} className="rounded-full object-cover shrink-0" style={{ background: 'var(--nst-card-2)', width: size, height: size }} />
 );
 
 export const SmallButton: React.FC<{ onClick: () => unknown; children: React.ReactNode; tone?: 'plain' | 'solid' | 'danger'; disabled?: boolean; testId?: string }> = ({ onClick, children, tone = 'plain', disabled, testId }) => {
@@ -235,7 +239,7 @@ export const SmallButton: React.FC<{ onClick: () => unknown; children: React.Rea
       disabled={disabled || busy}
       aria-busy={busy}
       data-testid={testId}
-      className={`nst-pill shrink-0 min-w-[3.5rem] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-[12.5px] font-extrabold active:scale-95 touch-manipulation cursor-pointer disabled:opacity-60 ${tone === 'solid' ? 'bg-white text-black hover:bg-zinc-200' : tone === 'danger' ? 'border border-red-500/50 text-red-400 hover:bg-red-500/10' : 'border border-white/30 text-white hover:border-white/70'}`}
+      className={`nst-pill nst-btn nst-btn--${tone}`}
     >
       {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-label="Working" /> : children}
     </button>
@@ -296,7 +300,7 @@ export const PeopleList: React.FC<{
               onChange={(e) => setQuery(e.target.value)}
               placeholder={searchPlaceholder}
               aria-label={searchPlaceholder}
-              className="w-full bg-zinc-900 border border-white/15 focus:border-white/50 rounded-full pl-10 pr-9 py-2.5 text-sm text-white outline-none placeholder:text-zinc-500"
+              className="w-full bg-zinc-900 border border-white/15 focus:border-white/50 rounded-xl pl-10 pr-9 py-2.5 text-sm text-white outline-none placeholder:text-zinc-500"
             />
             {query && <button type="button" aria-label="Clear" onClick={() => setQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white cursor-pointer"><X className="w-4 h-4" /></button>}
           </label>

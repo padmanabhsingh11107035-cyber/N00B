@@ -210,7 +210,7 @@ check(/active:scale-\[\.985\]/.test(kit) && /touch-manipulation/.test(kit), 'eve
 check(/function useBusy\(\)/.test(kit) && /<Loader2 className="w-5 h-5 shrink-0 text-zinc-300 animate-spin"/.test(kit) && /aria-busy=\{busy\}/.test(kit), 'a row whose action takes a while shows a spinner the moment it is tapped, and ignores a second tap');
 check(/const \[pending, setPending\] = useState<boolean \| null>\(null\)/.test(kit) && /const shown = pending \?\? on/.test(kit) && /\.finally\(\(\) => \{ if \(alive\.current\) setPending\(null\); \}\)/.test(kit), 'a switch moves the moment it is tapped and goes back by itself if saving failed');
 check(/const \[pending, setPending\] = useState<T \| null>\(null\)/.test(kit) && /const shown = pending \?\? value/.test(kit), 'a choice marker moves the moment it is tapped, too');
-check(/export const SmallButton[\s\S]{0,900}active:scale-95[\s\S]{0,700}<Loader2/.test(kit), 'small buttons press down and show a spinner while they work');
+check(/export const SmallButton[\s\S]{0,900}nst-btn nst-btn--[\s\S]{0,700}<Loader2/.test(kit), 'small buttons press down and show a spinner while they work');
 const handlerVoids = (allPages.match(/(?:onClick|onChange)=\{\(\w*\) => void /g) || []).length;
 check(handlerVoids <= 2, 'the page buttons hand their promise to the button, so it can show it is working', `(${handlerVoids} left)`);
 check(/getCachedList\(kind\)/.test(account) && /getCachedList\('muted'\)/.test(read('src/components/Settings/pages/see.tsx')) && /export function warmLists/.test(read('src/services/settingsApi.ts')) && /warmLists\(\)/.test(hub), 'lists of people that were opened before (or warmed in the background) show at once, and refresh quietly');

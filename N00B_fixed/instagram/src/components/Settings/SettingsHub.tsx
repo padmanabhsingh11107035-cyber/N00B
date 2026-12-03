@@ -2,7 +2,8 @@ import React, { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useR
 import { PageLock } from '../Common/AppLockGate';
 import { ArrowLeft, Moon, Search, Sun, X } from 'lucide-react';
 import { useFullPage } from '../../utils/fullPage';
-import { PageLoading, Row, Section, useStuck } from './kit';
+import { PageLoading, PageShell, Row, Section, useStuck } from './kit';
+import { DeckHero, DeckLabel, KeyGrid, Modules, buildKeys, moduleName, useDeckState } from './Deck';
 import { LoginApprovalRow } from './LoginApprovalRow';
 import { TwoDevicesRow } from './TwoDevicesRow';
 import { ROWS, SECTIONS, searchRows, type RowDef } from './registry';
@@ -34,25 +35,16 @@ function changeMood(next: 'dark' | 'light', x: number, y: number): void {
   }).catch(() => undefined);
 }
 
-const MoodCard: React.FC = () => {
+function useMood(): ['dark' | 'light', (e: React.MouseEvent<HTMLElement>) => void] {
   const [mode, setMode] = useState<'dark' | 'light'>(() => resolveTheme(getThemePreference()));
   useEffect(() => subscribeToTheme((_pref, resolved) => setMode(resolved)), []);
-  const flip = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const sw = e.currentTarget.querySelector('.nst-switch')?.getBoundingClientRect() ?? e.currentTarget.getBoundingClientRect();
-    changeMood(mode === 'dark' ? 'light' : 'dark', sw.left + sw.width / 2, sw.top + sw.height / 2);
+  const flip = (e: React.MouseEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    changeMood(mode === 'dark' ? 'light' : 'dark', r.left + r.width / 2, r.top + r.height / 2);
     try { navigator.vibrate?.(8); } catch { /* not on this device */ }
   };
-  return (
-    <button type="button" className="nst-mood" data-mode={mode} onClick={flip} role="switch" aria-checked={mode === 'dark'} aria-label="Dark mode" data-testid="settings-mood">
-      <span className="nst-orb"><Moon className="moon" /><Sun className="sun" /></span>
-      <span className="nst-mood-text">
-        <b>Dark mode</b>
-        <small>{mode === 'dark' ? 'On: easy on the eyes. Tap to switch the mood.' : 'Off: the paper look. Tap to switch the mood.'}</small>
-      </span>
-      <span className="nst-switch" data-on={mode === 'dark'} aria-hidden="true"><i><svg viewBox="0 0 16 16"><path d="M3.4 8.6 6.6 11.7 12.6 4.7" /></svg></i></span>
-    </button>
-  );
-};
+  return [mode, flip];
+}
 
 // "Settings and activity": a full-screen page opened from the profile's three dots. The first screen is the list of everything (with a search box); each row opens its own page,
 // and some pages open more pages. It is a stack of pages like any other in the app: the phone's back button, a back swipe and the Back arrow all go up one page, and from the
@@ -106,7 +98,7 @@ export const SettingsHub: React.FC<{ ctx: SettingsContext; onClose: () => void }
   }, [onClose]);
 
   const go = useCallback((page: string) => {
-    if (!PAGES[page]) return;
+    if (!PAGES[page] && !page.startsWith('cat:')) return;
     savedScroll.current[stackRef.current.length] = scroller.current?.scrollTop || 0;   // remember exactly where this page was, so Back puts it there again
     try { window.history.pushState({ noobSettings: stackRef.current.length + 2 }, ''); ownedEntries = stackRef.current.length + 2; } catch { /* not important */ }
     setStack((s) => [...s, page]);
@@ -169,13 +161,22 @@ export const SettingsHub: React.FC<{ ctx: SettingsContext; onClose: () => void }
   );
 
   const current = stack[stack.length - 1];
-  const Page = current ? PAGES[current] : null;
+  const category = current && current.startsWith('cat:') ? current.slice(4) : null;
+  const Page = current && !category ? PAGES[current] : null;
+  const deck = useDeckState(ctx);
+  const [mood, flipMood] = useMood();
+  const sections = useMemo(() => SECTIONS.map((title) => ({ title, rows: rows.filter((r) => r.section === title) })), [rows]);
 
-  let section = 0;
   const view = (
-    <div ref={scroller} className="nst-root fixed inset-0 z-[45] bg-page doodle-wallpaper overflow-y-auto text-white" role="region" aria-label="Settings and activity" data-testid="settings-hub">
+    <div ref={scroller} className="nst-root fixed inset-0 z-[45] overflow-y-auto" role="region" aria-label="Settings and activity" data-testid="settings-hub">
       <PageLock user={ctx.currentUser} page="settings" onLeave={onClose} />
-      {Page ? (
+      {category ? (
+        <div key={current} className={`nst-page${goingBack ? ' back' : ''}`}>
+          <PageShell title={moduleName(category)} subtitle={category !== moduleName(category) ? category : undefined} onBack={back}>
+            <Section index={0}>{(sections.find((x) => x.title === category)?.rows || []).map(renderRow)}</Section>
+          </PageShell>
+        </div>
+      ) : Page ? (
         <Suspense fallback={<PageLoading />}>
           <div key={current} className={`nst-page${goingBack ? ' back' : ''}`}><Page ctx={ctx} go={go} back={back} /></div>
         </Suspense>
@@ -208,7 +209,13 @@ export const SettingsHub: React.FC<{ ctx: SettingsContext; onClose: () => void }
               {query && <button type="button" aria-label="Clear search" onClick={() => setQuery('')} className="nst-clear"><X className="w-4 h-4" /></button>}
             </label>
 
-            {!query.trim() && <MoodCard />}
+            {!query.trim() && (
+              <>
+                <DeckHero ctx={ctx} state={deck} onOpen={() => go('account')} />
+                <DeckLabel text="Quick switches" note={`${deck.on}/3 safe`} />
+                <KeyGrid keys={buildKeys(ctx, deck, mood === 'dark', flipMood, go, (p) => !!PAGES[p])} />
+              </>
+            )}
 
             {query.trim() ? (
               found.length === 0 ? (
@@ -217,12 +224,9 @@ export const SettingsHub: React.FC<{ ctx: SettingsContext; onClose: () => void }
                 <Section index={0} title={`${found.length} result${found.length === 1 ? '' : 's'}`}>{found.map(renderRow)}</Section>
               )
             ) : (
-              SECTIONS.map((title) => {
-                const list = rows.filter((r) => r.section === title);
-                return list.length ? <Section key={title} index={section++} title={title}>{list.map(renderRow)}</Section> : null;
-              })
+              <><DeckLabel text="All settings" note={`${sections.filter((s) => s.rows.length > 0).length} groups`} /><Modules sections={sections} onOpen={(title) => go(`cat:${title}`)} /></>
             )}
-            <p className="text-center text-[11px] text-zinc-600 pt-9">NOOB Socials &middot; run by students</p>
+            <p className="text-center text-[11px] text-zinc-600 pt-9">NOOB Socials</p>
           </div>
         </div>
       )}

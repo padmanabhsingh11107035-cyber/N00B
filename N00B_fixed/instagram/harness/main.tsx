@@ -196,6 +196,11 @@ async function boot() {
     // Explore: the people list comes from the mocks (search_users)
     const { ExploreView } = await import('../src/components/Explore/ExploreView.tsx');
     Page = () => h(ExploreView, { currentUser, posts: [], reels: [], onSelectPost: noop, onSelectReel: noop, onStartChat: noop, onNavigateToUserProfile: noop, onToggleFollowUser: async () => undefined });
+  } else if (page === 'settings') {
+    // Settings and activity; &open=<page id> opens that page straight away (the hub itself has no deep link, so it is clicked open after the first paint)
+    const { SettingsHub } = await import('../src/components/Settings/SettingsHub.tsx');
+    const actions = new Proxy({}, { get: () => () => console.info('[harness] settings action') });
+    Page = () => h(SettingsHub, { ctx: { currentUser, allUsers: [currentUser], onUserUpdated: noop, actions, isStaff: admin, canLogout: true, canDeleteAccount: true }, onClose: () => console.info('[harness] onClose') });
   } else if (page === 'games') {
     // the Games page (the people list is the harness user only; the leaderboard comes from the mocks, or is empty)
     const { GamesView } = await import('../src/components/Games/GamesView.tsx');

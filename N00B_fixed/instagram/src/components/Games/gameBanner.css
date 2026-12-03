@@ -1,0 +1,5 @@
+/* The banner at the top of the Games page: about 30% of the screen tall (never smaller than 190 px or taller than 360 px), a rounded picture-video; on a wide screen it keeps the same shape instead of stretching. */
+.gb-banner { display: block; position: relative; width: calc(100% - 16px); margin: 6px 8px 4px; height: 30vh; min-height: 190px; max-height: 360px; padding: 0; border: 0; border-radius: 22px; overflow: hidden; background: #2b7fd6; cursor: pointer; box-shadow: 0 14px 30px -18px rgba(0, 0, 0, .6); -webkit-tap-highlight-color: transparent; }
+.gb-banner:active { transform: scale(.985); transition: transform .12s; }
+.gb-media { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+@media (min-width: 768px) { .gb-banner { width: min(calc(100% - 16px), calc(30vh * 1.25)); margin-left: auto; margin-right: auto; } }

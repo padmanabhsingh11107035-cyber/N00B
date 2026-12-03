@@ -1,3 +1,4 @@
+import { PollResponsesButton } from './PollResponses';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { BarChart3, Plus, X, Trash2, Share2, Link2, Image as ImageIcon, FileImage, Flag, Check, ChevronDown, ArrowLeft, Clock, ShieldCheck, Lock } from 'lucide-react';
 import {
@@ -209,6 +210,7 @@ const PollCard: React.FC<{
 
       <div className="fx-acts fx-poll-acts">
         <button type="button" onClick={() => setShareOpen((v) => !v)} aria-expanded={shareOpen} className={small}><Share2 className="w-3.5 h-3.5" aria-hidden="true" />Share</button>
+        <PollResponsesButton poll={poll} className={small} />
         {canRemove && <button type="button" onClick={() => void remove()} disabled={busy} className={`${small} ${armed ? 'is-warn' : ''}`}><Trash2 className="w-3.5 h-3.5" aria-hidden="true" />{armed ? 'Tap again' : poll.isMine ? 'Remove' : 'Remove (admin)'}</button>}
         {!poll.isMine && <button type="button" onClick={() => (loggedIn ? setReporting((v) => !v) : onLogin?.())} aria-expanded={reporting} className={small}><Flag className="w-3.5 h-3.5" aria-hidden="true" />Report</button>}
       </div>

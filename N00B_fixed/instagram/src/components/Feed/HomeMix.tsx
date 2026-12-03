@@ -1,3 +1,4 @@
+import { PollResponsesButton } from '../Fun/PollResponses';
 import { createPortal } from 'react-dom';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { VenetianMask, Flag, Trash2, Check, BarChart3, Clock, Lock, Loader2, Send, X, ImagePlus, Heart, MessageCircle, Share2, Repeat2, Bookmark } from 'lucide-react';
@@ -553,10 +554,11 @@ const PollCard: React.FC<{ poll: Poll; canManage: boolean; onChanged: (p: Poll) 
           {poll.resultsShown && poll.totalVotes !== null
             ? <><BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />{votesLabel(poll.totalVotes)} in total</>
             : voted
-              ? <><Lock className="w-3.5 h-3.5" aria-hidden="true" />Your vote is in. Results appear when the poll ends.</>
-              : poll.resultsVisibility === 'after_end' ? 'Results appear when the poll ends.' : 'Vote to see the results.'}
+              ? <><Lock className="w-3.5 h-3.5" aria-hidden="true" />Your vote is in.</>
+              : 'Vote to see the results.'}
         </p>
         <div className="hm-acts">
+          <PollResponsesButton poll={poll} className="hm-act" />
           {(poll.isMine || canManage) && <button type="button" onClick={() => void remove()} disabled={busy} className={`hm-act ${armed ? 'is-warn' : ''}`}><Trash2 className="w-3.5 h-3.5" aria-hidden="true" />{armed ? 'Tap again' : 'Remove'}</button>}
           {!poll.isMine && <button type="button" onClick={() => setReporting((v) => !v)} aria-expanded={reporting} className="hm-act"><Flag className="w-3.5 h-3.5" aria-hidden="true" />Report</button>}
         </div>

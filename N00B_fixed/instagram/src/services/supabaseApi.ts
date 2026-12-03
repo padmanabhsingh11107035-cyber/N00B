@@ -7225,6 +7225,15 @@ export async function createPoll(input: { question: string; options: string[]; d
 export async function votePoll(pollId: string, optionId: string): Promise<Poll> {
   return mapPoll(await rpc<Poll>('poll_vote', { p_poll: pollId, p_option: optionId }));
 }
+export interface PollResponses { total: number; options: Array<{ optionId: string; label: string; voters: Array<{ userId: string; username: string; displayName: string; avatar: string | null; votedAt: string }> }> }
+/** who voted for what: only for the person who made the poll and the admin (the database refuses everybody else) */
+export async function fetchPollResponses(pollId: string): Promise<PollResponses> {
+  const r = await rpc<PollResponses>('poll_responses', { p_poll: pollId });
+  return { total: r?.total ?? 0, options: (r?.options ?? []).map((o) => ({ ...o, voters: (o.voters ?? []).map((v) => ({ ...v, avatar: v.avatar ? resolveMedia(v.avatar) : null })) })) };
+}
+export async function fetchIsAdmin(): Promise<boolean> {
+  try { return (await rpc<boolean>('is_admin')) === true; } catch { return false; }
+}
 export async function removePoll(pollId: string): Promise<void> { await rpc('poll_remove', { p_poll: pollId }); }
 export async function reportPoll(pollId: string, reason: string): Promise<{ hidden: boolean }> {
   const res = await rpc<{ ok: boolean; hidden: boolean }>('poll_report', { p_poll: pollId, p_reason: reason });

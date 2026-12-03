@@ -216,5 +216,15 @@ await db.query(`delete from public.profiles where id = $1`, [goneVoter]);
 await db.query(`delete from auth.users where id = $1`, [goneVoter]);
 check((await rpcAnon('poll_get', mgr.id)).totalVotes === before - 1, 'when a voter leaves, their vote goes and the total follows');
 
+section('9. Responses: who voted for what');
+await db.query(`update public.profiles set is_admin = true where id = $1`, [admin]);
+await db.query(`insert into public.poll_votes (poll_id, user_id, option_id) values ($1, $2, $3) on conflict do nothing`, [mgr.id, ann, mgr.options[0].id]);
+const rp = await rpc(helper, 'poll_responses', mgr.id);
+check(rp.total >= 1 && rp.options.length === 2 && rp.options.every((o) => Array.isArray(o.voters)) && rp.options.flatMap((o) => o.voters).every((v) => v.userId && v.username), 'the person who published the poll sees every response with the voter');
+await expectFail(() => rpc(ann, 'poll_responses', mgr.id), /Only the person who made the poll and the admin/i, 'another member can not see the responses');
+await expectFail(() => rpc(bob, 'poll_responses', mgr.id), /Only the person who made the poll and the admin/i, 'a voter can not see the others');
+await expectFail(() => rpcAnon('poll_responses', mgr.id), /permission denied|log in/i, 'a visitor can not');
+const ap = await rpc(admin, 'poll_responses', mgr.id);
+check(ap.total === rp.total, 'the admin account sees them too');
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

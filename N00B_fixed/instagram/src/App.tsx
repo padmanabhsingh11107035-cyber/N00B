@@ -2175,6 +2175,10 @@ export default function App() {
             onNavigateToProfile={handleNavigateToUserProfile}
             onOpenFunPage={openFun}
             onOpenTab={handleSelectNavTab}
+            onPlayGame={(gameId) => {
+              const g = ALL_50_MINI_GAMES.find((m) => m.id === gameId);
+              if (g) { setGameToPlay({ game: g }); setActiveTab('games'); }
+            }}
             musicHidden={musicHidden}
             onToggleFollowUser={handleToggleFollowUser}
             allUsers={registeredUsers}

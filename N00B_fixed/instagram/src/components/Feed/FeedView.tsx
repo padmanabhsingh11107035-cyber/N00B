@@ -1,3 +1,4 @@
+import { HomeBanner } from './HomeBanner';
 import { NoobSpinner } from '../Common/NoobSpinner';
 import { FriendlyEmpty } from '../Common/FriendlyEmpty';
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
@@ -153,6 +154,7 @@ interface FeedViewProps {
   // The Fun pages of the three-line menu (This or That, Ask Me Anything, Mood Status, Public Polls): they open on top of this page.
   onOpenFunPage?: (loc: FunLocation) => void;
   // The pages that do not fit on the bottom bar (the Videos feed and Music) open from the menu here.
+  onPlayGame?: (gameId: string) => void;   // the banner at the top of Home opens a game
   onOpenTab?: (tab: 'videos' | 'music') => void;   // Music has its own button at the top of this page, so the menu lists only Videos
   musicHidden?: boolean;
   onToggleFollowUser?: (userId: string) => Promise<{ success: boolean; isFollowing: boolean; isFollowRequested?: boolean } | void>;
@@ -204,6 +206,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
   onNavigateToProfile,
   onOpenFunPage,
   onOpenTab,
+  onPlayGame,
   musicHidden = false,
   onToggleFollowUser,
   sparkxOpen = true,
@@ -964,6 +967,9 @@ export const FeedView: React.FC<FeedViewProps> = ({
           </div>
         </div>
       )}
+
+      {/* the banner at the top of Home (about 30% of the screen): a short video of Critter Kart; a tap opens the game (hidden while the administrator has the Games page switched off) */}
+      {onPlayGame && featOn('games') && <HomeBanner onPlay={onPlayGame} />}
 
       {/* An ad at the top of Home (NOOB Ads), when one is running here */}
       <AdBanner page="home" className="mx-3 mt-3" />

@@ -321,24 +321,6 @@ export const GamesView: React.FC<GamesViewProps> = ({
         </div>
       )}
 
-      {/* The welcome card: what the page is, the person's own numbers, and the game to start with */}
-      {activeTab === 'games' && !searching && (
-        <section className="gz-hero mb-5" data-testid="games-hero">
-          <p className="gz-hero-k">NOOB Games</p>
-          <h1 className="gz-hero-t">Play. Win.<br />Earn NOOBs.</h1>
-          <p className="gz-hero-s">{ALL_50_MINI_GAMES.length} games, one tap away. Every win adds to your NOOBs.</p>
-          <div className="gz-hero-row">
-            <span className="gz-hero-chip"><span className="gz-coin" /><span className="block min-w-0 truncate">{formatNoobPoints(userPoints)} NOOBs</span></span>
-            <span className="gz-hero-chip"><Trophy className="w-3.5 h-3.5 shrink-0" /><span className="block min-w-0 truncate">Rank #{userRank}</span></span>
-            {hot[0] && (
-              <button type="button" className="gz-hero-cta" onClick={() => setSelectedGameForPlay(hot[0])} data-testid="games-hero-play">
-                <Play className="w-3.5 h-3.5 shrink-0 fill-current" /><span className="block min-w-0 truncate">Play {hot[0].title}</span>
-              </button>
-            )}
-          </div>
-        </section>
-      )}
-
       {/* For You / Charts */}
       <div className="gz-seg mb-5" role="tablist">
         <button role="tab" aria-selected={activeTab === 'games'} onClick={() => setActiveTab('games')}>For You</button>

@@ -8,6 +8,8 @@ import { spawn } from 'node:child_process';
 
 const CHECKS = [
   ['TypeScript (no type errors anywhere)', ['npx', 'tsc', '--noEmit', '-p', '.']],
+  // the website must really BUILD (a broken stylesheet passes the type check and every test, then fails every deploy)
+  ['The website builds (vite build, in memory)', ['node', 'scripts/build-check.mjs']],
   // things that were lost or looked lost
   ['Likes: never lost, on every kind of content', ['node', 'scripts/supabase/test-likes-guard.mjs']],
   // things that flashed, jumped or got cut

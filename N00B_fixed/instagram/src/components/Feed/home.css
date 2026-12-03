@@ -347,9 +347,6 @@ header.hv-top .hv-seg button { flex: 1 1 0 !important; min-width: 0; text-align:
 .hm-you em { font-style: normal; font-weight: 400; color: var(--hv-text-2, #8e8e8e); }
 
 
-/* Zomato-style details (2026-12-02): small-caps section heading with a count, Back-to-top pill */
-@keyframes hs-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { 
 /* posts fade up as they arrive */
 .hv-feed > article.hv-card { animation: hs-up .45s ease both; }
 @keyframes hs-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }

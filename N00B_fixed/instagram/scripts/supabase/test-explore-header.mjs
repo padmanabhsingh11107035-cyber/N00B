@@ -13,5 +13,8 @@ check(!/ex-seg w-full/.test(src) && !/id: 'users', label: 'People'/.test(src), '
 check(/Suggested for you/.test(src) && /explore-shuffle/.test(src) && /explore-people-grid/.test(src) && !/ex-mosaic|ex-tile|ex-card-media/.test(src), 'it opens on "Suggested for you": shuffled people cards, no posts and no thumbnail mosaic');
 check(/data-testid="explore-mic"/.test(src) && /data-testid="explore-verified-switch"/.test(src), 'Zomato-style: a glowing mic and a Verified-only switch next to the search pill');
 check(/className="ex-ur"/.test(src) && /ex-ur-follow/.test(src) && /ex-why is-on/.test(src) && !/className="ex-fb"/.test(src), 'suggested people are rows (ringed picture, name and @handle, why they are suggested, a blue Noob button), not big cards');
+const excss = read('src/components/Explore/explore.css');
+check(!/setDismissed|Remove @\$\{user\.username\} from suggestions/.test(src) && !/ex-ur-icon" onClick=\{\(\) => set/.test(src), 'no cross under the Noob button (nothing to dismiss a person with)');
+check(excss.includes('html[data-page="explore"] body::after') && excss.includes('html[data-theme="light"][data-page="explore"] body::after') && /radial-gradient\(70% 42% at 8% 0%, rgba\(124, 92, 255/.test(excss), 'Explore has no doodle behind it: a soft colour design (violet, pink and amber glows) in Dark and in Light');
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

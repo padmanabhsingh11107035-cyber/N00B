@@ -152,7 +152,6 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [peopleFilter, setPeopleFilter] = useState<'all' | 'online' | 'verified' | 'business' | 'popular' | 'private' | 'nearby'>('all');
   const [verifiedOnly, setVerifiedOnly] = useState(false);
-  const [dismissed, setDismissed] = useState<Set<string>>(() => new Set());
   const [hintIdx, setHintIdx] = useState(0);
   const [listening, setListening] = useState(false);
   const searchBox = useRef<HTMLInputElement | null>(null);
@@ -380,7 +379,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const q = searchQuery.trim();
   const myCountry = (currentUser as { countryCode?: string } | undefined)?.countryCode;
   const people = usersList.filter((u) => {
-    if (u.id === currentUser?.id || dismissed.has(u.id)) return false;
+    if (u.id === currentUser?.id) return false;
     if (!q && (u.isFollowing || u.isFollowRequested)) return false;
     if (verifiedOnly && !u.isVerified) return false;
     switch (peopleFilter) {
@@ -594,7 +593,6 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                       <Bounce value={user.isFollowing ? 'f' : user.isFollowRequested ? 'r' : 'n'}>{user.isFollowing ? '✓ Noobed' : user.isFollowRequested ? 'Requested' : isPrivate ? 'Request' : 'Noob'}</Bounce>
                     </button>
                     {onStartChat && <button type="button" className="ex-ur-icon" onClick={() => onStartChat(user)} aria-label={`Message @${user.username}`}><MessageSquare className="w-4 h-4" /></button>}
-                    <button type="button" className="ex-ur-icon" onClick={() => setDismissed((d) => new Set(d).add(user.id))} aria-label={`Remove @${user.username} from suggestions`}><X className="w-4 h-4" /></button>
                   </div>
                 </article>
                 {!q && i === 7 && <div className="ex-pgrid-wide"><ExplorePeopleStrip key={`p-${peopleSeed}`} title="Popular right now" users={suggestPeople(usersList, currentUser?.id, 0, true)} onOpen={(u) => onNavigateToUserProfile?.(u)} onFollow={handleToggleFollow} busyId={followLoadingId} /></div>}

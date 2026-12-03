@@ -18,7 +18,7 @@ check(!/@\{post\.username\}/.test(header), 'the @username is no longer repeated 
 check(/\{\(post\.location \|\| post\.category\) && \(\s*<div className="(?:hv-sub )?flex items-center gap-2 text-\[10px\] text-zinc-400">/.test(header), 'the line under the name is only drawn when there is a place or a category');
 check(/\{post\.location && <span>•<\/span>\}/.test(header) && /\{post\.category\}/.test(header) && /\{post\.location\}/.test(header), 'place and category are still shown, separated by a dot only when both are there');
 check(/@\{primaryTaggedUser\.username\}/.test(header), 'a co-authored post still shows its joint author line');
-check(/onClick=\{\(\) => setShowFullscreenAvatar\(true\)\}/.test(header) && /id=\{`post-options-btn-\$\{post\.id\}`\}/.test(header), 'the picture and the options button are still in the header');
+check(/onClick=\{\(\) => goToProfile\(post\.userId\)\}/.test(header) && /id=\{`post-options-btn-\$\{post\.id\}`\}/.test(header), 'the picture and the options button are still in the header');
 
 section('2. The username under the picture');
 // the caption now goes through linkify (tappable #tags and @names), so the username span is checked as "the span right before the caption", whatever its classes are

@@ -657,9 +657,9 @@ export const PostCard: React.FC<PostCardProps> = ({
           {/* Dual Overlapping Avatars Container */}
           <div className="relative flex items-center shrink-0">
             <div
-              onClick={() => setShowFullscreenAvatar(true)}
+              onClick={() => goToProfile(post.userId)}
               className="hv-ring w-9 h-9 rounded-full cursor-pointer"
-              title="View full-size avatar"
+              title="Open profile"
             >
               <AvatarMedia
                 src={post.userAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80'}

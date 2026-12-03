@@ -10,7 +10,7 @@ const src = read('src/components/Explore/ExploreView.tsx');
 check(/aria-label="Search people, handles, posts and reels"/.test(src) && /EXPLORE_HINTS/.test(src) && /className="exs-hintword"/.test(src), 'the search pill is half the width and its hint keeps changing (the long description stays for screen readers)');
 check(/data-testid="explore-tabs">\s*<div className="ex-chips"/.test(src), 'the full-width row the laptop layout measures (explore-tabs) is the row of filter chips');
 check(!/ex-seg w-full/.test(src) && !/id: 'users', label: 'People'/.test(src), 'Explore is ONE page now: no tabs');
-check(/Suggested for you/.test(src) && /explore-shuffle/.test(src) && /explore-people-grid/.test(src) && !/ex-mosaic|ex-tile|ex-card-media/.test(src), 'it opens on "Suggested for you": shuffled people cards, no posts and no thumbnail mosaic');
+check(/Suggested for you/.test(src) && !/explore-shuffle/.test(src) && /explore-people-grid/.test(src) && !/ex-mosaic|ex-tile|ex-card-media/.test(src), 'it opens on "Suggested for you": shuffled people cards, no posts and no thumbnail mosaic');
 check(/data-testid="explore-mic"/.test(src) && /data-testid="explore-verified-switch"/.test(src), 'Zomato-style: a glowing mic and a Verified-only switch next to the search pill');
 check(/className="ex-ur"/.test(src) && /ex-ur-follow/.test(src) && /ex-why is-on/.test(src) && !/className="ex-fb"/.test(src), 'suggested people are rows (ringed picture, name and @handle, why they are suggested, a blue Noob button), not big cards');
 const excss = read('src/components/Explore/explore.css');

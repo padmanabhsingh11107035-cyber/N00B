@@ -23,7 +23,6 @@ import {
   Clock,
   Mail,
   Phone,
-  Shuffle,
   Mic,
   RefreshCw,
   ArrowDown,
@@ -243,7 +242,6 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const [shuffledPosts, setShuffledPosts] = useState<Post[]>(() => shuffleArr(posts));
   const [shuffledReels, setShuffledReels] = useState<Reel[]>(() => shuffleArr(reels));
   const [peopleSeed, setPeopleSeed] = useState(0);
-  const [shuffleSpin, setShuffleSpin] = useState(false);
 
   // Sync shuffled items when props update (same order, fresh counts; new ones at the end)
   useEffect(() => {
@@ -263,10 +261,6 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       return [...kept, ...shuffleArr(reels.filter((r) => !seen.has(r.id)))];
     });
   }, [reels]);
-  const reshuffle = (): void => {
-    setShuffledPosts((p) => shuffleArr(p)); setShuffledReels((r) => shuffleArr(r)); setUsersList((u) => shuffleArr(u)); setPeopleSeed((n) => n + 1); setVisibleCount(ITEMS_PER_PAGE);
-    setShuffleSpin(true); window.setTimeout(() => setShuffleSpin(false), 600);
-  };
 
   // Load the registered people (without NOOB's own AI account). Only the newest request may change the screen; a failure never shows "nobody is here" - it keeps what is
   // on screen, or offers Retry when there is nothing yet.
@@ -380,7 +374,6 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const myCountry = (currentUser as { countryCode?: string } | undefined)?.countryCode;
   const people = usersList.filter((u) => {
     if (u.id === currentUser?.id) return false;
-    if (!q && (u.isFollowing || u.isFollowRequested)) return false;
     if (verifiedOnly && !u.isVerified) return false;
     switch (peopleFilter) {
       case 'online': return isUserOnline(u.id);
@@ -526,7 +519,6 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
       <div className="ex-sug-head" data-testid="explore-suggested">
         <h1>{q ? 'Results' : 'Suggested for you'}</h1>
-        {!q && <button type="button" onClick={reshuffle} className={`ex-shuffle${shuffleSpin ? ' is-spin' : ''}`} aria-label="Shuffle suggestions" data-testid="explore-shuffle"><Shuffle className="w-4 h-4" /> Shuffle</button>}
       </div>
 
       <div data-testid="explore-tabs">

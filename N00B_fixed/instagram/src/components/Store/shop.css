@@ -1,0 +1,61 @@
+/* Shop NOOB: Instagram's plain black / white page with a shopping-results list (picture left, name, big price,
+   stock line, yellow rounded "Add to cart"). Dark by default; white in Light. */
+.shp-root {
+  --shp-bg: #000000; --shp-text: #f5f5f5; --shp-muted: #a8a8a8; --shp-line: #262626; --shp-field: #262626;
+  --shp-media: #121212; --shp-in: #3fb950; --shp-low: #f0883e; --shp-out: #f85149;
+  --shp-add: #ffd814; --shp-add-hover: #f7ca00; --shp-add-text: #0f1111;
+  background: var(--shp-bg) !important; color: var(--shp-text) !important;
+}
+:root[data-theme="light"] .shp-root {
+  --shp-bg: #ffffff; --shp-text: #0f1111; --shp-muted: #565959; --shp-line: #dbdbdb; --shp-field: #efefef;
+  --shp-media: #f7f7f7; --shp-in: #007600; --shp-low: #b12704; --shp-out: #b12704;
+}
+.shp-root .shp-head { border-bottom: 1px solid var(--shp-line); }
+.shp-root .shp-icon-btn { color: var(--shp-text) !important; }
+
+/* search field, like Instagram's: grey, rounded, no border */
+.shp-search { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: 10px; background: var(--shp-field); color: var(--shp-muted); }
+.shp-search input { flex: 1; min-width: 0; background: transparent !important; border: 0; outline: none; color: var(--shp-text) !important; font-size: 15px; }
+.shp-search input::placeholder { color: var(--shp-muted); }
+
+/* Filters / Sort chips */
+.shp-chip { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 9px; background: var(--shp-field) !important; color: var(--shp-text) !important; font-size: 13px; font-weight: 600; border: 0 !important; }
+.shp-chip.is-on { background: var(--shp-text) !important; color: var(--shp-bg) !important; }
+.shp-count { color: var(--shp-muted); font-size: 13px; }
+.shp-section { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 0 4px; }
+.shp-section h2 { font-size: 17px; font-weight: 700; color: var(--shp-text); }
+.shp-filters-box { background: var(--shp-media) !important; border: 1px solid var(--shp-line) !important; }
+
+/* one product row */
+.shp-card { display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr); gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--shp-line); }
+.shp-media { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden; background: var(--shp-media); align-self: start; }
+.shp-media-veil { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.35); }
+:root[data-theme="light"] .shp-media-veil { background: rgba(255, 255, 255, 0.5); }
+.shp-info { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.shp-title { color: var(--shp-text) !important; font-size: 15px; line-height: 1.35; font-weight: 400; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.shp-choices { color: var(--shp-muted); font-size: 12px; max-width: 100%; }
+.shp-price { display: inline-flex; align-items: flex-start; color: var(--shp-text); margin-top: 2px; line-height: 1; }
+.shp-cur { font-size: 13px; padding-top: 3px; margin-right: 1px; }
+.shp-amt { font-size: 26px; font-weight: 500; letter-spacing: -0.01em; }
+.shp-stock { font-size: 13px; }
+.shp-stock-in { color: var(--shp-in); }
+.shp-stock-low { color: var(--shp-low); }
+.shp-stock-out { color: var(--shp-out); }
+.shp-add { margin-top: 6px; height: 36px; padding: 0 22px; border-radius: 999px; background: var(--shp-add) !important; color: var(--shp-add-text) !important; font-size: 14px; font-weight: 500; border: 0; transition: background-color 0.15s; }
+.shp-add:hover:not(:disabled) { background: var(--shp-add-hover) !important; }
+.shp-add:disabled { opacity: 0.45; }
+
+/* one centred column on every screen (the app keeps pages 760 px wide on a laptop); bigger picture and name on a wide screen */
+.shp-col { width: 100%; max-width: 712px; margin-left: auto; margin-right: auto; }
+@media (min-width: 768px) {
+  .shp-card { grid-template-columns: 200px minmax(0, 1fr); gap: 20px; }
+  .shp-title { font-size: 16px; }
+}
+
+/* flat bottom bar, like the app's own */
+.shp-bottom { background: var(--shp-bg); border-top: 1px solid var(--shp-line); }
+.shp-bottom .shp-nav-on { color: var(--shp-text); }
+.shp-bottom .shp-nav-off { color: var(--shp-muted); }
+.shp-badge { background: #ff3040; color: #fff; }
+.shp-root .shp-tab-on { border-color: var(--shp-text) !important; color: var(--shp-text) !important; }
+.shp-root .shp-tab-off { border-color: transparent !important; color: var(--shp-muted) !important; }

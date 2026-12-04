@@ -16,7 +16,9 @@ import {
   SlidersHorizontal,
   CheckCircle2,
   ChevronRight,
-  ShoppingBag
+  ShoppingBag,
+  Search,
+  X
 } from 'lucide-react';
 import { User, StoreProduct, AppSettings, StoreOrder, ShopDetails, ShopAddress } from '../../types';
 import { fetchStoreProducts, deleteStoreProduct, fetchSettings, updateSettings, getShopDetails, placeStoreOrder, fetchShopAddresses, cancelMyStoreOrder } from '../../services/api';
@@ -26,6 +28,7 @@ import { ProductDetailModal } from './ProductDetailModal';
 import { StoreSettingsModal } from './StoreSettingsModal';
 import { ShopMap, SHOP_ADDRESS } from './ShopMap';
 import { ProductCard } from './ProductCard';
+import './shop.css';
 import { ShopFilters } from './ShopFilters';
 import { AccountDetailsView } from './AccountDetailsView';
 import { OrdersView } from './OrdersView';
@@ -363,7 +366,7 @@ export const StorePage: React.FC<StorePageProps> = ({ currentUser, onClose }) =>
         aria-label={picture ? label : undefined}
         title={picture ? label : undefined}
         className={`relative flex-1 flex items-center justify-center gap-1.5 py-2.5 text-[11px] sm:text-xs font-bold cursor-pointer border-b-2 transition-colors ${
-          active ? 'border-noob text-noob' : 'border-transparent text-zinc-400 hover:text-white'
+          active ? 'shp-tab-on' : 'shp-tab-off'
         }`}
       >
         {picture ?? <Icon className="w-4 h-4" />}
@@ -388,10 +391,10 @@ export const StorePage: React.FC<StorePageProps> = ({ currentUser, onClose }) =>
         title={label}
         className="w-full h-full flex items-center justify-center cursor-pointer"
       >
-        <div className={`liquid-glass-btn relative flex items-center justify-center w-12 h-12 ${active ? 'liquid-glass-btn-active' : ''}`}>
-          {picture ?? <Icon className={`w-6 h-6 ${active ? 'text-noob' : 'text-gray-300'}`} strokeWidth={active ? 2.5 : 2} />}
+        <div className={`relative flex items-center justify-center w-12 h-12 ${active ? 'shp-nav-on' : 'shp-nav-off'}`}>
+          {picture ?? <Icon className="w-[26px] h-[26px]" strokeWidth={active ? 2.6 : 1.8} />}
           {!!badge && badge > 0 && (
-            <span className="absolute top-0 right-0 min-w-[16px] h-4 px-1 rounded-full bg-noob text-black text-[9px] font-black flex items-center justify-center">{badge}</span>
+            <span className="shp-badge absolute top-1 right-0 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold flex items-center justify-center">{badge}</span>
           )}
         </div>
       </button>
@@ -399,13 +402,11 @@ export const StorePage: React.FC<StorePageProps> = ({ currentUser, onClose }) =>
   };
 
   return (
-    <div className="fixed inset-0 z-[100] bg-black text-white flex flex-col overflow-hidden">
-      <div className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-noob/10 blur-[100px]" />
-      <div className="pointer-events-none absolute -bottom-24 -right-16 w-80 h-80 rounded-full bg-orange-600/10 blur-[110px]" />
+    <div className="shp-root fixed inset-0 z-[100] bg-black text-white flex flex-col overflow-hidden">
 
       {/* Header */}
-      <div className="relative z-10 flex items-center gap-3 p-4 sm:p-5 pb-2 sm:pb-3 shrink-0">
-        <button onClick={goBack} className="p-2 rounded-full hover:bg-white/10 transition-colors cursor-pointer" aria-label="Back">
+      <div className="shp-col relative z-10 flex items-center gap-2 px-2 pt-2 pb-1 shrink-0" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
+        <button onClick={goBack} className="shp-icon-btn p-2 rounded-full hover:bg-white/10 transition-colors cursor-pointer" aria-label="Back">
           <ChevronLeft className="w-6 h-6" />
         </button>
         {/* the shop's own name is written like a logo (see .shop-wordmark); the other screens keep the plain title */}
@@ -429,7 +430,7 @@ export const StorePage: React.FC<StorePageProps> = ({ currentUser, onClose }) =>
           </button>
         )}
         {view === 'grid' && mainAdmin && (
-          <button onClick={() => setShowSettingsModal(true)} className="p-2 rounded-full hover:bg-white/10 transition-colors cursor-pointer" aria-label="Shop settings">
+          <button onClick={() => setShowSettingsModal(true)} className="shp-icon-btn p-2 rounded-full hover:bg-white/10 transition-colors cursor-pointer" aria-label="Shop settings">
             <Settings className="w-5 h-5 text-zinc-300" />
           </button>
         )}
@@ -444,8 +445,29 @@ export const StorePage: React.FC<StorePageProps> = ({ currentUser, onClose }) =>
         )}
       </div>
 
+      {view === 'grid' && (
+        <div className="relative z-10 px-4 sm:px-6 pb-2 shrink-0">
+          <label className="shp-search shp-col">
+            <Search className="w-[18px] h-[18px] shrink-0" />
+            <input
+              type="search"
+              value={filters.search}
+              onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+              placeholder="Search Shop NOOB"
+              aria-label="Search Shop NOOB"
+              enterKeyHint="search"
+            />
+            {filters.search && (
+              <button type="button" onClick={() => setFilters({ ...filters, search: '' })} className="p-1 cursor-pointer" aria-label="Clear search">
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </label>
+        </div>
+      )}
+
       {/* Shop · Cart · Orders · Account */}
-      <nav className="relative z-10 hidden xl:flex border-b border-white/10 shrink-0 px-2 sm:px-4" aria-label="Shop sections">
+      <nav className="shp-head shp-col relative z-10 hidden xl:flex shrink-0 px-2" aria-label="Shop sections">
         {navTab('grid', 'Shop', StoreIcon)}
         {navTab('cart', 'Cart', ShoppingCart, cartCount)}
         {navTab('orders', 'Orders', ClipboardList)}
@@ -476,35 +498,25 @@ export const StorePage: React.FC<StorePageProps> = ({ currentUser, onClose }) =>
       )}
 
       {/* Body */}
-      <div className="relative z-10 flex-1 overflow-y-auto p-4 sm:p-6 pb-28 sm:pb-28 xl:pb-6">
+      <div className={`relative z-10 flex-1 overflow-y-auto px-4 sm:px-6 ${view === 'grid' ? 'pt-1' : 'pt-4 sm:pt-6'} pb-24 xl:pb-6`}>
         {view === 'grid' && (
-          <div className="max-w-6xl mx-auto lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-8">
-            {/* Filters: always beside the shelf on a wide screen */}
-            <aside className="hidden lg:block sticky top-0 self-start">
-              <ShopFilters products={products} filters={filters} onChange={setFilters} />
-            </aside>
-
+          <div className="shp-col">
             <div className="min-w-0">
-              <div className="flex items-center gap-2 mb-3">
+              <div className="flex items-center gap-2 pt-1">
                 <button
                   onClick={() => setShowFilters((s) => !s)}
                   aria-expanded={showFilters}
-                  className={`lg:hidden flex items-center gap-1.5 px-3 py-2 rounded-xl border text-[11px] font-bold cursor-pointer ${
-                    showFilters || filterCount > 0 ? 'border-amber-400/60 text-amber-300 bg-amber-400/10' : 'border-zinc-800 text-zinc-300'
-                  }`}
+                  className={`shp-chip cursor-pointer ${showFilters || filterCount > 0 ? 'is-on' : ''}`}
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" /> Filters{filterCount > 0 ? ` (${filterCount})` : ''}
                 </button>
-                <span className="text-[11px] text-zinc-500 flex-1">
-                  {loading ? '' : `${visibleProducts.length} ${visibleProducts.length === 1 ? 'product' : 'products'}`}
-                </span>
-                <label className="flex items-center gap-2 text-[11px] text-zinc-400">
-                  <span className="hidden sm:inline">Sort</span>
+                <span className="flex-1" />
+                <label className="flex items-center">
                   <select
                     value={filters.sort}
                     onChange={(e) => setFilters({ ...filters, sort: e.target.value as SortKey })}
                     aria-label="Sort products"
-                    className="bg-zinc-900 text-[11px] font-bold text-white px-2.5 py-2 rounded-xl border border-zinc-800 outline-none focus:border-amber-400/60 cursor-pointer"
+                    className="shp-chip outline-none cursor-pointer"
                   >
                     {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => (
                       <option key={k} value={k}>
@@ -516,7 +528,7 @@ export const StorePage: React.FC<StorePageProps> = ({ currentUser, onClose }) =>
               </div>
 
               {showFilters && (
-                <div className="lg:hidden mb-4 p-3 bg-zinc-900/50 border border-zinc-800 rounded-2xl">
+                <div className="shp-filters-box mt-3 p-3 rounded-2xl">
                   <ShopFilters products={products} filters={filters} onChange={setFilters} />
                 </div>
               )}
@@ -542,7 +554,12 @@ export const StorePage: React.FC<StorePageProps> = ({ currentUser, onClose }) =>
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+                <>
+                <div className="shp-section">
+                  <h2>{filters.search.trim() ? 'Results' : 'All products'}</h2>
+                  <span className="shp-count">{visibleProducts.length} {visibleProducts.length === 1 ? 'item' : 'items'}</span>
+                </div>
+                <div className="shp-list">
                   {visibleProducts.map((product) => (
                     <ProductCard
                       key={product.id}
@@ -555,6 +572,7 @@ export const StorePage: React.FC<StorePageProps> = ({ currentUser, onClose }) =>
                     />
                   ))}
                 </div>
+                </>
               )}
             </div>
           </div>
@@ -776,11 +794,11 @@ export const StorePage: React.FC<StorePageProps> = ({ currentUser, onClose }) =>
 
       {/* Bottom bar for phones and tablets: icons only */}
       <nav
-        className="xl:hidden absolute left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-[380px] pointer-events-auto"
-        style={{ bottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+        className="shp-bottom xl:hidden absolute inset-x-0 bottom-0 z-20 pointer-events-auto"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         aria-label="Shop sections"
       >
-        <div className="liquid-glass relative rounded-full h-16 grid grid-cols-4 items-center justify-items-center px-1">
+        <div className="relative h-[52px] grid grid-cols-4 items-center justify-items-center">
           {bottomNavItem('grid', 'Shop', StoreIcon)}
           {bottomNavItem('cart', 'Cart', ShoppingCart, cartCount)}
           {bottomNavItem('orders', 'Orders', ClipboardList)}

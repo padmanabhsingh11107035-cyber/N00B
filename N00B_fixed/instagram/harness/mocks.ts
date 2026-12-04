@@ -261,6 +261,18 @@ const udRows = () => UD_PLACES.map(([city, region, country], i) => {
 const MEET_AT = (d, h) => { const t = new Date(); t.setDate(t.getDate() + d); t.setHours(h, 0, 0, 0); return t.toISOString(); };
 const MEET = (id, title, d, h, extra = {}) => ({ id, hostId: 'u-me', createdBy: 'u-me', hostUsername: 'noob', title, description: '', meetingType: 'meeting', instant: false, scheduledFor: MEET_AT(d, h), durationMinutes: 60, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, recurrence: 'none', recurrenceInterval: 1, meetingCode: '8412093317', usesPersonalId: false, hasPasscode: true, passcode: 'K7Q2XA', waitingRoom: true, waitingRoomTitle: '', waitingRoomMessage: '', joinBeforeHost: false, chatEnabled: true, hostOnlyScreenShare: false, registrationRequired: false, registrationApproval: 'auto', breakoutEnabled: false, breakoutRooms: [], interpretation: [], reminderMinutes: 10, includePasscodeInInvite: true, status: 'scheduled', createdAt: MEET_AT(-1, 9), isHost: true, canManage: true, invitedCount: 0, ...extra });
 export const rpcMocks = {
+  // Shop NOOB shelf (?page=shop): made-up products with drawn pictures
+  list_store_products: (a, ctx) => (ctx.state === 'empty' ? [] : ([
+    ['NOOB Classic Hoodie, heavyweight cotton fleece, black', 1499, 210, true, 40, [{ name: 'Size', values: ['S', 'M', 'L', 'XL'] }]],
+    ['Wireless Earbuds with charging case, 30 hour battery', 899, 160, true, 3, []],
+    ['Ceramic Coffee Mug, 350 ml, matte finish', 349, 25, true, null, [{ name: 'Colour', values: ['White', 'Sand'] }]],
+    ['Desk Lamp, LED, three light levels, USB-C', 1199, 45, false, 0, []],
+    ['Sticker Pack: 20 NOOB stickers, waterproof vinyl', 149, 300, true, 120, []],
+    ['Canvas Tote Bag', 499, 95, true, 12, []],
+  ] as any[]).map(([name, price, hue, inStock, stock, options], i) => ({
+    id: 'prod' + i, name, title: name, price, description: name, inStock, stock, options, variants: [], createdAt: new Date(Date.now() - i * 864e5).toISOString(),
+    media: [{ type: 'photo', url: 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="hsl(${hue} 40% 92%)"/><circle cx="50" cy="52" r="26" fill="hsl(${hue} 60% 45%)"/></svg>`) }],
+  }))),
   // Live Lounge meetings (?page=mlist, ?page=mdetail, ?page=mform)
   my_live_lounge_meetings: (a, ctx) => (ctx.state === 'empty' ? [] : [
     MEET('m1', 'Physics doubt clearing', 0, 18, { liveRoomId: 'room1', invitedCount: 4 }),

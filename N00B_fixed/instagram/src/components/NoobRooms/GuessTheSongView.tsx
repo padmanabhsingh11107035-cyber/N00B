@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { X, Music2, Trophy, Play, Pause, Check, Plus, Trash2, Youtube, Bot, Users, Crown } from 'lucide-react';
+import { X, ArrowLeft, Music2, Trophy, Play, Pause, Check, Plus, Trash2, Youtube, Users, Crown } from 'lucide-react';
+import '../Common/igPages.css';
 import { User } from '../../types';
 import type { SongGuessRound, SongGuessLeaderboardEntry } from '../../types';
 import {
@@ -200,198 +201,111 @@ export const GuessTheSongView: React.FC<GuessTheSongViewProps> = ({ currentUser,
   const ROUND_SECONDS = 20; // matches the backend's phase_ends_at = now() + interval '20 seconds'
   const timerPct = Math.max(0, Math.min(100, (secondsLeft / ROUND_SECONDS) * 100));
 
-  const RANK_STYLE = ['from-amber-400 to-yellow-500 text-black', 'from-zinc-300 to-zinc-400 text-black', 'from-amber-700 to-orange-800 text-white'];
   const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+  const players = Object.values(presence) as SongGuessPresenceEntry[];
+  const yt = !!round?.youtubeVideoId;
+  const canPlay = yt ? ytReady : !!round?.clipUrl;
+  const caption = !round ? '' : round.myAnswer ? 'Next song coming up…' : playing ? `is playing ${round.clipLengthSeconds}s of the song…` : optionsRevealed ? 'Who sang it? Pick one.' : 'is ready. Tap play to hear the clip.';
+
+  const facesRow = players.length > 0 && (
+    <div className="igs-faces">
+      <div>{players.slice(0, 5).map((p) => <AvatarMedia key={p.userId} src={p.avatar} alt={p.username} className="" />)}</div>
+      <span><Users style={{ width: 13, height: 13, verticalAlign: '-2px' }} /> {liveCount} playing now</span>
+    </div>
+  );
+  const topThree = (
+    <>
+      {leaderboard.length === 0 ? (
+        <p className="igp-note" style={{ padding: '6px 0' }}>No one has scored yet. Be the first!</p>
+      ) : leaderboard.map((e, i) => (
+        <div key={e.userId} className={`igp-row${e.userId === currentUser.id ? ' igs-me' : ''}`} style={{ paddingLeft: 6, paddingRight: 8 }}>
+          <span className={`igs-rank${i === 0 ? ' is-1' : ''}`}>{i === 0 ? <Crown style={{ width: 16, height: 16 }} /> : i + 1}</span>
+          <AvatarMedia src={e.avatar} alt={e.username} className="igp-row-av" />
+          <span className="igp-row-t"><b>{e.username} {e.isVerified && <VerifiedBadge size="xs" />}</b></span>
+          <span className="igs-pts">{e.points}</span>
+        </div>
+      ))}
+    </>
+  );
 
   return (
-    <div className="fixed inset-0 z-50 bg-zinc-950 bg-gradient-to-b from-purple-950 via-zinc-950 to-zinc-950 flex flex-col">
-      <div className="shrink-0 flex items-center justify-between px-4 py-3 border-b border-zinc-800/80 bg-zinc-950/95 backdrop-blur-xl">
-        <h1 className="text-base font-black italic tracking-tighter text-white flex items-center gap-2">
-          <Music2 className="w-4.5 h-4.5 text-purple-400" /> Guess the Song
-        </h1>
-        <div className="flex items-center gap-1.5">
-          {isAdmin && (
-            <button onClick={() => setShowAdmin(true)} className="p-1.5 text-zinc-400 hover:text-white rounded-full hover:bg-zinc-900 cursor-pointer" title="Manage songs">
-              <Plus className="w-4.5 h-4.5" />
-            </button>
-          )}
-          {liveCount > 0 && (
-            <span className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              {liveCount} live
-            </span>
-          )}
-          <button onClick={onClose} className="p-1.5 text-zinc-400 hover:text-white rounded-full hover:bg-zinc-900 cursor-pointer">
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+    <div className="igp" data-testid="song-page">
+      <div className="igp-top">
+        <button type="button" onClick={onClose} className="igp-ib" aria-label="Back"><ArrowLeft /></button>
+        <h1>Guess the Song</h1>
+        {liveCount > 0 && <span className="igp-chip"><i />{liveCount} live</span>}
+        {isAdmin && <button type="button" onClick={() => setShowAdmin(true)} className="igp-ib" title="Manage songs" aria-label="Manage songs"><Plus /></button>}
       </div>
 
-      <div className="flex-1 overflow-y-auto px-4 py-6 flex flex-col items-center">
+      <div className="igp-body">
         {loading ? (
-          <div className="py-16 text-center text-zinc-500 text-xs">Loading…</div>
+          <div className="igp-spin" style={{ paddingTop: 80 }}><i />Loading</div>
         ) : !round || !round.tracksReady ? (
-          <div className="py-16 flex flex-col items-center gap-2 text-center text-zinc-500 max-w-xs">
-            <Music2 className="w-8 h-8 text-zinc-700" />
-            <p className="text-xs">Not enough songs have been added yet — check back soon.</p>
-          </div>
+          <div className="igp-empty"><span className="igp-empty-ico"><Music2 /></span><h3>No songs yet</h3><p>Not enough songs have been added yet. Check back soon.</p></div>
         ) : (
-          <div className="w-full max-w-sm space-y-5">
-            <div className="text-center">
-              <p className="text-[11px] text-zinc-500">Your score</p>
-              <p className="text-2xl font-black text-noob">{round.myScore}</p>
-            </div>
-
-            {/* Live players — who else currently has this screen open */}
-            {liveCount > 0 && (
-              <div className="flex items-center justify-center gap-2.5">
-                <div className="flex -space-x-2.5">
-                  {Object.values(presence)
-                    .slice(0, 5)
-                    .map((p: SongGuessPresenceEntry) => (
-                      <AvatarMedia
-                        key={p.userId}
-                        src={p.avatar}
-                        alt={p.username}
-                        className="w-6 h-6 rounded-full object-cover border-2 border-zinc-950 shrink-0"
-                      />
-                    ))}
+          <div className="igp-wrap">
+            <div className="igp-cols">
+              <main>
+                <div className="igs-stats igp-phone-only">
+                  <div className="igs-stat"><b>{round.myScore}</b><span>Your score</span></div>
+                  <div className="igs-stat"><b>{liveCount}</b><span>Playing</span></div>
+                  <div className="igs-stat"><b>{secondsLeft > 0 ? `${secondsLeft}s` : '–'}</b><span>Time left</span></div>
                 </div>
-                <p className="text-[11px] text-zinc-400 flex items-center gap-1">
-                  <Users className="w-3 h-3" /> {liveCount} playing now
-                </p>
-              </div>
-            )}
 
-            {/* Pro — the host persona, with a round countdown along the bottom edge */}
-            <div className="relative rounded-3xl border border-fuchsia-500/20 bg-gradient-to-br from-fuchsia-500/10 via-zinc-900/60 to-purple-900/10 p-4 overflow-hidden">
-              <div className="flex items-center gap-2.5">
-                <div className="relative shrink-0">
-                  {playing && <div className="absolute inset-0 rounded-full bg-fuchsia-500/30 animate-ping" />}
-                  <div className="relative w-10 h-10 rounded-full bg-gradient-to-br from-fuchsia-500 to-purple-600 flex items-center justify-center shadow-[0_0_14px_rgba(255,255,255,0.4)]">
-                    <Bot className="w-5 h-5 text-white" />
-                  </div>
-                </div>
-                <p className="text-xs text-zinc-300 text-left">
-                  <span className="font-black text-fuchsia-300">Pro</span>{' '}
-                  {round.myAnswer
-                    ? 'Next song coming up…'
-                    : playing
-                    ? `is playing ${round.clipLengthSeconds}s of the track…`
-                    : optionsRevealed
-                    ? 'Alright — who sang it? Take your pick!'
-                    : 'is ready to play a clip. Tap below to start.'}
-                </p>
-              </div>
-              {secondsLeft > 0 && (
-                <div className="mt-3 h-1 rounded-full bg-zinc-800 overflow-hidden">
-                  <div className="h-full bg-gradient-to-r from-fuchsia-500 to-purple-500 transition-all duration-1000 ease-linear" style={{ width: `${timerPct}%` }} />
-                </div>
-              )}
-            </div>
-
-            {round.youtubeVideoId && (
-              <div className="flex items-center justify-center gap-1.5 text-[10px] text-zinc-500">
-                <Youtube className="w-3.5 h-3.5 text-red-500 shrink-0" />
-                Audio streamed via YouTube — full credit to the original artists & YouTube
-              </div>
-            )}
-
-            {round.youtubeVideoId ? (
-              <>
-                <div className="absolute w-px h-px overflow-hidden opacity-0 pointer-events-none" aria-hidden>
-                  <div ref={ytContainerRef} />
-                </div>
-                <button
-                  onClick={handlePlay}
-                  disabled={!ytReady}
-                  className="w-full flex items-center justify-center gap-2 py-5 rounded-3xl bg-gradient-to-br from-red-500/20 to-purple-500/5 border border-red-500/30 text-red-200 font-bold cursor-pointer disabled:opacity-50"
-                >
-                  {playing ? <Pause className="w-6 h-6" /> : <Youtube className="w-6 h-6" />}
-                  {playing ? 'Playing from YouTube…' : ytReady ? `Play ${round.clipLengthSeconds}s clip` : 'Loading…'}
-                </button>
-              </>
-            ) : (
-              <>
-                <audio ref={audioRef} src={round.clipUrl || undefined} preload="metadata" />
-                <button
-                  onClick={handlePlay}
-                  className="w-full flex items-center justify-center gap-2 py-5 rounded-3xl bg-gradient-to-br from-purple-500/20 to-purple-500/5 border border-purple-500/30 text-purple-200 font-bold cursor-pointer"
-                >
-                  {playing ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6" />}
-                  {playing ? 'Playing…' : `Play ${round.clipLengthSeconds}s clip`}
-                </button>
-              </>
-            )}
-
-            {(optionsRevealed || round.myAnswer) ? (
-              <div className="space-y-2">
-                {round.options.map((opt, i) => {
-                  const isMyChoice = round.myAnswer?.chosenIndex === i;
-                  const answered = !!round.myAnswer;
-                  const isRevealedCorrect = answered && round.revealedTitle === opt;
-                  return (
-                    <button
-                      key={i}
-                      onClick={() => void handleGuess(i)}
-                      disabled={answered || submitting}
-                      className={`w-full flex items-center gap-3 p-3.5 rounded-2xl border text-left text-sm font-bold cursor-pointer disabled:cursor-default transition-colors ${
-                        answered
-                          ? isRevealedCorrect
-                            ? 'bg-noob/15 border-noob/50 text-noob'
-                            : isMyChoice
-                            ? 'bg-red-500/15 border-red-500/50 text-red-300'
-                            : 'bg-zinc-900 border-zinc-800 text-zinc-500'
-                          : 'bg-zinc-900 border-zinc-800 text-white hover:border-purple-500/50'
-                      }`}
-                    >
-                      <span
-                        className={`w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-black shrink-0 ${
-                          answered && isRevealedCorrect ? 'bg-noob text-black' : answered && isMyChoice ? 'bg-red-400 text-black' : 'bg-zinc-800 text-zinc-400'
-                        }`}
-                      >
-                        {OPTION_LETTERS[i]}
-                      </span>
-                      <span className="flex-1">{opt}</span>
-                      {isRevealedCorrect && <Check className="w-4 h-4 shrink-0" />}
+                <div className="igs-stage">
+                  <div className="igs-disc-wrap" style={{ ['--igs-pct' as string]: secondsLeft > 0 ? timerPct : 0 } as React.CSSProperties} aria-label={secondsLeft > 0 ? `${secondsLeft} seconds left in this round` : undefined}>
+                    <div className={`igs-disc${playing ? ' is-spin' : ''}`}><span className="igs-disc-label"><Music2 /></span></div>
+                    {yt && <div className="absolute w-px h-px overflow-hidden opacity-0 pointer-events-none" aria-hidden><div ref={ytContainerRef} /></div>}
+                    {!yt && <audio ref={audioRef} src={round.clipUrl || undefined} preload="metadata" />}
+                    <button type="button" className="igs-play" onClick={handlePlay} disabled={!canPlay || playing} aria-label={playing ? 'Playing' : `Play the ${round.clipLengthSeconds} second clip`} data-testid="song-play">
+                      {playing ? <Pause /> : <Play />}
                     </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="text-center text-[11px] text-zinc-600">Pro will show the 4 options once the clip finishes.</p>
-            )}
-
-            {round.myAnswer && (
-              <p className="text-center text-xs text-zinc-400">
-                {round.myAnswer.isCorrect ? '🎉 Correct! +1,000,000 NOOB Points credited instantly.' : `Not quite — it was "${round.revealedTitle}".`} Next song coming up…
-              </p>
-            )}
-            {error && <p className="text-center text-[11px] text-red-400">{error}</p>}
-
-            {/* Top 3 leaderboard — always visible, not hidden behind a tap */}
-            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-3.5 space-y-2.5">
-              <h2 className="text-xs font-bold text-white flex items-center gap-1.5">
-                <Trophy className="w-3.5 h-3.5 text-amber-400" /> Top 3
-              </h2>
-              {leaderboard.length === 0 ? (
-                <p className="text-center text-[11px] text-zinc-500 py-3">No one has scored yet — be the first!</p>
-              ) : (
-                <div className="space-y-1.5">
-                  {leaderboard.map((e, i) => (
-                    <div key={e.userId} className={`flex items-center gap-2.5 p-2 rounded-xl ${e.userId === currentUser.id ? 'bg-noob/10 border border-noob/30' : 'bg-zinc-900/60'}`}>
-                      <span className={`w-5 h-5 rounded-full bg-gradient-to-br ${RANK_STYLE[i] || 'from-zinc-700 to-zinc-800 text-zinc-300'} flex items-center justify-center text-[10px] font-black shrink-0`}>
-                        {i === 0 ? <Crown className="w-3 h-3" /> : i + 1}
-                      </span>
-                      <AvatarMedia src={e.avatar} alt={e.username} className="w-7 h-7 rounded-full object-cover shrink-0" />
-                      <span className="flex-1 text-xs font-bold text-white truncate flex items-center gap-1">
-                        @{e.username} {e.isVerified && <VerifiedBadge size="xs" />}
-                      </span>
-                      <span className="text-xs font-black text-noob">{e.points}</span>
-                    </div>
-                  ))}
+                  </div>
+                  <p className="igs-cap"><b>Pro</b> {caption}</p>
+                  <div className="igs-time">{yt && !ytReady ? 'Loading the clip…' : `${round.clipLengthSeconds}s clip · round ${round.roundNumber}`}</div>
+                  {facesRow && <div className="igp-phone-only" style={{ marginTop: 14 }}>{facesRow}</div>}
                 </div>
-              )}
+
+                {(optionsRevealed || round.myAnswer) ? (
+                  <div className="igs-opts">
+                    {round.options.map((opt, i) => {
+                      const answered = !!round.myAnswer;
+                      const mine = round.myAnswer?.chosenIndex === i;
+                      const right = answered && round.revealedTitle === opt;
+                      const cls = answered ? (right ? ' is-right' : mine ? ' is-wrong' : ' is-dim') : '';
+                      return (
+                        <button type="button" key={i} onClick={() => void handleGuess(i)} disabled={answered || submitting} className={`igs-opt${cls}`} data-testid="song-option">
+                          <i>{OPTION_LETTERS[i]}</i><span>{opt}</span>{right && <Check />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="igs-wait">The 4 answers show up when the clip finishes.</p>
+                )}
+
+                {round.myAnswer && (
+                  <p className={`igs-result${round.myAnswer.isCorrect ? ' is-win' : ''}`}>
+                    {round.myAnswer.isCorrect ? '🎉 Correct! +1,000,000 NOOB Points.' : `Not quite. It was "${round.revealedTitle}".`} Next song coming up…
+                  </p>
+                )}
+                {error && <p className="igp-err" style={{ margin: '12px 16px 0' }}>{error}</p>}
+                {yt && <p className="igs-credit"><Youtube />Audio from YouTube. Full credit to the artists and YouTube.</p>}
+
+                <div className="igp-phone-only">
+                  <div className="igp-head"><h2>Top 3</h2><Trophy style={{ width: 18, height: 18, color: '#f5b301' }} /></div>
+                  {topThree}
+                </div>
+              </main>
+
+              <aside className="igp-side">
+                <div className="igs-stats" style={{ marginTop: 0 }}>
+                  <div className="igs-stat"><b>{round.myScore}</b><span>Your score</span></div>
+                  <div className="igs-stat"><b>{secondsLeft > 0 ? `${secondsLeft}s` : '–'}</b><span>Time left</span></div>
+                </div>
+                {facesRow && <div className="igp-card" style={{ marginTop: 16 }}><h3><Users />Playing now</h3>{facesRow}</div>}
+                <div className="igp-card" style={{ marginTop: 16 }}><h3><Trophy style={{ color: '#f5b301' }} />Top 3</h3>{topThree}</div>
+              </aside>
             </div>
           </div>
         )}

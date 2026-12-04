@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { LoadingPage } from '../Common/LoadingPages';
-import { X, Users, Plus, Music2, Images, Gamepad2, MessageSquareQuote, Radio, PowerOff } from 'lucide-react';
+import { ArrowLeft, Users, Plus, Music2, Images, Gamepad2, MessageSquareQuote, Radio, PowerOff, AlertCircle, Mic } from 'lucide-react';
+import '../Common/igPages.css';
 import { NoobRoom, NoobRoomActivityType, User } from '../../types';
 import { listNoobRooms, startNoobRoom, fetchPublicPlatformSettings } from '../../services/api';
 import { isMainAdmin } from '../../adminAccess';
@@ -17,22 +18,24 @@ interface NoobRoomsLobbyViewProps {
   onClose: () => void;
 }
 
-const ACTIVITY_META: Record<NoobRoomActivityType, { label: string; icon: React.ReactNode; color: string }> = {
-  guess_song: { label: 'Guess the Song', icon: <Music2 className="w-6 h-6" />, color: 'from-purple-500/25 to-purple-500/5 border-purple-500/30 text-purple-300' },
-  meme_battle: { label: 'Meme Battle', icon: <Images className="w-6 h-6" />, color: 'from-amber-500/25 to-amber-500/5 border-amber-500/30 text-amber-300' },
-  mini_game: { label: 'Mini Game Room', icon: <Gamepad2 className="w-6 h-6" />, color: 'from-cyan-500/25 to-cyan-500/5 border-cyan-500/30 text-cyan-300' },
-  truth_or_dare: { label: 'Truth or Dare', icon: <MessageSquareQuote className="w-6 h-6" />, color: 'from-red-500/25 to-red-500/5 border-red-500/30 text-red-300' }
+const ACTIVITY_META: Record<NoobRoomActivityType, { label: string; icon: React.ReactNode }> = {
+  guess_song: { label: 'Guess the Song', icon: <Music2 /> },
+  meme_battle: { label: 'Meme Battle', icon: <Images /> },
+  mini_game: { label: 'Mini Games', icon: <Gamepad2 /> },
+  truth_or_dare: { label: 'Truth or Dare', icon: <MessageSquareQuote /> }
 };
 
 // Known categories get their own colored tile + emoji so the lobby reads at a glance; a custom
 // category typed on the create form still works fine, it just falls back to a plain mic tile.
-const CATEGORY_STYLE: Record<string, { emoji: string; color: string }> = {
-  Vibe: { emoji: '🎧', color: 'from-pink-500/20 to-pink-500/5 border-pink-500/30' },
-  Gaming: { emoji: '🎮', color: 'from-indigo-500/20 to-indigo-500/5 border-indigo-500/30' },
-  Study: { emoji: '📚', color: 'from-sky-500/20 to-sky-500/5 border-sky-500/30' },
-  General: { emoji: '🎙️', color: 'from-zinc-700/40 to-zinc-800/10 border-zinc-700' }
+// Known categories get their own emoji and cover colour so the list reads at a glance; a custom category typed on the create form falls back to a mic.
+const CATEGORY_STYLE: Record<string, { emoji: string; tint: string }> = {
+  Vibe: { emoji: '🎧', tint: 'linear-gradient(135deg, #833ab4, #fd1d1d 60%, #fcb045)' },
+  Gaming: { emoji: '🎮', tint: 'linear-gradient(135deg, #1e3c72, #6a11cb)' },
+  Study: { emoji: '📚', tint: 'linear-gradient(135deg, #0f9b8e, #2c7be5)' },
+  General: { emoji: '🎙️', tint: 'linear-gradient(135deg, #434343, #1f1f1f)' }
 };
-const DEFAULT_CATEGORY_STYLE = { emoji: '🎙️', color: 'from-emerald-500/15 to-emerald-500/5 border-noob/30' };
+const DEFAULT_CATEGORY_STYLE = { emoji: '🎙️', tint: 'linear-gradient(135deg, #11998e, #38ef7d)' };
+const people = (n: number) => `${n} ${n === 1 ? 'listener' : 'listeners'}`;
 
 const SUGGESTED_CATEGORIES = ['Vibe', 'Gaming', 'Study', 'General'];
 
@@ -145,160 +148,125 @@ export const NoobRoomsLobbyView: React.FC<NoobRoomsLobbyViewProps> = ({ currentU
 
   if (blocked) {
     return (
-      <div className="fixed inset-0 z-50 bg-zinc-950 flex flex-col items-center justify-center gap-4 px-6 text-center">
-        <button onClick={onClose} className="absolute top-4 right-4 text-zinc-400 hover:text-white cursor-pointer"><X className="w-6 h-6" /></button>
-        <PowerOff className="w-10 h-10 text-zinc-600" />
-        <h2 className="text-white text-base font-semibold">NOOB Rooms is turned off</h2>
-        <p className="text-zinc-500 text-sm max-w-sm">{lock.message}</p>
+      <div className="igp" data-testid="rooms-page">
+        <div className="igp-top"><button type="button" onClick={onClose} className="igp-ib" aria-label="Back"><ArrowLeft /></button><h1>NOOB Rooms</h1></div>
+        <div className="igp-body"><div className="igp-empty"><span className="igp-empty-ico"><PowerOff /></span><h3>Rooms are off</h3><p>{lock.message}</p></div></div>
       </div>
     );
   }
 
   const activityRooms = rooms.filter((r) => r.activityType);
   const voiceRooms = rooms.filter((r) => !r.activityType);
+  const listening = rooms.reduce((n, r) => n + (r.participantCount || 0), 0);
 
   return (
-    <div className="fixed inset-0 z-50 bg-zinc-950 flex flex-col">
-      <div className="shrink-0 flex items-center justify-between px-4 py-3 border-b border-zinc-800/80 bg-zinc-950/95 backdrop-blur-xl">
-        <h1 className="text-base font-black italic tracking-tighter text-white flex items-center gap-2">
-          <Radio className="w-4.5 h-4.5 text-red-500" /> NOOB Rooms
-        </h1>
-        <button onClick={onClose} className="p-1.5 text-zinc-400 hover:text-white rounded-full hover:bg-zinc-900 cursor-pointer">
-          <X className="w-5 h-5" />
-        </button>
+    <div className="igp" data-testid="rooms-page">
+      <div className="igp-top">
+        <button type="button" onClick={onClose} className="igp-ib" aria-label="Back"><ArrowLeft /></button>
+        <h1>NOOB Rooms<small>Live voice rooms</small></h1>
+        {listening > 0 && <span className="igp-chip" title="People in rooms right now"><i />{listening} live</span>}
+        <button type="button" onClick={() => setShowCreate(true)} className="igp-ib" aria-label="Start a room" title="Start a room" data-testid="rooms-start"><Plus /></button>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-4 py-5 space-y-7 max-w-2xl mx-auto w-full">
-        {activityRooms.length > 0 && (
-          <div className="space-y-3">
-            {activityRooms.map((r) => {
-              const meta = ACTIVITY_META[r.activityType!];
-              return (
-                <button
-                  key={r.id}
-                  onClick={() => setOpenRoom(r)}
-                  className={`w-full flex items-center gap-4 p-5 rounded-3xl border bg-gradient-to-br ${meta.color} cursor-pointer text-left transition-transform hover:scale-[1.01]`}
-                >
-                  <div className="w-14 h-14 rounded-2xl bg-black/30 flex items-center justify-center shrink-0">{meta.icon}</div>
-                  <div className="flex-1 min-w-0">
-                    <span className="text-base font-black text-white block">{meta.label}</span>
-                    {r.description && <p className="text-[11px] text-zinc-300/80 mt-0.5 line-clamp-1">{r.description}</p>}
-                    <span className="text-xs font-bold flex items-center gap-1 mt-1.5">
-                      <Users className="w-3.5 h-3.5" /> {r.participantCount} {r.participantCount === 1 ? 'person' : 'people'}
-                    </span>
-                  </div>
+      <div className="igp-body">
+        <div className="igp-wrap">
+          <div className="igp-cols">
+            <main>
+              {/* the activity rooms and "start a room", as a story tray */}
+              <div className="igr-tray" role="list" aria-label="Activity rooms">
+                <button type="button" className="igr-story igr-story--new" onClick={() => setShowCreate(true)} role="listitem">
+                  <span className="igp-ring"><span className="igp-ring-in"><Plus /></span></span>
+                  <span>New room</span>
                 </button>
-              );
-            })}
-          </div>
-        )}
+                {activityRooms.map((r) => {
+                  const meta = ACTIVITY_META[r.activityType!];
+                  return (
+                    <button type="button" key={r.id} className="igr-story" onClick={() => setOpenRoom(r)} role="listitem" data-testid="rooms-activity">
+                      <span className="igp-ring"><span className="igp-ring-in">{meta.icon}</span>{r.participantCount > 0 && <span className="igp-live">LIVE</span>}</span>
+                      <span>{meta.label}</span>
+                      <em>{r.participantCount}</em>
+                    </button>
+                  );
+                })}
+              </div>
 
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-zinc-400 uppercase tracking-wide">Live voice rooms</span>
-            <button
-              onClick={() => setShowCreate(true)}
-              className="flex items-center gap-1 bg-noob text-black rounded-full pl-2.5 pr-3.5 py-2 text-xs font-bold cursor-pointer hover:bg-noob/90 transition-colors"
-            >
-              <Plus className="w-3.5 h-3.5 stroke-[2.5]" /> Start a room
-            </button>
+              <div className="igp-head"><h2>Live now</h2>{!loading && <span>{voiceRooms.length} {voiceRooms.length === 1 ? 'room' : 'rooms'}</span>}</div>
+              {loading ? (
+                <div className="igp-spin" style={{ padding: '40px 0' }}><i />Loading rooms</div>
+              ) : voiceRooms.length === 0 ? (
+                <div className="igp-empty">
+                  <span className="igp-empty-ico"><Mic /></span>
+                  <h3>No rooms yet</h3>
+                  <p>Nobody is hosting a voice room right now. Start one and your friends can drop in.</p>
+                  <button type="button" className="igp-btn" onClick={() => setShowCreate(true)}><Plus />Start a room</button>
+                </div>
+              ) : (
+                <div className="igr-list">
+                  {voiceRooms.map((r) => {
+                    const st = CATEGORY_STYLE[r.category] || DEFAULT_CATEGORY_STYLE;
+                    return (
+                      <button type="button" key={r.id} className="igr-room" onClick={() => setOpenRoom(r)} data-testid="rooms-room" style={{ ['--igr-tint' as string]: st.tint } as React.CSSProperties}>
+                        <span className="igp-ring"><span className="igp-ring-in"><span className="igr-emoji">{st.emoji}</span></span><span className="igp-live">LIVE</span></span>
+                        <span className="igr-cover" aria-hidden="true">{st.emoji}<span className="igp-live">LIVE</span><span className="igr-people"><Users />{r.participantCount}</span></span>
+                        <span className="igr-room-t">
+                          <b>{r.name}</b>
+                          <small>{r.category}{r.host ? ` · @${r.host.username}` : ''}</small>
+                          {r.description && <p>{r.description}</p>}
+                          <small className="igr-count igp-phone-only"><Users />{people(r.participantCount)}</small>
+                        </span>
+                        <span className="igp-btn igr-join">Join</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </main>
+
+            <aside className="igp-side">
+              <div className="igp-card">
+                <h3><Radio />How rooms work</h3>
+                <ul className="igr-how">
+                  <li><span>1</span><span><b>Start a room</b> with a name and a topic.</span></li>
+                  <li><span>2</span><span><b>Friends drop in</b> and talk live with their voice.</span></li>
+                  <li><span>3</span><span><b>Play together</b> in the activity rooms at the top.</span></li>
+                </ul>
+              </div>
+              <div className="igp-card">
+                <h3><Users />Right now</h3>
+                <div className="igp-note">{listening > 0 ? `${people(listening)} in ${rooms.length} ${rooms.length === 1 ? 'room' : 'rooms'}.` : 'All quiet. Be the first to go live.'}</div>
+                <button type="button" className="igp-btn igp-btn--block" style={{ marginTop: 14 }} onClick={() => setShowCreate(true)}><Plus />Start a room</button>
+              </div>
+            </aside>
           </div>
-          {loading ? (
-            <div className="py-10 text-center text-zinc-500 text-xs">Loading rooms…</div>
-          ) : voiceRooms.length === 0 ? (
-            <div className="py-10 text-center text-zinc-500 text-xs">No one's hosting a room right now — start one!</div>
-          ) : (
-            <div className="space-y-3">
-              {voiceRooms.map((r) => {
-                const style = CATEGORY_STYLE[r.category] || DEFAULT_CATEGORY_STYLE;
-                return (
-                  <button
-                    key={r.id}
-                    onClick={() => setOpenRoom(r)}
-                    className={`w-full flex items-center gap-4 p-4 rounded-3xl border bg-gradient-to-br ${style.color} hover:border-noob/50 transition-all cursor-pointer text-left`}
-                  >
-                    <div className="w-12 h-12 rounded-2xl bg-black/30 flex items-center justify-center shrink-0 text-2xl">{style.emoji}</div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-black text-white truncate">{r.name}</span>
-                        <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-black/30 text-zinc-300 font-bold uppercase shrink-0">{r.category}</span>
-                      </div>
-                      {r.description && <p className="text-[11px] text-zinc-400 mt-0.5 line-clamp-1">{r.description}</p>}
-                      <span className="text-[11px] text-zinc-300 font-semibold flex items-center gap-1 mt-1">
-                        <Users className="w-3 h-3" /> {r.participantCount} {r.participantCount === 1 ? 'person' : 'people'}
-                        {r.host && <span className="text-zinc-500 font-normal">• hosted by @{r.host.username}</span>}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          )}
         </div>
       </div>
 
       {showCreate && (
-        <div className="fixed inset-0 z-[90] bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center animate-in fade-in duration-150" onClick={() => setShowCreate(false)}>
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-sm bg-zinc-950 border border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl p-4 space-y-3.5 animate-in slide-in-from-bottom sm:zoom-in-95 duration-200 max-h-[85vh] overflow-y-auto"
-          >
-            <h2 className="text-sm font-bold text-white">Start a voice room</h2>
-
-            <div className="space-y-1.5">
-              <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-wide">Room name</label>
-              <input
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                maxLength={60}
-                placeholder="e.g. Late Night Vibes"
-                autoFocus
-                className="w-full bg-black rounded-xl border border-zinc-700 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-noob"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-wide">Category</label>
-              <div className="flex gap-2 flex-wrap">
+        <div className="igp-dim" onClick={() => setShowCreate(false)}>
+          <div className="igp-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Start a voice room" data-testid="rooms-create">
+            <div className="igp-sheet-grip" aria-hidden="true" />
+            <h2>Start a voice room</h2>
+            <label className="igp-field">
+              <span className="igp-label">Room name</span>
+              <input value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={60} placeholder="e.g. Late Night Vibes" autoFocus className="igp-input" />
+            </label>
+            <div className="igp-field">
+              <span className="igp-label">Category</span>
+              <div className="igp-pills">
                 {SUGGESTED_CATEGORIES.map((c) => (
-                  <button
-                    key={c}
-                    onClick={() => { setNewCategory(c); setCustomCategory(''); }}
-                    className={`px-3 py-1.5 rounded-full text-[11px] font-bold cursor-pointer transition-colors ${
-                      newCategory === c && !customCategory.trim() ? 'bg-white text-black' : 'bg-zinc-900 text-zinc-300 hover:bg-zinc-800'
-                    }`}
-                  >
-                    {c}
+                  <button type="button" key={c} onClick={() => { setNewCategory(c); setCustomCategory(''); }} className={`igp-pill${newCategory === c && !customCategory.trim() ? ' is-on' : ''}`}>
+                    {(CATEGORY_STYLE[c] || DEFAULT_CATEGORY_STYLE).emoji} {c}
                   </button>
                 ))}
               </div>
-              <input
-                value={customCategory}
-                onChange={(e) => setCustomCategory(e.target.value)}
-                maxLength={30}
-                placeholder="Or type your own category…"
-                className="w-full bg-black rounded-xl border border-zinc-700 px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-noob"
-              />
+              <input value={customCategory} onChange={(e) => setCustomCategory(e.target.value)} maxLength={30} placeholder="Or type your own" className="igp-input" />
             </div>
-
-            <div className="space-y-1.5">
-              <label className="text-[10px] font-bold text-zinc-400 uppercase tracking-wide">Description (optional)</label>
-              <textarea
-                value={newDescription}
-                onChange={(e) => setNewDescription(e.target.value)}
-                maxLength={200}
-                rows={2}
-                placeholder="What's this room about?"
-                className="w-full bg-black rounded-xl border border-zinc-700 px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-noob resize-none"
-              />
-            </div>
-
-            {createError && <div className="px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/30 text-[11px] text-red-400">{createError}</div>}
-            <button
-              onClick={handleCreate}
-              disabled={creating || !newName.trim() || !effectiveCategory()}
-              className="w-full py-3 rounded-xl bg-noob text-black font-bold text-sm disabled:opacity-40 cursor-pointer"
-            >
+            <label className="igp-field">
+              <span className="igp-label">Description (optional)</span>
+              <textarea value={newDescription} onChange={(e) => setNewDescription(e.target.value)} maxLength={200} rows={2} placeholder="What's this room about?" className="igp-input" />
+            </label>
+            {createError && <p className="igp-err"><AlertCircle />{createError}</p>}
+            <button type="button" onClick={handleCreate} disabled={creating || !newName.trim() || !effectiveCategory()} className="igp-btn igp-btn--block">
               {creating ? 'Starting…' : 'Start room'}
             </button>
           </div>

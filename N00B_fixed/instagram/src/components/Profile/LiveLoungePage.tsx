@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Sparkles, Ticket, Coins, Lock, Eye, EyeOff, AlertCircle, CheckCircle2, Users, Search, HeartHandshake, Radio, KeyRound, History, Bell, CalendarPlus, CalendarClock } from 'lucide-react';
+import { ArrowLeft, Sparkles, Ticket, Coins, Lock, AlertCircle, CheckCircle2, Users, Search, HeartHandshake, Radio, KeyRound, History, CalendarPlus, CalendarClock, ChevronRight, MonitorUp, PenTool, Video } from 'lucide-react';
+import '../Common/igPages.css';
 import { User } from '../../types';
 import { LIVE_LOUNGE_PRICE, purchaseLiveLounge, redeemLiveLoungeCoupon, requestFriendPayment, fetchPendingLiveLoungeInvites, fetchLiveLoungeHistory, fetchLiveLoungeRoomMyStatus } from '../../services/api';
 import { readMeeting, clearMeeting } from '../../utils/pageResume';
@@ -159,23 +160,13 @@ export const LiveLoungePage: React.FC<LiveLoungePageProps> = ({ currentUser, all
   };
 
   if (resumeCheck === 'checking') {
-    return (
-      <div className="fixed inset-0 z-50 bg-zinc-950 flex flex-col items-center justify-center gap-3">
-        <div className="w-8 h-8 rounded-full border-2 border-white/20 border-t-purple-400 animate-spin" />
-        <p className="text-white/70 text-sm">Reconnecting to your meeting…</p>
-      </div>
-    );
+    return <div className="igp"><div className="igp-spin"><i />Reconnecting to your meeting…</div></div>;
   }
 
   if (roomFlow) {
     return (
       <React.Suspense
-        fallback={
-          <div className="fixed inset-0 z-50 bg-zinc-950 flex flex-col items-center justify-center gap-3">
-            <div className="w-8 h-8 rounded-full border-2 border-white/20 border-t-purple-400 animate-spin" />
-            <p className="text-white/70 text-sm">Connecting…</p>
-          </div>
-        }
+        fallback={<div className="igp"><div className="igp-spin"><i />Connecting…</div></div>}
       >
         <LiveLoungeRoomView
           currentUser={currentUser}
@@ -233,301 +224,206 @@ export const LiveLoungePage: React.FC<LiveLoungePageProps> = ({ currentUser, all
     );
   }
 
+  const topBar = (title: string, onBack: () => void, extra?: React.ReactNode, sub?: string) => (
+    <div className="igp-top">
+      <button type="button" onClick={onBack} aria-label="Back" className="igp-ib"><ArrowLeft /></button>
+      <h1>{title}{sub && <small>{sub}</small>}</h1>
+      {extra}
+    </div>
+  );
+  const errorLine = error ? <p className="igp-err"><AlertCircle />{error}</p> : null;
+  const passwordField = (onEnter: () => void) => (
+    <label className="igp-field">
+      <span className="igp-label">Your password, to confirm</span>
+      <span className="igl-pw">
+        <input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => { setPassword(e.target.value); setError(''); }} onKeyDown={(e) => { if (e.key === 'Enter') onEnter(); }} placeholder="Password" autoComplete="current-password" className="igp-input" />
+        <button type="button" onClick={() => setShowPassword((v) => !v)}>{showPassword ? 'Hide' : 'Show'}</button>
+      </span>
+    </label>
+  );
+  const perks = (
+    <ul className="igl-perks">
+      <li><Video /><span><b>Go live</b><small>Stream to your followers with chat, likes and gifts.</small></span></li>
+      <li><Users /><span><b>Meeting rooms</b><small>Host 30+ people, end-to-end encrypted.</small></span></li>
+      <li><MonitorUp /><span><b>Screen share</b><small>Show your screen to everyone in the room.</small></span></li>
+      <li><PenTool /><span><b>Whiteboard</b><small>Draw and plan together, live.</small></span></li>
+    </ul>
+  );
+
   if (mode === 'history') {
     return (
-      <div className="fixed inset-0 z-50 bg-zinc-950 flex flex-col">
-        <div className="shrink-0 flex items-center gap-3 px-4 py-3 border-b border-zinc-800">
-          <button onClick={() => setMode('menu')} aria-label="Back" className="p-2 -ml-2 rounded-full hover:bg-zinc-900 text-white cursor-pointer"><ArrowLeft className="w-5 h-5" /></button>
-          <h2 className="text-sm font-bold text-white">Meeting history</h2>
-        </div>
-        <div className="flex-1 overflow-y-auto p-4 max-w-lg w-full mx-auto space-y-2">
+      <div className="igp" data-testid="lounge-history">
+        {topBar('Meeting history', () => setMode('menu'))}
+        <div className="igp-body"><div className="igp-wrap" style={{ maxWidth: 680 }}>
           {loadingHistory ? (
-            <p className="text-xs text-zinc-500 text-center py-8">Loading…</p>
+            <div className="igp-spin" style={{ padding: '60px 0' }}><i />Loading</div>
           ) : history.length === 0 ? (
-            <p className="text-xs text-zinc-500 text-center py-8">No Live Lounge rooms hosted or joined yet.</p>
+            <div className="igp-empty"><span className="igp-empty-ico"><History /></span><h3>No meetings yet</h3><p>Rooms you host or join show up here.</p></div>
           ) : (
-            history.map((h) => {
-              const duration = formatDuration(h.joinedAt, h.endedAt);
-              return (
-                <div key={h.roomId + h.joinedAt} className="p-3 rounded-2xl bg-zinc-900/60 border border-zinc-800 flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-white truncate">{h.title || 'Live Lounge room'}</p>
-                    <p className="text-[10px] text-zinc-500">{h.role === 'host' ? 'You hosted' : 'You joined'} · {new Date(h.joinedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</p>
-                    {duration && <p className="text-[10px] text-zinc-600">Duration: {duration}</p>}
-                    {h.roomCode && <p className="text-[10px] text-zinc-600 font-mono">Code: {h.roomCode}</p>}
+            <div style={{ paddingTop: 8 }}>
+              {history.map((h) => {
+                const duration = formatDuration(h.joinedAt, h.endedAt);
+                return (
+                  <div key={h.roomId + h.joinedAt} className="igp-row" style={{ paddingTop: 12, paddingBottom: 12, borderBottom: '1px solid var(--igp-line)' }}>
+                    <span className="igp-row-av" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{h.role === 'host' ? <Radio style={{ width: 20, height: 20 }} /> : <Users style={{ width: 20, height: 20 }} />}</span>
+                    <span className="igp-row-t">
+                      <b>{h.title || 'Live Lounge room'}</b>
+                      <small>{h.role === 'host' ? 'You hosted' : 'You joined'} · {new Date(h.joinedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</small>
+                      {(duration || h.roomCode) && <small>{[duration && `${duration} long`, h.roomCode && `Code ${h.roomCode}`].filter(Boolean).join(' · ')}</small>}
+                    </span>
+                    <span className={`igl-hist-status${h.roomStatus === 'active' ? ' is-live' : ''}`}>{h.roomStatus === 'active' ? 'LIVE' : 'Ended'}</span>
                   </div>
-                  <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full shrink-0 ${h.roomStatus === 'active' ? 'bg-emerald-500/20 text-noob' : 'bg-zinc-800 text-zinc-400'}`}>
-                    {h.roomStatus === 'active' ? 'Live' : 'Ended'}
-                  </span>
-                </div>
-              );
-            })
+                );
+              })}
+            </div>
           )}
-        </div>
+        </div></div>
       </div>
     );
   }
 
   if (unlocked || alreadyUnlocked) {
+    const acts = [
+      { id: 'start', label: 'Start a room', sub: 'Go live with a meeting now', icon: <Radio />, main: true, onClick: () => setSub({ kind: 'form', mode: 'now' }) },
+      { id: 'join', label: 'Join with code', sub: 'Enter a meeting code', icon: <KeyRound />, main: false, onClick: () => { setResumeRoomId(undefined); setRoomFlow('join'); } },
+      { id: 'schedule', label: 'Schedule', sub: 'Plan a meeting for later', icon: <CalendarPlus />, main: false, onClick: () => setSub({ kind: 'form', mode: 'schedule' }) },
+      { id: 'upcoming', label: 'Upcoming', sub: 'Your planned meetings', icon: <CalendarClock />, main: false, onClick: () => setSub({ kind: 'list' }) }
+    ];
     return (
-      <div className="fixed inset-0 z-50 bg-zinc-950 flex flex-col items-center justify-center px-6 text-center gap-4">
-        <button onClick={onClose} className="absolute top-4 left-4 text-zinc-400 hover:text-white p-2"><ArrowLeft className="w-5 h-5" /></button>
-        <button
-          onClick={() => setMode('history')}
-          className="absolute top-4 right-4 flex items-center gap-1.5 text-zinc-400 hover:text-white px-3 py-2 rounded-xl hover:bg-white/5 text-xs font-bold"
-        >
-          <History className="w-4 h-4" /> History
-        </button>
-        <div className="w-16 h-16 rounded-full bg-purple-500/15 border border-purple-500/40 flex items-center justify-center">
-          <Sparkles className="w-8 h-8 text-purple-400" />
-        </div>
-        <h2 className="text-white text-lg font-bold">NOOB Live Lounge is unlocked!</h2>
-        <p className="text-zinc-400 text-xs max-w-xs">
-          Go live from the + page any time, or start/join a Live Lounge meeting room below — this unlock is forever, so you won't need to pay again.
-        </p>
-        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/30">
-          <Lock className="w-3 h-3 text-purple-300" />
-          <span className="text-[11px] font-semibold text-purple-200">Create your end-to-end encrypted, private meeting room</span>
-        </div>
-        {pendingInvites.length > 0 && (
-          <div className="w-full max-w-sm space-y-2">
-            {pendingInvites.map((inv) => (
-              <button
-                key={inv.roomId}
-                onClick={() => { setResumeRoomId(inv.roomId); setRoomFlow('join'); }}
-                className="w-full flex items-center gap-2 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/40 text-left animate-pulse"
-              >
-                <Bell className="w-4 h-4 text-amber-400 shrink-0" />
-                <span className="flex-1 text-xs text-amber-300"><b>@{inv.hostUsername}</b> invited you to "{inv.title || 'a Live Room'}"</span>
-                <span className="text-[10px] font-bold text-amber-300">Join →</span>
-              </button>
-            ))}
+      <div className="igp" data-testid="lounge-page">
+        {topBar('Live Lounge', onClose, <button type="button" onClick={() => setMode('history')} className="igp-ib" aria-label="Meeting history" title="Meeting history"><History /></button>)}
+        <div className="igp-body"><div className="igp-wrap">
+          <div className="igp-cols">
+            <main>
+              <div className="igl-hero">
+                <span className="igp-ring"><span className="igp-ring-in"><Sparkles /></span></span>
+                <div>
+                  <h2>Your Live Lounge</h2>
+                  <p>Go live from Create any time, or start and join private meeting rooms here. Unlocked forever.</p>
+                  <span className="igl-badge"><Lock />End-to-end encrypted rooms</span>
+                </div>
+              </div>
+              <div className="igl-acts">
+                {acts.map((a) => (
+                  <button type="button" key={a.id} onClick={a.onClick} className={`igl-act${a.main ? ' is-main' : ''}`} data-testid={`lounge-${a.id}`}>
+                    <span>{a.icon}</span><b>{a.label}<small>{a.sub}</small></b>
+                  </button>
+                ))}
+              </div>
+              {pendingInvites.length > 0 && (
+                <>
+                  <div className="igp-head"><h2>Invites</h2><span>{pendingInvites.length}</span></div>
+                  {pendingInvites.map((inv) => (
+                    <div key={inv.roomId} className="igp-row igl-invite">
+                      <span className="igp-ring" style={{ width: 48, height: 48, padding: 2 }}><span className="igp-ring-in" style={{ borderWidth: 2 }}><Video style={{ width: 20, height: 20 }} /></span></span>
+                      <span className="igp-row-t"><b>{inv.hostUsername}</b><small>invited you to "{inv.title || 'a Live Room'}"</small></span>
+                      <button type="button" className="igp-btn" onClick={() => { setResumeRoomId(inv.roomId); setRoomFlow('join'); }}>Join</button>
+                    </div>
+                  ))}
+                </>
+              )}
+            </main>
+            <aside className="igp-side">
+              <div className="igp-card"><h3><Sparkles />What you can do</h3>{perks}</div>
+            </aside>
           </div>
-        )}
-        <div className="w-full max-w-sm grid grid-cols-2 gap-3 mt-2">
-          <button onClick={() => setSub({ kind: 'form', mode: 'now' })} className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-purple-500/15 border border-purple-500/30">
-            <Radio className="w-5 h-5 text-purple-300" />
-            <span className="text-xs font-bold text-white">Start a Room</span>
-          </button>
-          <button onClick={() => { setResumeRoomId(undefined); setRoomFlow('join'); }} className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-zinc-900 border border-zinc-800">
-            <KeyRound className="w-5 h-5 text-zinc-300" />
-            <span className="text-xs font-bold text-white">Join with Code</span>
-          </button>
-          <button onClick={() => setSub({ kind: 'form', mode: 'schedule' })} className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-zinc-900 border border-zinc-800">
-            <CalendarPlus className="w-5 h-5 text-zinc-300" />
-            <span className="text-xs font-bold text-white">Schedule a Meeting</span>
-          </button>
-          <button onClick={() => setSub({ kind: 'list' })} className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-zinc-900 border border-zinc-800">
-            <CalendarClock className="w-5 h-5 text-zinc-300" />
-            <span className="text-xs font-bold text-white">Upcoming meetings</span>
-          </button>
-        </div>
+        </div></div>
       </div>
     );
   }
 
+  const back = () => { if (mode === 'menu') onClose(); else { setMode('menu'); setError(''); } };
+  const title = mode === 'purchase' ? 'Pay with points' : mode === 'coupon' ? 'Use a coupon' : mode === 'ask-friend' ? 'Ask a friend' : 'Live Lounge';
   return (
-    <div className="fixed inset-0 z-50 bg-zinc-950 flex flex-col animate-in fade-in duration-150">
-      <div className="shrink-0 flex items-center gap-3 px-4 py-3 border-b border-zinc-800 bg-zinc-950/95 backdrop-blur-sm">
-        <button
-          onClick={() => (mode === 'menu' ? onClose() : setMode('menu'))}
-          aria-label="Go back"
-          className="p-2 -ml-2 rounded-full hover:bg-zinc-900 text-white transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-5 h-5" />
-        </button>
-        <div>
-          <h2 className="text-sm font-bold text-white">NOOB Live Lounge</h2>
-          <p className="text-[10px] text-zinc-500">Unlock Go Live + the Live Lounge meeting room, forever</p>
-        </div>
-      </div>
-
-      <div className="flex-1 overflow-y-auto p-4 sm:p-5 max-w-lg w-full mx-auto space-y-5">
-        {mode === 'menu' && (
-          <>
-            <div className="rounded-2xl bg-gradient-to-br from-purple-600/15 via-fuchsia-600/10 to-zinc-900 border border-purple-500/30 p-5">
-              <Sparkles className="w-7 h-7 text-purple-400 mb-2" />
-              <p className="text-white text-base font-bold">One-time unlock, yours forever</p>
-              <p className="text-zinc-400 text-xs mt-1">
-                Go live to your followers with real-time chat, likes &amp; gifts — plus the Live Lounge meeting room (host up to 30+ people, screen share, whiteboard).
-              </p>
-              <p className="text-2xl font-black text-white mt-3">{formatNoobPoints(LIVE_LOUNGE_PRICE)} <span className="text-xs font-bold text-zinc-400">NOOB Points</span></p>
-              <p className="text-[10px] text-zinc-500 mt-0.5">Your balance: {formatNoobPoints(balance)} pts</p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                onClick={() => setMode('purchase')}
-                className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-noob/10 hover:bg-noob/15 border border-noob/30 transition-colors cursor-pointer"
-              >
-                <Coins className="w-6 h-6 text-noob" />
-                <span className="text-xs font-bold text-white">Pay &amp; Purchase</span>
-              </button>
-              <button
-                onClick={() => setMode('coupon')}
-                className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-blue-500/10 hover:bg-blue-500/15 border border-blue-500/30 transition-colors cursor-pointer"
-              >
-                <Ticket className="w-6 h-6 text-blue-400" />
-                <span className="text-xs font-bold text-white">Use a Coupon</span>
-              </button>
-            </div>
-
-            <button
-              onClick={() => setMode('ask-friend')}
-              className="w-full p-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 flex items-center gap-3 transition-colors cursor-pointer"
-            >
-              <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
-                <HeartHandshake className="w-4 h-4" />
-              </div>
-              <div className="text-left">
-                <span className="text-xs font-bold text-white block">Ask a friend to pay</span>
-                <span className="text-[10px] text-zinc-400 block">They approve it from their Wallet — you get Live Lounge free</span>
-              </div>
-            </button>
-          </>
-        )}
-
-        {mode === 'purchase' && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between p-3 rounded-xl bg-zinc-900 border border-zinc-800">
-              <span className="text-xs text-zinc-400">You'll pay</span>
-              <span className="text-white font-black">{formatNoobPoints(LIVE_LOUNGE_PRICE)} pts</span>
-            </div>
-            {balance < LIVE_LOUNGE_PRICE && (
-              <p className="text-[11px] text-amber-400 flex items-center gap-1.5 bg-amber-950/30 border border-amber-900/40 rounded-xl p-2.5">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" /> You only have {formatNoobPoints(balance)} points — try "Ask a friend to pay" instead, or use a coupon.
-              </p>
-            )}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
-                  <Lock className="w-3 h-3" /> Password to confirm
-                </label>
-                <button type="button" onClick={() => setShowPassword((v) => !v)} className="text-[10px] font-bold text-zinc-400 hover:text-white flex items-center gap-1 cursor-pointer">
-                  {showPassword ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />} {showPassword ? 'HIDE' : 'SHOW'}
-                </button>
-              </div>
-              <input
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => { setPassword(e.target.value); setError(''); }}
-                onKeyDown={(e) => { if (e.key === 'Enter' && password && !busy) handlePurchase(); }}
-                placeholder="Password"
-                autoFocus
-                className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-3 text-lg tracking-widest text-white placeholder:text-sm placeholder:tracking-normal placeholder:text-zinc-600 focus:outline-none focus:border-noob/60"
-              />
-            </div>
-            {error && <p className="text-[11px] text-rose-400 flex items-center gap-1.5 bg-rose-950/30 border border-rose-900/40 rounded-xl p-2.5"><AlertCircle className="w-3.5 h-3.5 shrink-0" /> {error}</p>}
-            <button
-              onClick={handlePurchase}
-              disabled={!password || busy || balance < LIVE_LOUNGE_PRICE}
-              className="w-full py-3 rounded-xl bg-noob text-black font-bold text-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            >
-              {busy ? 'Processing…' : 'Confirm & Unlock'}
-            </button>
-          </div>
-        )}
-
-        {mode === 'coupon' && (
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <label className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider block">Coupon code</label>
-              <input
-                value={couponCode}
-                onChange={(e) => { setCouponCode(e.target.value.toUpperCase()); setError(''); }}
-                placeholder="LOUNGE-XXXXXXXX"
-                autoFocus
-                className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-3 text-sm font-bold tracking-wider text-white placeholder:text-zinc-600 focus:outline-none focus:border-blue-500/60"
-              />
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
-                  <Lock className="w-3 h-3" /> Password to confirm
-                </label>
-                <button type="button" onClick={() => setShowPassword((v) => !v)} className="text-[10px] font-bold text-zinc-400 hover:text-white flex items-center gap-1 cursor-pointer">
-                  {showPassword ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />} {showPassword ? 'HIDE' : 'SHOW'}
-                </button>
-              </div>
-              <input
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => { setPassword(e.target.value); setError(''); }}
-                onKeyDown={(e) => { if (e.key === 'Enter' && couponCode.trim() && password && !busy) handleRedeem(); }}
-                placeholder="Password"
-                className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-3 text-lg tracking-widest text-white placeholder:text-sm placeholder:tracking-normal placeholder:text-zinc-600 focus:outline-none focus:border-blue-500/60"
-              />
-            </div>
-            {error && <p className="text-[11px] text-rose-400 flex items-center gap-1.5 bg-rose-950/30 border border-rose-900/40 rounded-xl p-2.5"><AlertCircle className="w-3.5 h-3.5 shrink-0" /> {error}</p>}
-            <button
-              onClick={handleRedeem}
-              disabled={!couponCode.trim() || !password || busy}
-              className="w-full py-3 rounded-xl bg-blue-500 text-white font-bold text-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-            >
-              {busy ? 'Redeeming…' : 'Redeem Coupon'}
-            </button>
-          </div>
-        )}
-
-        {mode === 'ask-friend' && (
-          askSent ? (
-            <div className="flex flex-col items-center text-center gap-3 py-8">
-              <CheckCircle2 className="w-10 h-10 text-noob" />
-              <p className="text-white text-sm font-bold">Request sent to @{friend?.username}</p>
-              <p className="text-zinc-400 text-xs max-w-xs">They'll see it in their Wallet's Payment Requests. Live Lounge unlocks the moment they approve it.</p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {friend ? (
-                <div className="flex items-center gap-3 p-3 bg-zinc-900 border border-amber-500/40 rounded-2xl">
-                  <img src={friend.avatar || '/noob-logo-circle.png'} alt={friend.username} className="w-10 h-10 rounded-full object-cover border border-zinc-700" referrerPolicy="no-referrer" />
-                  <div className="min-w-0 flex-1">
-                    <span className="text-xs font-bold text-white block truncate">{friend.displayName}</span>
-                    <span className="text-[10px] text-zinc-400 block truncate">@{friend.username}</span>
+    <div className="igp" data-testid="lounge-page">
+      {topBar(title, back, undefined, mode === 'menu' ? 'Go live + meeting rooms, forever' : undefined)}
+      <div className="igp-body"><div className="igp-wrap">
+        <div className="igp-cols">
+          <main>
+            {mode === 'menu' && (
+              <>
+                <div className="igl-hero">
+                  <span className="igp-ring"><span className="igp-ring-in"><Sparkles /></span></span>
+                  <div>
+                    <h2>Unlock Live Lounge</h2>
+                    <p>Go live to your followers and host private meeting rooms with screen share and a whiteboard. Pay once, keep it forever.</p>
                   </div>
-                  <button onClick={() => setFriend(null)} className="text-[11px] font-bold text-zinc-400 hover:text-white px-2 py-1 cursor-pointer">Change</button>
                 </div>
-              ) : (
-                <>
-                  <div className="flex items-center gap-2 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2">
-                    <Search className="w-4 h-4 text-zinc-500 shrink-0" />
-                    <input
-                      value={friendQuery}
-                      onChange={(e) => setFriendQuery(e.target.value)}
-                      placeholder="Search by username"
-                      autoFocus
-                      className="flex-1 bg-transparent text-xs text-white placeholder:text-zinc-500 focus:outline-none"
-                    />
+                <div className="igl-price">
+                  <span><b>{formatNoobPoints(LIVE_LOUNGE_PRICE)}</b><small>NOOB Points · you have {formatNoobPoints(balance)}</small></span>
+                  <span className="igl-price-tag">One-time</span>
+                </div>
+                <div className="igp-phone-only" style={{ padding: '22px 16px 0' }}>{perks}</div>
+                <div className="igl-opts">
+                  <button type="button" className="igl-opt" onClick={() => setMode('purchase')} data-testid="lounge-buy"><span><Coins /></span><span className="igp-row-t"><b>Pay with NOOB Points</b><small>Unlock it now from your balance</small></span><ChevronRight /></button>
+                  <button type="button" className="igl-opt" onClick={() => setMode('coupon')} data-testid="lounge-coupon"><span><Ticket /></span><span className="igp-row-t"><b>Use a coupon</b><small>Have a LOUNGE code? Redeem it</small></span><ChevronRight /></button>
+                  <button type="button" className="igl-opt" onClick={() => setMode('ask-friend')} data-testid="lounge-ask"><span><HeartHandshake /></span><span className="igp-row-t"><b>Ask a friend to pay</b><small>They approve it from their Wallet</small></span><ChevronRight /></button>
+                </div>
+              </>
+            )}
+
+            {mode === 'purchase' && (
+              <div className="igl-form">
+                <div className="igl-summary"><span>You pay</span><b>{formatNoobPoints(LIVE_LOUNGE_PRICE)} pts</b></div>
+                {balance < LIVE_LOUNGE_PRICE && <p className="igp-err"><AlertCircle />You have {formatNoobPoints(balance)} points. Ask a friend to pay, or use a coupon instead.</p>}
+                {passwordField(() => { if (password && !busy) void handlePurchase(); })}
+                {errorLine}
+                <button type="button" onClick={handlePurchase} disabled={!password || busy || balance < LIVE_LOUNGE_PRICE} className="igp-btn igp-btn--block">{busy ? 'Processing…' : 'Confirm and unlock'}</button>
+              </div>
+            )}
+
+            {mode === 'coupon' && (
+              <div className="igl-form">
+                <label className="igp-field">
+                  <span className="igp-label">Coupon code</span>
+                  <input value={couponCode} onChange={(e) => { setCouponCode(e.target.value.toUpperCase()); setError(''); }} placeholder="LOUNGE-XXXXXXXX" autoFocus className="igp-input" style={{ fontWeight: 700, letterSpacing: 1 }} />
+                </label>
+                {passwordField(() => { if (couponCode.trim() && password && !busy) void handleRedeem(); })}
+                {errorLine}
+                <button type="button" onClick={handleRedeem} disabled={!couponCode.trim() || !password || busy} className="igp-btn igp-btn--block">{busy ? 'Redeeming…' : 'Redeem coupon'}</button>
+              </div>
+            )}
+
+            {mode === 'ask-friend' && (askSent ? (
+              <div className="igl-done">
+                <CheckCircle2 />
+                <h3>Request sent to @{friend?.username}</h3>
+                <p>They'll see it in their Wallet under Payment requests. Live Lounge unlocks the moment they approve it.</p>
+              </div>
+            ) : (
+              <div className="igl-form">
+                {friend ? (
+                  <div className="igp-row" style={{ padding: 12, marginBottom: 16, borderRadius: 12, background: 'var(--igp-elev)' }}>
+                    <img src={friend.avatar || '/noob-logo-circle.png'} alt="" className="igp-row-av" referrerPolicy="no-referrer" />
+                    <span className="igp-row-t"><b>{friend.username}</b><small>{friend.displayName}</small></span>
+                    <button type="button" className="igp-btn igp-btn--ghost" onClick={() => setFriend(null)}>Change</button>
                   </div>
-                  <div className="max-h-56 overflow-y-auto rounded-xl border border-zinc-900 divide-y divide-zinc-900">
-                    {candidates.length === 0 ? (
-                      <p className="text-xs text-zinc-500 py-4 text-center">No matching users.</p>
-                    ) : (
-                      candidates.map((u) => (
-                        <button key={u.id} onClick={() => setFriend(u)} className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-zinc-900 transition-colors cursor-pointer text-left">
-                          <img src={u.avatar || '/noob-logo-circle.png'} alt={u.username} className="w-9 h-9 rounded-full object-cover border border-zinc-800" referrerPolicy="no-referrer" />
-                          <div className="min-w-0">
-                            <span className="text-xs font-bold text-white block truncate">{u.displayName}</span>
-                            <span className="text-[10px] text-zinc-500 block truncate">@{u.username}</span>
-                          </div>
+                ) : (
+                  <>
+                    <label className="igp-field" style={{ position: 'relative' }}>
+                      <Search style={{ position: 'absolute', left: 12, top: 13, width: 18, height: 18, color: 'var(--igp-faint)' }} />
+                      <input value={friendQuery} onChange={(e) => setFriendQuery(e.target.value)} placeholder="Search" autoFocus className="igp-input" style={{ paddingLeft: 38 }} aria-label="Search by username" />
+                    </label>
+                    <div style={{ maxHeight: 320, overflowY: 'auto', margin: '0 -16px 16px' }}>
+                      {candidates.length === 0 ? <p className="igp-note" style={{ textAlign: 'center', padding: 16 }}>No matching people.</p> : candidates.map((u) => (
+                        <button type="button" key={u.id} onClick={() => setFriend(u)} className="igp-row">
+                          <img src={u.avatar || '/noob-logo-circle.png'} alt="" className="igp-row-av" referrerPolicy="no-referrer" />
+                          <span className="igp-row-t"><b>{u.username}</b><small>{u.displayName}</small></span>
                         </button>
-                      ))
-                    )}
-                  </div>
-                </>
-              )}
-              {error && <p className="text-[11px] text-rose-400 flex items-center gap-1.5 bg-rose-950/30 border border-rose-900/40 rounded-xl p-2.5"><AlertCircle className="w-3.5 h-3.5 shrink-0" /> {error}</p>}
-              <button
-                onClick={handleAskFriend}
-                disabled={!friend || busy}
-                className="w-full py-3 rounded-xl bg-amber-500 text-black font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-              >
-                <Users className="w-4 h-4" /> {busy ? 'Sending…' : friend ? `Ask @${friend.username} to pay` : 'Ask a friend to pay'}
-              </button>
-            </div>
-          )
-        )}
-      </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+                {errorLine}
+                <button type="button" onClick={handleAskFriend} disabled={!friend || busy} className="igp-btn igp-btn--block">{busy ? 'Sending…' : friend ? `Ask @${friend.username} to pay` : 'Pick a friend first'}</button>
+              </div>
+            ))}
+          </main>
+          <aside className="igp-side">
+            <div className="igp-card"><h3><Sparkles />What you get</h3>{perks}</div>
+          </aside>
+        </div>
+      </div></div>
     </div>
   );
 };

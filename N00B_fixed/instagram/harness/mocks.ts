@@ -259,6 +259,22 @@ const udRows = () => UD_PLACES.map(([city, region, country], i) => {
 });
 // ---------------------------------------------------------------- the table of rpc answers
 export const rpcMocks = {
+  // NOOB Rooms / Guess the Song (?page=rooms, ?page=song): ?state=empty = no rooms
+  public_platform_settings: () => ({ disabledFeatures: [], noobRoomsEnabled: true, signupsEnabled: true }),
+  list_noob_rooms: (a, ctx) => (ctx.state === 'empty' ? [] : [
+    { id: 'ra', name: 'Guess the Song', category: 'Game', description: '', activityType: 'guess_song', participantCount: 4, host: null, createdAt: new Date().toISOString() },
+    { id: 'rb', name: 'Meme Battle', category: 'Game', description: '', activityType: 'meme_battle', participantCount: 0, host: null, createdAt: new Date().toISOString() },
+    { id: 'rc', name: 'Truth or Dare', category: 'Game', description: '', activityType: 'truth_or_dare', participantCount: 2, host: null, createdAt: new Date().toISOString() },
+    { id: 'r1', name: 'Late Night Vibes', category: 'Vibe', description: 'Lo-fi, chill talk, no pressure', activityType: null, participantCount: 7, host: { username: 'priya.nair', avatar: '' }, createdAt: new Date().toISOString() },
+    { id: 'r2', name: 'Valorant squad up', category: 'Gaming', description: 'Need 2 more for ranked', activityType: null, participantCount: 3, host: { username: 'kabir.xo', avatar: '' }, createdAt: new Date().toISOString() },
+    { id: 'r3', name: 'Board exam grind — physics doubts', category: 'Study', description: '', activityType: null, participantCount: 1, host: { username: 'a_very_long_username_for_testing_the_fit', avatar: '' }, createdAt: new Date().toISOString() },
+  ]),
+  get_song_guess_round: (a, ctx) => ({ roundNumber: 42, tracksReady: ctx.state !== 'empty', phaseEndsAt: new Date(Date.now() + 14000).toISOString(), options: ['Kesariya', 'Tum Hi Ho', 'Apna Bana Le', 'Heeriye'], clipUrl: null, youtubeVideoId: null, clipStartSeconds: 0, clipLengthSeconds: 10, myScore: 12, myAnswer: new URLSearchParams(location.search).get('answered') === '1' ? { chosenIndex: 1, isCorrect: false } : null, revealedTitle: new URLSearchParams(location.search).get('answered') === '1' ? 'Kesariya' : null }),
+  fetch_song_guess_leaderboard: () => [
+    { userId: 'u-a', username: 'priya.nair', avatar: '', isVerified: true, points: 48 },
+    { userId: 'u-b', username: 'kabir.xo', avatar: '', isVerified: false, points: 31 },
+    { userId: 'u-c', username: 'a_very_long_username_for_testing_the_fit', avatar: '', isVerified: true, points: 19 },
+  ],
   // Daily NOOB (?page=daily): ?state=empty = no entries, ?submitted=1 = you already entered
   get_daily_challenge: () => ({ challengeDate: new Date().toISOString().slice(0, 10), prompt: 'Show us the best view from where you are right now', hasSubmitted: new URLSearchParams(location.search).get('submitted') === '1', myVoteEntryId: 'e2' }),
   fetch_daily_challenge_entries: (a, ctx) => (ctx.state === 'empty' ? [] : [

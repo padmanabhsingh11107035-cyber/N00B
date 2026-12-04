@@ -203,6 +203,11 @@
 /* Explore's background: plain and calm, like paper and ink - one warm tone, no glow, no gradient colours. */
 html[data-page="explore"] body::after { background: linear-gradient(180deg, #17140f 0%, #100e0b 100%); opacity: 1; }
 html[data-theme="light"][data-page="explore"] body::after { background: linear-gradient(180deg, #f7f1e6 0%, #f2ebdd 100%); opacity: 1; }
+/* Laptop: the warm Explore colour fills the whole window (not only behind the middle column), and the middle column has no outline, so there is no box. */
+@media (min-width: 1024px) and (pointer: fine) {
+  html[data-doodle-mid][data-page="explore"] body::after { left: 0; right: 0; }
+  html[data-page="explore"] body main { border-color: transparent !important; box-shadow: none !important; }
+}
 html[data-page="explore"] { --ex-surface: rgba(255, 240, 215, .07); --ex-surface-2: rgba(255, 240, 215, .13); --ex-line: rgba(255, 240, 215, .12); --ex-muted: #a8a093; --ex-card: #1d1914; }
 html[data-theme="light"][data-page="explore"] { --ex-surface: #ebe3d3; --ex-surface-2: #e0d6c2; --ex-line: rgba(60, 45, 20, .14); --ex-muted: #75695a; --ex-card: #fffdf8; }
 html[data-page="explore"] .exs-mic { background-image: none; border: 1px solid var(--ex-line); box-shadow: none; }

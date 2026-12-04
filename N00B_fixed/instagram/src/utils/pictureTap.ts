@@ -7,7 +7,9 @@ export function installPictureTapWatcher(): void {
   installed = true;
   window.addEventListener('pointerdown', (e) => {
     const t = e.target as Element | null;
-    lastPictureTapAt = t && typeof t.closest === 'function' && t.closest('img, video, canvas') ? Date.now() : 0;
+    // the picture itself, OR a frame around a picture that has no words in it (a ring or an overlay can sit over the picture and take the tap instead of it)
+    const onPic = !!t && typeof t.closest === 'function' && (!!t.closest('img, video, canvas') || (!(t.textContent || '').trim() && !!t.querySelector('img, video, canvas')));
+    lastPictureTapAt = onPic ? Date.now() : 0;
   }, true);
 }
 /** true if the tap that is opening a profile just now landed on a picture */

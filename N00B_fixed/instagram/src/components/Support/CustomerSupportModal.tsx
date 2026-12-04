@@ -647,7 +647,7 @@ export const CustomerSupportModal: React.FC<CustomerSupportModalProps> = ({
       const fallbackMsg: ChatMessage = {
         id: `msg_bot_${Date.now()}`,
         sender: 'bot',
-        text: `Hey @${currentUser.username}! I am your official NOOB Support Assistant. I can help with every part of NOOB: the feed, reels, chat, mini-games (+10M win / +5M tie points), the music hub, your profile and settings, your wallet and NOOB Pro, Shop NOOB (real products, delivered or picked up), and our Terms & Conditions & Privacy Policy!`,
+        text: `Hey @${currentUser.username}! I am your official NOOB Support Assistant. I can help with every part of NOOB: the feed, reels, chat, mini-games (+10 win / +5 tie points), the music hub, your profile and settings, your wallet and NOOB Pro, Shop NOOB (real products, delivered or picked up), and our Terms & Conditions & Privacy Policy!`,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
       setMessages((prev) => [...prev, fallbackMsg]);
@@ -928,7 +928,7 @@ ${description}`.slice(0, 2000));
     },
     {
       q: 'How do I earn NOOB points & climb the Leaderboard?',
-      a: 'Play any of our Mini-Games! Winning an arcade match awards +10,000,000 NOOB points, and tying awards +5,000,000 NOOB points. Your rank updates in real-time on the Global Leaderboard.'
+      a: 'Play any of our Mini-Games! Winning an arcade match awards +10 NOOB points, and tying awards +5 NOOB points. Your rank updates in real-time on the Global Leaderboard.'
     },
     {
       q: 'Does Shop NOOB sell real products, and how do I order?',

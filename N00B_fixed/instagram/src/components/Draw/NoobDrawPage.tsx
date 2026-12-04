@@ -307,7 +307,7 @@ export const NoobDrawPage: React.FC<NoobDrawPageProps> = ({ currentUser, onUserU
                   : <>All free spins used this {periodWord(state.freePeriod)}</>}
               </div>
             </section>
-            <p className="dr-lede">Free spins every {periodWord(state.freePeriod)}. Open every pack once a {periodWord(state.freePeriod)}, for free, or spin again with NOOB Points. Win NOOB Pro, the verified tick, live profile pictures, stickers and millions of points.</p>
+            <p className="dr-lede">Free spins every {periodWord(state.freePeriod)}. Open every pack once a {periodWord(state.freePeriod)}, for free, or spin again with NOOB Points. Win NOOB Pro, the verified tick, live profile pictures, stickers and lots of points.</p>
 
             {/* live big wins */}
             {tickerItems.length > 0 && (
@@ -335,7 +335,7 @@ export const NoobDrawPage: React.FC<NoobDrawPageProps> = ({ currentUser, onUserU
                   <PackCard key={p.id} pack={p} lastWin={lastWinOf(p.id)} onOpen={() => setActiveId(p.id)} onRefresh={() => void refresh()} />
                 ))}
               </div>
-              <p className="dr-info"><Info className="w-3.5 h-3.5 shrink-0" /> <span>Every pack gives one free spin each {periodWord(state.freePeriod)}. After that you can spin again for {priceShort(state.packs[0]?.price || 100000000)} points, as often as you like. The prize is picked by NOOB's server, never by your phone, and paid out the moment the reel stops.</span></p>
+              <p className="dr-info"><Info className="w-3.5 h-3.5 shrink-0" /> <span>Every pack gives one free spin each {periodWord(state.freePeriod)}. After that you can spin again for {priceShort(state.packs[0]?.price || 100)} points, as often as you like. The prize is picked by NOOB's server, never by your phone, and paid out the moment the reel stops.</span></p>
             </section>
 
             {/* live pictures won */}

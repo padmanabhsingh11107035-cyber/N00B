@@ -286,7 +286,7 @@ export const GuessTheSongView: React.FC<GuessTheSongViewProps> = ({ currentUser,
 
                 {round.myAnswer && (
                   <p className={`igs-result${round.myAnswer.isCorrect ? ' is-win' : ''}`}>
-                    {round.myAnswer.isCorrect ? '🎉 Correct! +1,000,000 NOOB Points.' : `Not quite. It was "${round.revealedTitle}".`} Next song coming up…
+                    {round.myAnswer.isCorrect ? '🎉 Correct! +1 NOOB Point.' : `Not quite. It was "${round.revealedTitle}".`} Next song coming up…
                   </p>
                 )}
                 {error && <p className="igp-err" style={{ margin: '12px 16px 0' }}>{error}</p>}

@@ -3,7 +3,7 @@
 // The one piece Chess Blitz's online mode actually needed to be real: a server-side, authoritative
 // move validator. game_rooms.board can't just be trusted from whichever client calls
 // submit_game_room_move (that RPC is hard-coded to Tic Tac Toe's 9-cell board anyway) — Chess Blitz
-// swings 50,000,000 points on a win and wipes the loser's whole balance, so a client-trusted "I won"
+// swings 50 points on a win and wipes the loser's whole balance, so a client-trusted "I won"
 // would be a free jackpot exploit. Postgres has no chess engine, so this runs chess.js itself,
 // server-side, as the only source of truth for "was that move legal" and "is the game over".
 //

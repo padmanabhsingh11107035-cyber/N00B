@@ -43,7 +43,7 @@ const ItemForm: React.FC<{ draft: Draft; setDraft: (d: Draft) => void; shopItems
               {shopItems.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
           ) : (
-            <input className={field} inputMode="numeric" value={draft.value} onChange={(e) => setDraft({ ...draft, value: e.target.value.replace(/[^0-9]/g, '') })} placeholder={draft.kind === 'points' ? '10000000' : '25'} data-testid="birthday-value" />
+            <input className={field} inputMode="numeric" value={draft.value} onChange={(e) => setDraft({ ...draft, value: e.target.value.replace(/[^0-9]/g, '') })} placeholder={draft.kind === 'points' ? '10' : '25'} data-testid="birthday-value" />
           )}
         </label>
       </div>
@@ -125,7 +125,7 @@ export const AdminBirthdayPanel: React.FC = () => {
           <ItemForm draft={editing.draft} setDraft={(d) => setEditing({ section: sec, draft: d })} shopItems={data?.shopItems || []} withChance={addon} busy={busy} onCancel={() => setEditing(null)}
             onSave={() => void run((addon ? saveBirthdayAddon : saveBirthdayGift)(payload(editing.draft, addon)), 'Added.')} />
         )}
-        {items.length === 0 && <p className="text-[11px] text-zinc-500 py-3 text-center border border-dashed border-zinc-800 rounded-xl">{addon ? 'No add-ons: every gift comes alone.' : 'No gifts: people get 10,000,000 points.'}</p>}
+        {items.length === 0 && <p className="text-[11px] text-zinc-500 py-3 text-center border border-dashed border-zinc-800 rounded-xl">{addon ? 'No add-ons: every gift comes alone.' : 'No gifts: people get 10 points.'}</p>}
         {items.map((i) => (
           editing && editing.section === sec && editing.draft.id === i.id
             ? <ItemForm key={i.id} draft={editing.draft} setDraft={(d) => setEditing({ section: sec, draft: d })} shopItems={data?.shopItems || []} withChance={addon} busy={busy} onCancel={() => setEditing(null)}

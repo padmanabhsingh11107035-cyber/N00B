@@ -136,7 +136,7 @@ export const DailyNoobView: React.FC<DailyNoobViewProps> = ({ currentUser, onClo
   const isMasterAdmin = can(currentUser, 'moderate_content');
 
   // The NOOB admin can crown today's top three straight from the entries, instead of waiting for the votes: tap 1st / 2nd / 3rd under
-  // an entry, then "Assign & pay out" (10,000 / 5,000 / 2,500 points; the day is then settled for good).
+  // an entry, then "Assign & pay out" (3 / 2 / 1 points; the day is then settled for good).
   const canCrown = isMainAdmin(currentUser);
   const [picks, setPicks] = useState<{ first?: string; second?: string; third?: string }>({});
   const [crowning, setCrowning] = useState(false);

@@ -24,7 +24,9 @@ const expectFail = async (fn, pattern, label) => {
 const section = (t) => console.log(`\n${t}`);
 
 const plan = buildImportPlan(raw, {});
-const db = await createTestDb();
+// Old-scale amounts (10,000,000 a post ...): run on the database as it was before the points rescale of 2026-12-04;
+// the new amounts are checked by test-points-rescale-db.mjs.
+const db = await createTestDb({ upTo: '20261203999999' });
 const adapter = makePgAdapter(db);
 await runImport(plan, adapter, { log: () => {} });
 

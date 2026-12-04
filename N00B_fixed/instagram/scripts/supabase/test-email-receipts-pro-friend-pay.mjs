@@ -12,7 +12,9 @@ const expectFail = async (fn, pattern, label) => {
 };
 const section = (t) => console.log(`\n${t}`);
 
-const db = await createTestDb();
+// Old-scale amounts (10,000,000 a post ...): run on the database as it was before the points rescale of 2026-12-04;
+// the new amounts are checked by test-points-rescale-db.mjs.
+const db = await createTestDb({ upTo: '20261203999999' });
 const mkUser = async (name, { points = 0, email = null, password = 'pw123456' } = {}) => {
   const id = (await db.query(`select gen_random_uuid() as id`)).rows[0].id;
   await db.query(`insert into auth.users (id, email, encrypted_password) values ($1, $2, extensions.crypt($3, extensions.gen_salt('bf')))`, [id, `${name}@users.nooob.xyz`, password]);

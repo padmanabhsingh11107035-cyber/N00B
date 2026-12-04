@@ -12,7 +12,7 @@ const read = (p) => fs.readFileSync(p, 'utf8').split(String.fromCharCode(13)).jo
 
 section('1. The game is in the list, with its posters');
 const types = read('src/components/Games/types.ts');
-check(/id: 'helix_fall'[\s\S]{0,900}pointsReward: 50_000_000[\s\S]{0,60}rewardNote: 'per level'/.test(types), 'it is listed and pays 50,000,000 per level');
+check(/id: 'helix_fall'[\s\S]{0,900}pointsReward: 50,[\s\S]{0,60}rewardNote: 'per level'/.test(types), 'it is listed and pays 50 per level (new scale)');
 const posters = [...types.matchAll(/'(\/game-posters\/helix-fall\/[^']+)'/g)].map((m) => m[1]);
 check(posters.length === 7, 'seven posters are listed', String(posters.length));
 check(posters.every((p) => fs.existsSync(`public${p}`)), 'every listed poster file exists');

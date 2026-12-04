@@ -697,7 +697,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
       title: 'NOOB',
       items: menuItems([
         featOn('daily') && { id: 'daily', entryId: 'daily', label: 'Daily NOOB', icon: <Flame />, hint: "Today's challenge: win real points", onClick: go('daily', () => setShowDailyNoob(true)) },
-        featOn('draw') && { id: 'draw', entryId: 'draw', label: 'NOOB Draw', tag: 'NEW', icon: <Gift />, hint: 'Free weekly spins: win Pro, the tick and millions', onPointerDown: preloadNoobDraw, onClick: go('draw', openNoobDraw) },
+        featOn('draw') && { id: 'draw', entryId: 'draw', label: 'NOOB Draw', tag: 'NEW', icon: <Gift />, hint: 'Free weekly spins: win Pro, the tick and points', onPointerDown: preloadNoobDraw, onClick: go('draw', openNoobDraw) },
         featOn('team') && { id: 'team', entryId: 'team', label: 'Our Team', icon: <Users />, hint: 'Meet the people behind NOOB', onPointerDown: preloadOurTeam, onClick: go('team', () => setShowOurTeam(true)) },
         joinTeamOpen && { id: 'join', entryId: 'join', label: 'Join the NOOB team', icon: <Handshake />, hint: 'Apply to help build NOOB', onClick: go('join', () => setShowJoinUsModal(true)) },
         { id: 'spark', entryId: 'spark', label: 'Join our SparkX team', icon: <Rocket />, hint: 'IIT Bombay Techfest', onClick: go('spark', () => setShowSparkXModal(true)) },
@@ -924,8 +924,8 @@ export const FeedView: React.FC<FeedViewProps> = ({
         </div>
       )}
 
-      {/* Random post-bonus offer — posts, reels and long videos normally award a flat 10,000,000 NOOB
-          Points on publish; the server rolls a one-off 5,000,000–30,000,000 bonus instead when
+      {/* Random post-bonus offer — posts, reels and long videos normally award a flat 10 NOOB
+          Points on publish; the server rolls a one-off 5–30 bonus instead when
           this offer is accepted, credited the moment anything actually gets published. Rejecting
           just dismisses it; it quietly expires server-side and that next post earns the normal 25.
           Deliberately left out of the story/instant creation flows, which don't earn points. */}

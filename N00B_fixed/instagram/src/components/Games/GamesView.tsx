@@ -309,8 +309,8 @@ export const GamesView: React.FC<GamesViewProps> = ({
                     <div className="gz-pop-in">
                       <span className="text-[11px] font-bold block mb-1" style={{ color: 'var(--gz-mute)' }}>Scoring System</span>
                       <div className="space-y-1 text-xs">
-                        <div className="flex items-center justify-between gap-2"><span>Victory</span><span className="font-black" style={{ color: 'var(--gz-red)' }}>+10M NOOBs</span></div>
-                        <div className="flex items-center justify-between gap-2"><span>Draw / Tie</span><span className="font-black">+5M NOOBs</span></div>
+                        <div className="flex items-center justify-between gap-2"><span>Victory</span><span className="font-black" style={{ color: 'var(--gz-red)' }}>+10 NOOBs</span></div>
+                        <div className="flex items-center justify-between gap-2"><span>Draw / Tie</span><span className="font-black">+5 NOOBs</span></div>
                         <div className="flex items-center justify-between gap-2"><span>Loss / Defeat</span><span className="font-bold" style={{ color: 'var(--gz-dim)' }}>0 NOOBs</span></div>
                       </div>
                     </div>

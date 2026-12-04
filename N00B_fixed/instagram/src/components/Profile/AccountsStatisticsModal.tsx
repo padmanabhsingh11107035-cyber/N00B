@@ -273,7 +273,7 @@ export const AccountsStatisticsModal: React.FC<AccountsStatisticsModalProps> = (
                 {[
                   { k: 'Gaming won', v: gamesWon, n: '+50 pts / win' },
                   { k: 'Matches played', v: gamesPlayed, n: '+10 pts / game' },
-                  { k: 'Posts & reels', v: postsCount, n: '+10M pts / post' },
+                  { k: 'Posts & reels', v: postsCount, n: '+10 pts / post' },
                   { k: 'Followers', v: currentUser.followersCount || 0, n: 'Active reach' }
                 ].map((s) => (
                   <div key={s.k} className="wl-panel !p-3.5">

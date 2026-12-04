@@ -39,7 +39,7 @@ import { loadGameSnapshot, saveGameSnapshot, clearGameSnapshot } from '../../../
 //
 // Reports its result through the exact same onGameOver(result, finalScore) contract the previous
 // chess mini-game used, so GamePlayModal's existing scoring wiring (record_match, the Chess Blitz
-// weekly-limit gate, the 50M-win/wipe-on-loss stakes) needed no changes at all — only this
+// weekly-limit gate, the 50-point-win/wipe-on-loss stakes) needed no changes at all — only this
 // component's insides changed. The real points always come from the server's own calculation in
 // record_match (purely from the result string + vsBot flag), never from the finalScore number
 // reported here, so that value only ever needs to be a reasonable one to display, not exact.
@@ -310,13 +310,13 @@ export const ChessGame: React.FC<ChessGameProps> = ({
     if (hasReportedResult.current) return;
     hasReportedResult.current = true;
     if (mode === 'vs_ai') {
-      if (winnerColor === 'draw') onGameOver('tie', 5_000_000);
-      else onGameOver(winnerColor === playerSide ? 'win' : 'loss', winnerColor === playerSide ? 50_000_000 : 0);
+      if (winnerColor === 'draw') onGameOver('tie', 5);
+      else onGameOver(winnerColor === playerSide ? 'win' : 'loss', winnerColor === playerSide ? 50 : 0);
     } else {
       // Pass and Play: White is always "the account that opened this match" (whitePlayer above),
       // so win/loss maps directly onto 'win'/'loss' the same way the previous chess mini-game did.
-      if (winnerColor === 'draw') onGameOver('tie', 10_000_000);
-      else onGameOver(winnerColor === 'w' ? 'win' : 'loss', winnerColor === 'w' ? 10_000_000 : 0);
+      if (winnerColor === 'draw') onGameOver('tie', 10);
+      else onGameOver(winnerColor === 'w' ? 'win' : 'loss', winnerColor === 'w' ? 10 : 0);
     }
   };
 

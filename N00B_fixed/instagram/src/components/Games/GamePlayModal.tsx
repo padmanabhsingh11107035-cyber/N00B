@@ -137,7 +137,7 @@ const BOARD_GAME_IDS = ['ludo_classic', 'snakes_ladders', 'monopoly_noob'];
 // Chess Blitz's moves are validated server-side by the chess-move Edge
 // Function (see supabase/functions/chess-move) rather than a plain RPC,
 // since real move legality/checkmate detection needs an actual chess
-// engine and the result swings 50,000,000 points either way.
+// engine and the result swings 50 points either way.
 const SYNCED_GAME_IDS = ['tictactoe', 'chess_blitz'];
 
 // Games whose built-in Pass and Play mode is a real, complete head-to-head
@@ -734,10 +734,10 @@ export const GamePlayModal: React.FC<GamePlayModalProps> = ({
 
     let earned = 0;
     if (overall === 'win') {
-      earned = 10_000_000;
+      earned = 10;
       confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
     } else if (overall === 'tie') {
-      earned = 5_000_000;
+      earned = 5;
     }
     setPointsEarned(earned);
 
@@ -788,22 +788,22 @@ export const GamePlayModal: React.FC<GamePlayModalProps> = ({
     // game uses instead of the jackpot/wipe payout.
     if (game.id === 'chess_blitz' && !isPassAndPlay) {
       if (result === 'win') {
-        earned = 50_000_000;
+        earned = 50;
         confetti({ particleCount: 200, spread: 100, origin: { y: 0.6 } });
       } else if (result === 'loss') {
         earned = -(currentUser.noobPoints || 0);
       } else {
-        earned = 5_000_000;
+        earned = 5;
       }
     } else if (result === 'win') {
-      earned = 10_000_000;
+      earned = 10;
       confetti({
         particleCount: 80,
         spread: 70,
         origin: { y: 0.6 }
       });
     } else if (result === 'tie') {
-      earned = 5_000_000;
+      earned = 5;
     } else {
       earned = 0;
     }
@@ -829,7 +829,7 @@ export const GamePlayModal: React.FC<GamePlayModalProps> = ({
   };
 
   // Helix Fall keeps its own screens on show (it has levels, its own results and its own board), so it reports to the app instead of using finishGame:
-  // every level cleared pays 50,000,000 at once (levels never end), and a finished run keeps only the player's best score for the board.
+  // every level cleared pays 50 at once (levels never end), and a finished run keeps only the player's best score for the board.
   const payHelixLevel = async (level: number): Promise<{ earned: number } | { error: string }> => {
     const res = await helixLevelComplete(level);
     if (!res.success) {
@@ -852,7 +852,7 @@ export const GamePlayModal: React.FC<GamePlayModalProps> = ({
     setIsSubmitting(true);
     setGameResult('win');
     setSurvivalSeconds(seconds);
-    const estimatedEarned = seconds * 1000000;
+    const estimatedEarned = seconds * 1;
     setPointsEarned(estimatedEarned);
 
     try {
@@ -1115,7 +1115,7 @@ export const GamePlayModal: React.FC<GamePlayModalProps> = ({
               <b className="block min-w-0 max-w-[68%] shrink-0 truncate">{game.pointsReward > 0 ? `${game.pointsReward.toLocaleString()} NOOBs ${game.rewardNote ?? 'on Win'}` : game.rewardNote}</b>
               <span className="shrink-0">·</span>
               <span className="block min-w-0 flex-1 truncate">
-                {game.id === 'chess_blitz' ? 'Balance wiped on Loss' : game.id === 'helix_fall' || game.embedUrl ? 'Solo' : '5,000,000 NOOBs on Tie'}
+                {game.id === 'chess_blitz' ? 'Balance wiped on Loss' : game.id === 'helix_fall' || game.embedUrl ? 'Solo' : '5 NOOBs on Tie'}
               </span>
             </div>
           </div>
@@ -1783,7 +1783,7 @@ export const GamePlayModal: React.FC<GamePlayModalProps> = ({
             </div>
             <div className="gp-stake" data-r="win">
               <span className="gp-code-l">If you win</span>
-              <b>+50,000,000 NOOB points</b>
+              <b>+50 NOOB points</b>
             </div>
             <div className="gp-stake" data-r="loss">
               <span className="gp-code-l">If you lose</span>

@@ -6,7 +6,7 @@ import { planGameFrame } from '../../../utils/gamesOrigin';
 // ("helixfall:..." — the game's src/main.ts and public/embed-probe.js are the other end):
 //   game -> app:  hello / ready / error (is it starting), level (a level of 90 floors was cleared), run-end (the ball fell), board-request (the leaderboard).
 //   app -> game:  board (the answer), profile (the player's best score), saved (what the server kept of the run).
-// The app pays and ranks it like any other game: every level cleared pays +50,000,000 NOOBs at once (levels never end), and a player's best Daily Tower run is their one score on the board.
+// The app pays and ranks it like any other game: every level cleared pays +50 NOOBs at once (levels never end), and a player's best Daily Tower run is their one score on the board.
 // The address ends in a slash on purpose: the host answers ".../index.html" with a redirect, and a phone's offline helper can fumble a redirect inside a frame.
 // (The local test server only knows the file name.)
 const GAME_PATH = import.meta.env.DEV ? '/games/helix-fall/index.html' : '/games/helix-fall/';

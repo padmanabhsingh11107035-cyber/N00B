@@ -27,33 +27,33 @@ const rpc = (uid, fn, ...args) => asUser(db, uid, async () => (await db.query(`s
 const names = (rows) => rows.map((r) => r.username).sort().join();
 
 section('1. The price lives in one place');
-check((await db.query(`select public.verify_badge_price('points_permanent')::text p, public.verify_badge_price('points_monthly')::text m, public.verify_badge_price('x') n`)).rows[0].p === '500000000', 'the permanent badge is 500,000,000 points (500 million)');
+check((await db.query(`select public.verify_badge_price('points_permanent')::text p, public.verify_badge_price('points_monthly')::text m, public.verify_badge_price('x') n`)).rows[0].p === '500', 'the permanent badge is 500 points (new scale since 2026-12-04)');
 {
   const r = (await db.query(`select public.verify_badge_price('points_monthly')::text m, public.verify_badge_price('x') n`)).rows[0];
-  check(r.m === '50000000' && r.n === null, 'the monthly badge is 50,000,000 points (50 million); anything else has no price');
+  check(r.m === '50' && r.n === null, 'the monthly badge is 50 points; anything else has no price');
 }
-const poor = await mkUser('poor', { points: 40_000_000 });
-const mid = await mkUser('mid', { points: 60_000_000 });
-const rich = await mkUser('rich', { points: 600_000_000 });
+const poor = await mkUser('poor', { points: 40 });
+const mid = await mkUser('mid', { points: 60 });
+const rich = await mkUser('rich', { points: 600 });
 const prices = await rpc(poor, 'verify_badge_prices');
-check(prices.permanent === 500000000 && prices.monthly === 50000000, 'the screen can ask the database for the two prices', JSON.stringify(prices));
-await expectFail(() => rpc(poor, 'verify_account', 'pw123456', 'points_monthly'), /You have 40,000,000, but 50,000,000 points are required for monthly verification/, '40 million is not enough for the monthly badge');
-await expectFail(() => rpc(mid, 'verify_account', 'pw123456', 'points_permanent'), /You have 60,000,000, but 500,000,000 points are required for permanent verification/, '60 million is not enough for the permanent badge');
+check(prices.permanent === 500 && prices.monthly === 50, 'the screen can ask the database for the two prices', JSON.stringify(prices));
+await expectFail(() => rpc(poor, 'verify_account', 'pw123456', 'points_monthly'), /You have 40, but 50 points are required for monthly verification/, '40 is not enough for the monthly badge');
+await expectFail(() => rpc(mid, 'verify_account', 'pw123456', 'points_permanent'), /You have 60, but 500 points are required for permanent verification/, '60 is not enough for the permanent badge');
 const vm = await rpc(mid, 'verify_account', 'pw123456', 'points_monthly');
-check(vm.success && vm.user.isVerified && vm.user.noobPoints === 10_000_000, 'the monthly badge takes exactly 50 million');
+check(vm.success && vm.user.isVerified && vm.user.noobPoints === 10, 'the monthly badge takes exactly 50');
 const vp = await rpc(rich, 'verify_account', 'pw123456', 'points_permanent');
-check(vp.success && vp.user.isVerified && vp.user.noobPoints === 100_000_000, 'the permanent badge takes exactly 500 million');
+check(vp.success && vp.user.isVerified && vp.user.noobPoints === 100, 'the permanent badge takes exactly 500');
 await expectFail(() => asAnon(db, async () => db.query(`select public.verify_badge_prices()`)), /permission|denied|not authenticated/i, 'a visitor who is not signed in can not call it');
 
 section('2. The app and the database agree');
 const ui = fs.readFileSync('src/utils/verifyPrice.ts', 'utf8');
-check(/permanent: 500_000_000/.test(ui) && /monthly: 50_000_000/.test(ui), 'the app uses the same two numbers');
+check(/permanent: 500, monthly: 50 /.test(ui), 'the app uses the same two numbers');
 const modal = fs.readFileSync('src/components/Profile/GetVerifiedModal.tsx', 'utf8').split(String.fromCharCode(13)).join('');
 check(!/100M|10_000_000_000_000|5_000_000_000|50,000 NOOB|50k/.test(modal), 'no old number is left on the verify screens');
 check(/shortPoints\(POINTS_PRICE\.points_perm\)\} NOOB Points \(Permanent\)/.test(modal) && /shortPoints\(POINTS_PRICE\.points_month\)\} NOOB Points \/ Month/.test(modal), 'the plan cards say 500M permanent and 50M a month');
 check(/\$\{shortPoints\(POINTS_PRICE\.points_perm\)\} Permanent Points Plan/.test(modal) && /\$\{shortPoints\(POINTS_PRICE\.points_month\)\} Monthly Points Plan/.test(modal) && /POINTS_PRICE\[selectedOption\]\.toLocaleString\(\)/.test(modal), 'and the payment page shows the same numbers');
 const handler = fs.readFileSync('supabase/functions/dynamic-handler/index.ts', 'utf8');
-check(/monthly badge 50,000,000 points[^)]*permanent badge 500,000,000 points/.test(handler) && !/10,000,000,000,000 points/.test(handler), 'the support assistant quotes the same prices');
+check(/monthly badge 50 points[^)]*permanent badge 500 points/.test(handler) && !/10,000,000,000,000 points/.test(handler), 'the support assistant quotes the same prices');
 
 section('3. Switch account: the person\'s other accounts');
 const me = await mkUser('padmanabh', { email: 'Pad@Example.com', mobile: '9876543210' });

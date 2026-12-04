@@ -4438,7 +4438,7 @@ export async function submitSurvivalScore(
   }
 }
 
-// Helix Fall (migration 20261021000001): every level cleared pays 50,000,000; every player has one best score on the board.
+// Helix Fall (migration 20261021000001): every level cleared pays 50; every player has one best score on the board.
 export interface HelixBoardEntry { rank: number; userId: string; username: string; displayName: string; avatar?: string; score: number; level: number; floors: number; isMe: boolean }
 export interface HelixBoard { period: 'today' | 'all'; day: string; total: number; entries: HelixBoardEntry[]; me: { rank: number; score: number } | null }
 
@@ -4574,7 +4574,7 @@ export async function submitGameRoomMove(
 
 // Chess Blitz's live move sync goes through an Edge Function instead of a plain RPC — move legality
 // and checkmate/stalemate detection need a real chess engine (chess.js), which Postgres doesn't
-// have, and the result decides a 50,000,000-point swing, so it can't be trusted from the client.
+// have, and the result decides a 50-point swing, so it can't be trusted from the client.
 async function chessMoveCall(body: Record<string, unknown>, fallback: string): Promise<{ success: boolean; room?: GameRoom; error?: string }> {
   try {
     const { data, error } = await supabase.functions.invoke('chess-move', { body });
@@ -6164,7 +6164,7 @@ export function broadcastLiveStreamHeart(streamId: string): void {
 
 // ----------------------------------------------------------------------------- NOOB Live Lounge
 
-export const LIVE_LOUNGE_PRICE = 20_000_000_000;
+export const LIVE_LOUNGE_PRICE = 20_000;
 
 export async function purchaseLiveLounge(password: string): Promise<{ success: boolean; user?: User; error?: string }> {
   try {

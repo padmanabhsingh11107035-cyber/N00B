@@ -188,7 +188,7 @@ export const AdminDailyNoobPanel: React.FC = () => {
             <div className={card}>
               <div>
                 <span className="text-xs font-bold text-white flex items-center gap-2"><Trophy className="w-4 h-4 text-amber-400" /> Pay the winners now</span>
-                <span className="text-[11px] text-zinc-400 block mt-1">Left alone, the top three by votes are paid automatically when the day ends. Pay by hand if you want different winners: 10,000 / 5,000 / 2,500 points, and the day's entries and files are deleted right away.</span>
+                <span className="text-[11px] text-zinc-400 block mt-1">Left alone, the top three by votes are paid automatically when the day ends. Pay by hand if you want different winners: 3 / 2 / 1 points, and the day's entries and files are deleted right away.</span>
               </div>
               {([
                 { label: '1st — 10,000 pts', value: first, set: setFirst },

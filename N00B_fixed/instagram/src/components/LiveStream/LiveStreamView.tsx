@@ -44,7 +44,7 @@ interface LiveStreamViewProps {
   onStateChange?: (phase: Phase, streamId?: string) => void;
 }
 
-const GIFT_AMOUNTS = [50, 100, 500, 1000];
+const GIFT_AMOUNTS = [1, 2, 5, 10];   // NOOB Points (new scale, 2026-12-04: a post pays 10)
 export type Phase = 'setup' | 'connecting' | 'live' | 'ended';
 
 // The camera / connection steps used to be able to wait for ever on a bad connection, leaving a spinner and nothing else. Every step now has a time limit

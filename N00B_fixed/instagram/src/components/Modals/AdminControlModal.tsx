@@ -3317,7 +3317,7 @@ They will not be told.`)) return;
                       <Sparkles className="w-4 h-4 text-purple-400" /> NOOB Live Lounge coupons
                     </span>
                     <p className="text-[11px] text-zinc-400">
-                      Each code gives one account a free, forever unlock of Live Streaming + the Live Lounge meeting room — a one-time 20,000,000,000-point purchase otherwise.
+                      Each code gives one account a free, forever unlock of Live Streaming + the Live Lounge meeting room — a one-time 20,000-point purchase otherwise.
                     </p>
                     <div className="flex items-center gap-2">
                       <input

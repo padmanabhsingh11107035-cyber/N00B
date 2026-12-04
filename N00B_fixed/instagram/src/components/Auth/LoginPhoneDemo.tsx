@@ -140,7 +140,7 @@ export const LoginPhoneDemo: React.FC = () => (
                 <div key={i} className="rounded-lg border border-white/20 bg-zinc-900 py-1.5 flex flex-col items-center gap-1"><Avatar s={20} n={c} /><span className="flex items-center gap-0.5 text-[8px] font-bold"><Icon d={HEART} fill className="w-[8px] h-[8px]" />{v}</span></div>
               ))}
             </div>
-            <div className="demo-at demo-pop text-center mt-3 font-script text-[15px] text-white" style={at(5, 0.9)}>+10,000 points!</div>
+            <div className="demo-at demo-pop text-center mt-3 font-script text-[15px] text-white" style={at(5, 0.9)}>+10 points!</div>
             <div className="text-center text-[8px] text-white/55">top three win every day</div>
             <Nav />
           </Screen>

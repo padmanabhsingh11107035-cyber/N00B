@@ -6,7 +6,7 @@ import { RepostButton } from '../Common/RepostButton';
 import { ReelFriendBubbles } from '../Reels/ReelFriendBubbles';
 import { openContentReport } from '../Common/ContentReportSheet';
 import { linkify } from '../Common/Linkified';
-import { flushSync } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { useDevicePrefs, shouldAutoplayVideo } from '../../utils/devicePrefs';
 import { FeedVideoSlot } from './FeedVideoSlot';
 import { installPostKeys, POST_SLIDE_EVENT, NavDirection } from '../../utils/keyboardNav';
@@ -106,6 +106,8 @@ export const PostCard: React.FC<PostCardProps> = ({
   const [menuView, setMenuView] = useState<'menu' | 'why'>('menu');   // the three-dot sheet: the list, or "Why you're seeing this post"
   const [hiddenByMe, setHiddenByMe] = useState(false);   // "Not interested": the post folds away
   const [interestNote, setInterestNote] = useState('');
+  const [noteFlash, setNoteFlash] = useState(false);   // the Interested note also shows for a moment as a note on top of everything
+  useEffect(() => { if (!interestNote) return; setNoteFlash(true); const t = window.setTimeout(() => setNoteFlash(false), 2500); return () => window.clearTimeout(t); }, [interestNote]);
   const [showDoubleTapHeart, setShowDoubleTapHeart] = useState(false);
   // the "AI info" label: tapping it says why (the person said so, or NOOB found a marker in the file); asked only then
   const [aiInfoOpen, setAiInfoOpen] = useState(false);
@@ -1266,6 +1268,8 @@ export const PostCard: React.FC<PostCardProps> = ({
       </div>
 
       {reasonsSheet}
+      {/* a short note on top of everything (also over the profile's post viewer): the link was copied, or more posts like this */}
+      {(shareLinkCopied || noteFlash) && typeof document !== 'undefined' && createPortal(<div className="pm-toast" role="status" data-testid="post-toast">{shareLinkCopied ? 'Link copied' : interestNote}</div>, document.body)}
 
       {showEditCaption && (
         <EditCaptionSheet

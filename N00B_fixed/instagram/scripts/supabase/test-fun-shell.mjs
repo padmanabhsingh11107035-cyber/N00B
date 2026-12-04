@@ -13,7 +13,7 @@ const hub = read('src/components/Fun/FunHub.tsx');
 const ui = read('src/components/Fun/funUi.tsx');
 
 section('1. The four pages and their addresses');
-check(FUN_FEATURES.map((f) => f.label).join('|') === 'This or That|Ask Me Anything|Mood Status|Public Polls', 'the four pages, in the order of the menu');
+check(FUN_FEATURES.map((f) => f.label).join('|') === 'This or That|Ask Me Anything|Mood Status|Polls', 'the four pages, in the order of the menu');
 check(parseFunPath('/this-or-that')?.feature === 'this-or-that' && parseFunPath('/ask')?.feature === 'ask' && parseFunPath('/mood')?.feature === 'mood' && parseFunPath('/polls')?.feature === 'polls', 'each page has its own address');
 check(parseFunPath('/ask/ann_secret')?.target === 'ann_secret', '/ask/<username> is the page where that person is asked a question');
 const pid = '0b3c1c6e-9a0e-4f5d-8b61-2f3c4d5e6f70';

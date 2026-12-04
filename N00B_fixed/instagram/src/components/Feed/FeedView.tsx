@@ -707,7 +707,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
       id: 'fun',
       title: 'Fun & community',
       items: menuItems([
-        ...(onOpenFunPage ? FUN_FEATURES.filter((f) => featOn(funFeatureKey(f.id)) && f.id !== 'polls').map((f): MenuItemSpec => {
+        ...(onOpenFunPage ? FUN_FEATURES.filter((f) => featOn(funFeatureKey(f.id))).map((f): MenuItemSpec => {
           const Icon = FUN_MENU_ICONS[f.id];
           return { id: 'fun-' + f.id, entryId: 'fun-' + f.id, label: f.label, icon: <Icon aria-hidden={true} />, hint: f.blurb, onPointerDown: preloadFunHub, onClick: go('fun-' + f.id, () => onOpenFunPage({ feature: f.id })) };
         }) : []),

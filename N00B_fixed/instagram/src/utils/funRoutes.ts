@@ -17,7 +17,7 @@ export const FUN_FEATURES: ReadonlyArray<{ id: FunFeature; label: string; short:
   { id: 'this-or-that', label: 'This or That', short: 'This or That', path: '/this-or-that', blurb: 'Pick a side and see what everyone chose' },
   { id: 'ask', label: 'Ask Me Anything', short: 'Ask Me', path: '/ask', blurb: 'Get anonymous questions from friends' },
   { id: 'mood', label: 'Mood Status', short: 'Mood', path: '/mood', blurb: 'Share how you feel, your way' },
-  { id: 'polls', label: 'Public Polls', short: 'Polls', path: '/polls', blurb: 'Ask the community and watch votes arrive' }
+  { id: 'polls', label: 'Polls', short: 'Polls', path: '/polls', blurb: 'Every poll on NOOB in one place: vote, or ask your own' }
 ];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

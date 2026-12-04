@@ -2053,6 +2053,7 @@ export default function App() {
 
   // The long strip (tablet / laptop / computer): the pages first, then the account, then the same pages as the three-line menu of a phone (Home publishes that list). A page of the
   // menu is opened by Home, so from another page the strip goes Home first. On a screen under 1280 px wide the extended strip closes again after a page is chosen.
+  const STRIP_PAGE_IDS = ['rooms', 'lounge'];
   const sideItems = (list: Array<MenuItemSpec | false | null | undefined>): MenuItemSpec[] => list.filter((i): i is MenuItemSpec => !!i);
   const pressHomeEntry = (id: string) => () => {
     const fire = () => menuItemClick(id)?.();
@@ -2073,6 +2074,8 @@ export default function App() {
         featOn('chat') && { id: 'chat', label: 'Chat', icon: <MessageSquare />, active: pageTab === 'chat', badge: unreadChatCount > 0 ? unreadChatCount : undefined, onClick: () => handleSelectNavTab('chat'), testId: 'side-chat' },
         featOn('games') && { id: 'games', label: 'Mini-Games', icon: <Gamepad2 />, active: pageTab === 'games', badge: navBadges.games > 0 ? navBadges.games : undefined, onClick: () => handleSelectNavTab('games'), testId: 'side-games' },
         !musicHidden && { id: 'music', label: 'Music', icon: <Music />, active: pageTab === 'music', onClick: () => handleSelectNavTab('music'), testId: 'side-music' },
+        // NOOB Rooms and Live Lounge sit with the main pages (taken out of the Home menu groups below, so they are not listed twice); their page switches still decide
+        ...STRIP_PAGE_IDS.map((id) => { const it = homeMenuGroups.flatMap((g) => g.items).find((i) => i.id === id); return it && it.onClick ? { ...it, label: id === 'lounge' ? 'Live Lounge' : it.label, hint: undefined, onClick: pressHomeEntry(id), testId: 'side-' + id } : null; }),
       ]),
     },
     {
@@ -2086,7 +2089,7 @@ export default function App() {
         currentUser.isBusiness && { id: 'insights', label: 'Account Insights', icon: <BarChart3 />, onClick: () => setShowProfessionalDashboardModal(true), testId: 'side-insights' },
       ]),
     },
-    ...homeMenuGroups.map((g) => ({ ...g, items: g.items.map((i) => (i.onClick ? { ...i, onClick: pressHomeEntry(i.id) } : i)) })),
+    ...homeMenuGroups.map((g) => ({ ...g, items: g.items.filter((i) => !STRIP_PAGE_IDS.includes(i.id)).map((i) => (i.onClick ? { ...i, onClick: pressHomeEntry(i.id) } : i)) })).filter((g) => g.items.length > 0),
   ];
   const withClose = (groups: MenuGroupSpec[]): MenuGroupSpec[] => groups.map((g) => ({ ...g, items: g.items.map((i) => (i.onClick ? { ...i, onClick: () => { closeNarrowStrip(); i.onClick?.(); } } : i)) }));
   const sideGroups = withClose(sideGroupsRaw);

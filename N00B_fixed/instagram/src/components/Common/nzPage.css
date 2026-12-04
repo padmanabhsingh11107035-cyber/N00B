@@ -60,7 +60,7 @@
 .cs-sheet .cs-go { color: #0A0A0A; opacity: .8; }
 .cs-sheet { position: relative; width: 100%; height: 70dvh; max-height: 70dvh; display: flex; flex-direction: column; background: var(--nz-bg); color: var(--nz-fg); border-radius: 30px 30px 0 0; border: 1px solid var(--nz-line); border-bottom: 0; box-shadow: 0 -24px 70px -20px rgba(0, 0, 0, .7), 0 -1px 0 color-mix(in srgb, var(--nz-acc) 45%, transparent) inset; padding-bottom: max(18px, env(safe-area-inset-bottom)); overflow: hidden; }
 .cs-sheet::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 160px; pointer-events: none; background: radial-gradient(420px 150px at 50% -30px, color-mix(in srgb, var(--nz-acc) 24%, transparent), transparent 72%); }
-@media (min-width: 640px) { .cs-sheet { max-width: 448px; border-radius: 30px; border-bottom: 1px solid var(--nz-line); } }
+/* Create opens edge to edge on every screen: it touches the left, right and bottom of the screen (rounded top corners only) */
 .cs-title { position: relative; display: flex; align-items: center; justify-content: center; padding: 6px 20px 14px; }
 .cs-title h2 { margin: 0; font-size: 19px; font-weight: 900; letter-spacing: .02em; color: var(--nz-fg); }
 .cs-title h2::after { content: ""; display: block; width: 28px; height: 3px; margin: 7px auto 0; border-radius: 3px; background: var(--nz-acc); }
@@ -85,7 +85,8 @@
 
 /* ---- Create, on a laptop or computer (1024 px and wider, with a mouse): a wide window with the ways to create laid out as cards in two columns. A phone and a tablet keep the list above, unchanged. */
 @media (min-width: 1024px) and (pointer: fine) {
-  .cs-sheet { max-width: 780px; height: auto; max-height: min(86dvh, 760px); border-radius: 28px; border-bottom: 1px solid var(--nz-line); padding: 8px 0 26px; box-shadow: 0 50px 120px -30px rgba(0, 0, 0, .85), 0 0 0 1px rgba(10, 10, 10, .35); animation-name: cs-pop; }
+  .cs-sheet { max-width: none; height: auto; max-height: min(86dvh, 760px); border-radius: 30px 30px 0 0; border-left: 0; border-right: 0; padding: 8px 0 26px; box-shadow: 0 -30px 90px -30px rgba(0, 0, 0, .85); }
+  .cs-sheet::before { background: radial-gradient(700px 160px at 50% -30px, rgba(255, 255, 255, .35), transparent 72%); }
   @keyframes cs-pop { from { transform: translate3d(0, 18px, 0) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
   .cs-title { padding: 18px 32px 18px; justify-content: flex-start; }
   .cs-title h2 { font-size: 26px; font-weight: 900; letter-spacing: -.02em; }
@@ -93,6 +94,7 @@
   .cs-x { right: 22px; top: 18px; width: 42px; height: 42px; border-radius: 14px; transition: background-color .18s ease, transform .18s ease; }
   .cs-x:hover { background: rgba(10, 10, 10, .16); transform: rotate(90deg); }
   .cs-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 4px 32px 6px; align-content: start; }
+  @media (min-width: 1280px) { .cs-list { grid-template-columns: 1fr 1fr 1fr; } }
   .cs-row { height: 100%; padding: 16px 16px; border-radius: 20px; background: rgba(10, 10, 10, .07); border: 1px solid rgba(10, 10, 10, .16); box-shadow: 0 1px 0 rgba(255, 255, 255, .3) inset; transition: background-color .2s ease, border-color .2s ease, transform .2s cubic-bezier(.22, 1, .36, 1), box-shadow .2s ease; }
   .cs-row:hover { background: rgba(10, 10, 10, .13); border-color: rgba(10, 10, 10, .45); transform: translateY(-2px); box-shadow: 0 16px 28px -16px rgba(10, 10, 10, .6); }
   .cs-row:active { transform: translateY(0) scale(.99); }

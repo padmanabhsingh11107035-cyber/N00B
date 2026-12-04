@@ -241,6 +241,9 @@ async function boot() {
     const { CustomerSupportModal } = await import('../src/components/Support/CustomerSupportModal.tsx');
     const { ReportProblemHost } = await import('../src/components/Common/ReportProblemSheet.tsx');
     Page = () => h(React.Fragment, null, h(CustomerSupportModal as any, { currentUser, onClose: () => console.info('[harness] closed') }), h(ReportProblemHost));
+  } else if (page === 'create') {
+    const { CreateChooser } = await import('../src/components/PostCreation/CreateChooser.tsx');
+    Page = () => h(CreateChooser, { onClose: () => console.info('[harness] onClose'), onPick: (k) => console.info('[harness] pick', k) });
   } else if (page === 'share') {
     // the Share sheet of a post, over a plain page
     const { SharePostSheet } = await import('../src/components/Common/SharePostSheet.tsx');

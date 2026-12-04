@@ -16,7 +16,7 @@ interface CreateChooserProps {
   live?: { onReturn: () => void; onEnd: () => void; ending: boolean };
 }
 
-// What to make — the first screen of "+" (like Instagram's Create sheet): a sheet that slides up on a phone and sits in the middle on a bigger screen.
+// What to make — the first screen of "+" (like Instagram's Create sheet): a sheet that slides up from the bottom, edge to edge on every screen.
 // Each row opens its own creator; nothing is chosen for the person.
 const ROWS: { kind: CreateKind; title: string; blurb: string; Icon: React.ElementType; tint: string }[] = [
   { kind: 'post', title: 'Post', blurb: 'Photos or a video, with a caption, music and tags', Icon: LayoutGrid, tint: 'text-white' },
@@ -45,7 +45,7 @@ export const CreateChooser: React.FC<CreateChooserProps> = ({ onClose, onPick, l
   return (
     <div
       id="create-chooser"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center overscroll-contain"
+      className="fixed inset-0 z-50 flex items-end justify-center overscroll-contain"
       role="dialog"
       aria-modal="true"
       aria-label="Create"

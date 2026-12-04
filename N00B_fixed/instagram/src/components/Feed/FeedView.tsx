@@ -312,7 +312,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
   useEffect(() => { let alive = true; void syncInterest().then((ok) => { if (alive && ok) setInterestTick((n) => n + 1); }); return () => { alive = false; }; }, []);   // the person's answers from the server (once per start)
   const noInterestFrozen = useMemo(() => notInterestedIds('post'), [refreshNonce, interestTick]);
   const hiddenAuthorsFrozen = useMemo(() => hiddenAuthorIds(), [refreshNonce, interestTick]);   // read again only when Home is refreshed: a post marked "Not interested" folds away in place (with Undo) instead of vanishing
-  const mix = useHomeMix(featOn('anonymous'), featOn('fun-polls'), refreshNonce, featOn('videos'), false, featOn('featured'), featOn('ads') && adsAvailable());   // the lives are not in the mix any more: they sit on top of Home (HomeLiveRail)
+  const mix = useHomeMix(featOn('anonymous'), featOn('fun-polls'), refreshNonce, featOn('videos'), false, featOn('featured'), featOn('ads') && adsAvailable(), currentUser.id);   // the lives are not in the mix any more: they sit on top of Home (HomeLiveRail)
   const canManagePolls = useCanManagePolls(featOn('fun-polls'));
   // the Filters sheet next to the topic pills (utils/homeFilter.ts): kept on this phone, so it is still there the next time Home opens
   const [homeFilter, setHomeFilter] = useState<HomeFilter>(() => { try { return readFilter(JSON.parse(localStorage.getItem('noob_home_filter_v1') || 'null')); } catch { return EMPTY_FILTER; } });
@@ -336,6 +336,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
     return { items: mix.items.filter((_, i) => keep[i]), slots: mix.slots.filter((_, i) => keep[i]) };
   }, [mix.items, mix.slots, homeFilter]);
   const mixOn = activeFeedFilter === 'foryou' && activeCategory === 'All';
+  const topMix = mix.top && (!isFiltered(homeFilter) || mixPasses(mix.top, homeFilter, Date.now())) ? mix.top : null;   // one unanswered poll above the posts
   const lastRefreshNonceRef = useRef(0);
   const postIdsKey = posts.map((p) => p.id).join(',');
   const appendedPostIdsRef = useRef(appendedPostIds);
@@ -1011,7 +1012,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
       {/* 4. Feed Posts Stack */}
       <main ref={postListRef} className="hv-feed w-full max-w-[480px] xl:max-w-[640px] px-2 sm:px-3 mt-1 space-y-4">
         {filteredPosts.length === 0 && mixOn && mixView.items.length > 0 ? (
-          <>{mixView.items.map((item) => <HomeMixCard key={mixKey(item)} item={item} currentUser={currentUser} canManage={canManagePolls} onRemoved={mix.remove} onPollChanged={mix.updatePoll} onOpenProfile={onNavigateToProfile} onOpenVideo={onNavigateToVideo} onOpenLive={onNavigateToLive} />)}</>
+          <>{topMix && <HomeMixCard key={mixKey(topMix)} item={topMix} currentUser={currentUser} canManage={canManagePolls} onRemoved={mix.remove} onPollChanged={mix.updatePoll} onOpenProfile={onNavigateToProfile} onOpenVideo={onNavigateToVideo} onOpenLive={onNavigateToLive} />}{mixView.items.map((item) => <HomeMixCard key={mixKey(item)} item={item} currentUser={currentUser} canManage={canManagePolls} onRemoved={mix.remove} onPollChanged={mix.updatePoll} onOpenProfile={onNavigateToProfile} onOpenVideo={onNavigateToVideo} onOpenLive={onNavigateToLive} />)}</>
         ) : filteredPosts.length === 0 ? (
           <FriendlyEmpty
             kind={isFiltered(homeFilter) ? 'search' : 'posts'}
@@ -1022,6 +1023,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
         ) : (
           <>
             {showPinned && <PinnedFeedSection items={pinnedItems} renderPost={(p) => renderPostCard(postsById.get(p.id) ?? p)} onOpenReel={onNavigateToReel} onOpenVideo={onNavigateToVideo} />}
+            {mixOn && topMix && <HomeMixCard key={mixKey(topMix)} item={topMix} currentUser={currentUser} canManage={canManagePolls} onRemoved={mix.remove} onPollChanged={mix.updatePoll} onOpenProfile={onNavigateToProfile} onOpenVideo={onNavigateToVideo} onOpenLive={onNavigateToLive} />}
             {paginatedPosts.map((post, i) => {
               const slot = mixOn ? mixView.slots.indexOf(i) : -1;
               const extra = slot >= 0 ? mixView.items[slot] : undefined;   // shuffled items at uneven gaps (see useHomeMix)
@@ -1032,6 +1034,8 @@ export const FeedView: React.FC<FeedViewProps> = ({
                 </React.Fragment>
               );
             })}
+            {/* the end of Home: whatever did not get a place between the posts comes after the last post, so nothing is left out */}
+            {mixOn && !hasMore && mixView.items.map((it, k) => (mixView.slots[k] >= paginatedPosts.length ? <HomeMixCard key={mixKey(it)} item={it} currentUser={currentUser} canManage={canManagePolls} onRemoved={mix.remove} onPollChanged={mix.updatePoll} onOpenProfile={onNavigateToProfile} onOpenVideo={onNavigateToVideo} onOpenLive={onNavigateToLive} /> : null))}
 
             {/* Infinite Scroll Load More Sentinel */}
             <div ref={loadMoreSentinelRef} className="w-full py-4 flex items-center justify-center">

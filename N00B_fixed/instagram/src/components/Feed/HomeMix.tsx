@@ -106,43 +106,70 @@ export function loadStats(k: MixKind, ids: string[]): void {
   void fetchMixStats(k, ids).then((m) => { Object.entries(m).forEach(([id, s]) => statStore.set(statKey(k, id), s)); statListeners.forEach((l) => l()); }).catch(() => undefined);
 }
 
+// A poll I have not answered comes once on top of Home (one poll at a time). Once it has been on top it never comes there again: it stays in the mix, near the top, until I answer it.
+const TOP_POLL_KEY = 'noob_poll_on_top_v1';
+const readTopSeen = (uid: string): string[] => { try { const v = JSON.parse(localStorage.getItem(TOP_POLL_KEY) || '{}'); return Array.isArray(v[uid]) ? v[uid] : []; } catch { return []; } };
+const markTopSeen = (uid: string, id: string): void => {
+  try { const v = JSON.parse(localStorage.getItem(TOP_POLL_KEY) || '{}'); v[uid] = [...(Array.isArray(v[uid]) ? v[uid] : []), id].slice(-300); localStorage.setItem(TOP_POLL_KEY, JSON.stringify(v)); } catch { /* then it may come on top once more */ }
+};
+/** Takes one item from each kind in turn (kinds in a new order each round), so thoughts, polls and videos are spread through Home instead of one kind bunching up. */
+function roundRobin(buckets: MixItem[][]): MixItem[] {
+  const qs = buckets.filter((b) => b.length).map((b) => b.slice());
+  const out: MixItem[] = [];
+  while (qs.some((q) => q.length)) for (const q of shuffled(qs)) { const x = q.shift(); if (x) out.push(x); }
+  return out;
+}
+
 /** The anonymous thoughts and the running polls for the Home page: loaded once, again when Home is refreshed (refreshKey), and added to when the person makes one. */
-export function useHomeMix(anonOn: boolean, pollsOn: boolean, refreshKey: number, videosOn = false, liveOn = false, featuredOn = false, adsOn = false) {
+export function useHomeMix(anonOn: boolean, pollsOn: boolean, refreshKey: number, videosOn = false, liveOn = false, featuredOn = false, adsOn = false, userId = '') {
   const [items, setItems] = useState<MixItem[]>([]);
   const [slots, setSlots] = useState<number[]>([]);   // after which posts each item is shown: uneven gaps, new every load
+  const [top, setTop] = useState<MixItem | null>(null);   // one unanswered poll above every post, shown once
   useEffect(() => {
     let alive = true;
     void Promise.all([
-      anonOn ? fetchAnonMessages({ limit: 20 }).then((r) => r.messages).catch(() => [] as AnonMessage[]) : Promise.resolve([] as AnonMessage[]),
-      pollsOn ? fetchPolls({ tab: 'active', limit: 10 }).then((r) => r.polls).catch(() => [] as Poll[]) : Promise.resolve([] as Poll[]),
+      anonOn ? fetchAnonMessages({ limit: 30 }).then((r) => r.messages).catch(() => [] as AnonMessage[]) : Promise.resolve([] as AnonMessage[]),
+      pollsOn ? fetchPolls({ tab: 'active', limit: 30 }).then((r) => r.polls).catch(() => [] as Poll[]) : Promise.resolve([] as Poll[]),
       videosOn ? fetchLongVideos().then((l) => l.slice().sort(() => Math.random() - 0.5).slice(0, 8)).catch(() => [] as LongVideo[]) : Promise.resolve([] as LongVideo[]),
       liveOn ? fetchLiveStreams().then((r) => (r.success ? r.streams : [])).catch(() => [] as LiveStreamSummary[]) : Promise.resolve([] as LiveStreamSummary[])
     ]).then(([anon, polls, videos, lives]) => {
       if (!alive) return;
-      // thoughts and polls are shuffled together, so each refresh of Home brings them in a different order
-      // an anonymous post from the last 48 hours always comes first (newest first) so everybody sees it near the top of Home on every device; the rest is shuffled as before
+      const asAnon = (m: AnonMessage): MixItem => ({ kind: 'anon', at: m.createdAt, anon: m });
+      const asPoll = (p: Poll): MixItem => ({ kind: 'poll', at: p.createdAt, poll: p });
+      // polls: one I have not answered and that has never been on top goes on top (newest first); it is remembered at once, so it is on top only this one time
+      const open = polls.filter((p) => !p.myVote && !p.isMine && p.status === 'active').sort((x, y) => (x.createdAt < y.createdAt ? 1 : -1));
+      const seen = readTopSeen(userId);
+      const pick = open.find((p) => !seen.includes(p.id)) || null;
+      if (pick) markTopSeen(userId, pick.id);
+      setTop(pick ? asPoll(pick) : null);
+      const unanswered = open.filter((p) => p !== pick);   // easy to find: the first places of the mix
+      const answered = polls.filter((p) => p !== pick && !open.includes(p));
+      // an anonymous post from the last 48 hours comes first (newest first); everything else is spread out kind by kind
       const FRESH_MS = 48 * 3600 * 1000;
       const fresh = anon.filter((m) => Date.now() - new Date(m.createdAt).getTime() < FRESH_MS).sort((x, y) => (x.createdAt < y.createdAt ? 1 : -1));
       const older = anon.filter((m) => !fresh.includes(m));
-      const freshItems = fresh.map((m): MixItem => ({ kind: 'anon', at: m.createdAt, anon: m }));
-      setItems([...freshItems, ...shuffled([
-        ...older.map((m): MixItem => ({ kind: 'anon', at: m.createdAt, anon: m })),
-        ...polls.map((p): MixItem => ({ kind: 'poll', at: p.createdAt, poll: p })),
-        ...videos.map((v): MixItem => ({ kind: 'video', at: v.createdAt, video: v })),
-        ...lives.map((st): MixItem => ({ kind: 'live', at: st.startedAt, stream: st })),
-        ...(featuredOn ? FEATURED_POSTS.map((f): MixItem => ({ kind: 'featured', at: f.at, featured: f })) : []),
-        ...(adsOn ? AD_SLOT_IDS.map((adId): MixItem => ({ kind: 'ad', at: new Date().toISOString(), adId })) : [])   // Google ads (Android app only): see Ads/AdSlot.tsx
-      ])]);
-      let at = Math.floor(Math.random() * 3);   // the first one comes after the 1st, 2nd or 3rd post
+      const list: MixItem[] = [
+        ...roundRobin([fresh.map(asAnon), unanswered.map(asPoll)]),
+        ...roundRobin([
+          shuffled(older.map(asAnon)),
+          shuffled(answered.map(asPoll)),
+          videos.map((v): MixItem => ({ kind: 'video', at: v.createdAt, video: v })),
+          lives.map((st): MixItem => ({ kind: 'live', at: st.startedAt, stream: st })),
+          featuredOn ? shuffled(FEATURED_POSTS.map((f): MixItem => ({ kind: 'featured', at: f.at, featured: f }))) : [],
+          adsOn ? AD_SLOT_IDS.map((adId): MixItem => ({ kind: 'ad', at: new Date().toISOString(), adId })) : []   // Google ads (Android app only): see Ads/AdSlot.tsx
+        ])
+      ];
+      setItems(list);
+      let at = Math.floor(Math.random() * 2);   // the first one comes after the 1st or 2nd post
       const next: number[] = [];
-      for (let n = 0; n < anon.length + polls.length + videos.length + lives.length + (featuredOn ? FEATURED_POSTS.length : 0) + (adsOn ? AD_SLOT_IDS.length : 0); n++) { next.push(at); at += 2 + Math.floor(Math.random() * 3); }   // then 2 to 4 posts between them
+      for (let n = 0; n < list.length; n++) { next.push(at); at += 2 + Math.floor(Math.random() * 2); }   // then 2 or 3 posts between them
       setSlots(next);
       loadStats('anon', anon.map((m) => m.id));
       loadStats('poll', polls.map((p) => p.id));
       if (featuredOn) loadStats('featured', FEATURED_POSTS.map((f) => f.id));
     });
     return () => { alive = false; };
-  }, [anonOn, pollsOn, videosOn, liveOn, featuredOn, adsOn, refreshKey]);
+  }, [anonOn, pollsOn, videosOn, liveOn, featuredOn, adsOn, refreshKey, userId]);
   useEffect(() => {
     const onNew = (e: Event) => {
       const item = (e as CustomEvent<MixItem>).detail;
@@ -152,9 +179,9 @@ export function useHomeMix(anonOn: boolean, pollsOn: boolean, refreshKey: number
     window.addEventListener(HOME_MIX_NEW_EVENT, onNew);
     return () => window.removeEventListener(HOME_MIX_NEW_EVENT, onNew);
   }, [anonOn, pollsOn, videosOn, liveOn]);
-  const remove = useCallback((key: string) => setItems((prev) => prev.filter((x) => mixKey(x) !== key)), []);
-  const updatePoll = useCallback((p: Poll) => setItems((prev) => prev.map((x) => (x.kind === 'poll' && x.poll.id === p.id ? { ...x, poll: p } : x))), []);
-  return { items, slots, remove, updatePoll };
+  const remove = useCallback((key: string) => { setItems((prev) => prev.filter((x) => mixKey(x) !== key)); setTop((t) => (t && mixKey(t) === key ? null : t)); }, []);
+  const updatePoll = useCallback((p: Poll) => { setItems((prev) => prev.map((x) => (x.kind === 'poll' && x.poll.id === p.id ? { ...x, poll: p } : x))); setTop((t) => (t && t.kind === 'poll' && t.poll.id === p.id ? { ...t, poll: p } : t)); }, []);
+  return { items, slots, top, remove, updatePoll };
 }
 
 const ANON_REASONS = ['Spam or advertising', 'Harassment or hate', 'Self-harm or danger', 'Something else'];

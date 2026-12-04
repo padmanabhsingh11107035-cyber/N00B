@@ -79,7 +79,7 @@ section('6. It shows the same everywhere the post is shown');
 check(/lookStyle\(slide\.filter\)/.test(card) && /lookRatio\(currentSlide\.filter\)/.test(card), 'the feed card uses the look and the chosen shape');
 const thumb = read('src/components/Common/PostThumbnailMedia.tsx');
 check(/filter\?: string \| null;/.test(thumb) && (thumb.match(/lookStyle\(filter\)/g) || []).length === 2, 'grid thumbnails (profile, explore, saved) do too');
-check((read('src/components/Profile/ProfileView.tsx').match(/filter=\{(?:e\.)?post\.slides\?\.\[0\]\?\.filter\}/g) || []).length === 4 && /filter=\{post\.slides\?\.\[0\]\?\.filter\}/.test(read('src/components/Explore/ExploreView.tsx')), 'every grid hands it the picture filter text');
+check((read('src/components/Profile/ProfileView.tsx').match(/filter=\{(?:e\.)?post\.slides\?\.\[0\]\?\.filter\}/g) || []).length === 4 && (() => { const ex = read('src/components/Explore/ExploreView.tsx'); return !/<PostThumbnailMedia/.test(ex) || /filter=\{post\.slides\?\.\[0\]\?\.filter\}/.test(ex); })(), 'every grid hands it the picture filter text (Explore has no picture grid since 21368469)');
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

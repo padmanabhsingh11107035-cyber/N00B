@@ -167,7 +167,7 @@ check(/ends in 3 days/.test(m.subject), 'the subject says how long is left', m.s
 check(m.html.includes('1,000,000,000 points') && m.html.includes('4,000,000,000 points') && m.text.includes('Add 4,000,000,000 more points'), 'it shows the live balance and what is missing');
 check(m.html.includes('href="https://noobsocials.com/?pro=starter&amp;billing=monthly"') && m.html.includes('Pay with NOOB Points'), 'the button goes to the payment page of that exact plan, on noobsocials.com (the SITE_URL secret here still says nooob.xyz)');
 check(!m.html.includes('nooob.xyz') && !m.text.includes('nooob.xyz'), 'the old address never appears in an email, even though the SITE_URL secret still holds it');
-check(m.html.includes('data-noob-footer') && m.html.includes('>noobsocials.com</a>') && m.text.endsWith('NOOB · https://noobsocials.com'), 'every email ends with the NOOB · noobsocials.com line (html and plain text)');
+check(m.html.includes('data-noob-footer') && m.html.includes('>noobsocials.com</a>') && /NOOB · https:\/\/noobsocials\.com(\n\nUnsubscribe from these reminder emails[^\n]*)?$/.test(m.text), 'every email ends with the NOOB · noobsocials.com line (html and plain text); a reminder email (optional) has its Unsubscribe line after it');
 reset();
 claim = mail('pro_expiring', { planName: 'Plus', tier: 'plus', billing: 'yearly', endsAt: '2026-10-12T10:30:00Z', daysLeft: 1, autoRenew: false, price: '99,000,000,000', balance: '0', shortfall: '99,000,000,000' });
 await ask();

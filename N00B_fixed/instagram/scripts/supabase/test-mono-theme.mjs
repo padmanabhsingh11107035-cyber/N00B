@@ -65,7 +65,7 @@ check(/className="hv-who min-w-0 [^"]*cursor-pointer/.test(post), 'the name on a
 check(/const known = allUsers\.find\(\(u\) => u\.id === userId\);\s*if \(known\) \{\s*onNavigateToProfile\(known\);/.test(post), 'tapping a name opens the profile AT ONCE with what the app already knows');
 check(/fetchUserById\(userId\)\.then\(\(fresh\) => \{ if \(fresh\) onNavigateToProfile\(fresh, true\); \}\)/.test(post), 'and the newest details are fetched quietly and swapped in');
 const app2 = read('src/App.tsx');
-check(/const handleNavigateToUserProfile = \(user: User, isUpdate = false, keepCard\?: boolean\) => \{\s*[\s\S]{0,200}if \(isUpdate\) \{[\s\S]{0,260}pageLayers\.update\(\{ id: 'p:' \+ user\.id, kind: 'profile', user, card:[\s\S]{0,160}return;/.test(app2), 'the quiet update changes only that profile (not the page, not the scroll)');
+check(/const handleNavigateToUserProfile = \(user: User, isUpdate = false\) => \{\s*[\s\S]{0,200}if \(isUpdate\) \{[\s\S]{0,260}pageLayers\.patch\('p:' \+ user\.id, \(d\) => \(d\.kind === 'profile' \? \{ \.\.\.d, user \} : d\)\);[\s\S]{0,40}return;/.test(app2), 'the quiet update changes only that profile (not the page, not the scroll)');
 check(/<React\.Suspense fallback=\{<ProfileSkeleton user=\{viewing \|\| currentUser\} \/>\}><ProfileView/.test(app2) && /const ProfileSkeleton: React\.FC/.test(app2), 'while the profile page arrives, the person is shown (picture, name, @handle), never an empty black screen');
 const lazy = read('src/utils/lazyTab.tsx');
 const staleChunk = fs.readFileSync('src/utils/staleChunk.ts', 'utf8');

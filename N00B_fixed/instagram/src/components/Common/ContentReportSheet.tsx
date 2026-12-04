@@ -32,7 +32,7 @@ const Sheet: React.FC<{ target: { type: ReportableKind; id: string }; onClose: (
 
   return (
     <div data-noob-sheet="1" className="rp-backdrop fixed inset-0 flex items-end justify-center" onClick={() => { if (!busy) onClose(); }} data-testid="content-report-sheet">
-      <div role="dialog" aria-modal="true" aria-label={`Report this ${LABEL[target.type]}`} className="rp-sheet w-full max-w-lg" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label={`Report this ${LABEL[target.type]}`} className="rp-sheet w-full" onClick={(e) => e.stopPropagation()}>
         <div className="rp-head"><h3 className="rp-title">Report this {LABEL[target.type]}</h3></div>
         {message ? (
           <div className="rp-body" data-testid="content-report-done">

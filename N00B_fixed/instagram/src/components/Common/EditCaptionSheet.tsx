@@ -32,7 +32,7 @@ export const EditCaptionSheet: React.FC<Props> = ({ title = 'Edit caption', init
     <div data-noob-sheet="1" className="fixed inset-0 z-[130] flex items-end justify-center bg-black/60" onClick={() => { if (!busy) onClose(); }} data-testid="edit-caption-sheet">
       <div
         role="dialog" aria-label={title}
-        className="w-full max-w-lg rounded-t-3xl bg-zinc-950 border border-white/10 p-4 text-zinc-200"
+        className="w-full rounded-t-3xl bg-zinc-950 border-t border-white/10 p-4 text-zinc-200"
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 16px)' }}
         onClick={(e) => e.stopPropagation()}
       >

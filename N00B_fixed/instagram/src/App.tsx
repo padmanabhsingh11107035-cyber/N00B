@@ -1312,10 +1312,14 @@ export default function App() {
     // a tap on a picture opens the picture page; a tap on a name (or the Profile icon) opens the full profile
     const onPicture = tapWasOnPicture();
     preloadProfile().catch(() => undefined);
-    if (user.id === currentUser?.id || user.username?.toLowerCase() === currentUser?.username?.toLowerCase()) {
-      // my own profile is the Profile tab
-      setOwnCard(onPicture);
+    const mine = user.id === currentUser?.id || user.username?.toLowerCase() === currentUser?.username?.toLowerCase();
+    if (mine && !onPicture) {
+      // a tap on my own name: my full profile is the Profile tab
+      setOwnCard(false);
       setActiveTab('profile');
+    } else if (mine) {
+      // a tap on my own picture: the picture page opens on top of the page that is showing, so leaving it comes back exactly there
+      pageLayers.push({ id: 'p:' + user.id, kind: 'profile', user: currentUser || user, card: true });
     } else {
       // someone else's profile opens on top of the page that is showing; the page stays where it is, and "Go to previous page" comes back to it
       pageLayers.push({ id: 'p:' + user.id, kind: 'profile', user, card: onPicture });

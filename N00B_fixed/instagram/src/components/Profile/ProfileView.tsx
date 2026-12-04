@@ -2031,8 +2031,8 @@ export const ProfileView: React.FC<ProfileViewProps> = (props) => {
       if (res) { setFollowing(!!res.isFollowing); setRequested(!!res.isFollowRequested); }
     } catch { setFollowing(before.following); setRequested(before.requested); }
   };
-  // back: to the full page if the picture page was opened from it (or it is my own), otherwise out of the profile, to the page it was opened from
-  const back = () => { if (cameFromFull || isOwn || !onGoBack) setCard(false); else onGoBack(); };
+  // back: to the full page if the picture page was opened from it (or from the Profile tab), otherwise out of the profile, to the page it was opened from
+  const back = () => { if (cameFromFull || !viewingUser || !onGoBack) setCard(false); else onGoBack(); };   // opened on top of a page (also my own picture): back to that page
   return (
     <ProfileCard
       target={target}

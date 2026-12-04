@@ -218,6 +218,14 @@ async function boot() {
     const { LiveLoungePage } = await import('../src/components/Profile/LiveLoungePage.tsx');
     const locked = new URLSearchParams(location.search).get('locked') === '1';
     Page = () => h(LiveLoungePage as any, { currentUser: { ...currentUser, hasLiveLounge: !locked, noobPoints: 2500000 }, allUsers: [], onClose: () => console.info('[harness] closed') });
+  } else if (page === 'mform' || page === 'mlist' || page === 'mdetail' || page === 'mjoin') {
+    // Live Lounge meeting screens: ?page=mform&m=now|schedule, ?page=mlist (&state=empty), ?page=mdetail, ?page=mjoin
+    const q = new URLSearchParams(location.search);
+    const people = ['priya.nair', 'kabir.xo', 'ananya.r', 'rohan_k', 'meera.s'].map((u, i) => ({ ...currentUser, id: 'mu' + i, username: u, displayName: u.split(/[._]/)[0], avatar: '' }));
+    if (page === 'mform') { const { MeetingForm } = await import('../src/components/Profile/meeting/MeetingForm.tsx'); Page = () => h(MeetingForm as any, { currentUser, allUsers: people, mode: q.get('m') || 'now', onClose: noop, onDone: noop }); }
+    else if (page === 'mlist') { const { MeetingList } = await import('../src/components/Profile/meeting/MeetingList.tsx'); Page = () => h(MeetingList as any, { currentUser, allUsers: people, onBack: noop, onOpen: noop, onStart: noop, onJoin: noop, onSchedule: noop }); }
+    else if (page === 'mdetail') { const { MeetingDetails } = await import('../src/components/Profile/meeting/MeetingDetails.tsx'); Page = () => h(MeetingDetails as any, { meetingId: 'm1', currentUser, allUsers: people, justCreated: q.get('new') === '1', onBack: noop, onStart: noop, onJoin: noop, onEdit: noop }); }
+    else { const { LiveLoungeRoomView } = await import('../src/components/LiveStream/LiveLoungeRoomView.tsx'); Page = () => h(LiveLoungeRoomView as any, { currentUser, mode: q.get('m') || 'join', allUsers: people, onClose: noop }); }
   } else if (page === 'games') {
     // the Games page (the people list is the harness user only; the leaderboard comes from the mocks, or is empty)
     const { GamesView } = await import('../src/components/Games/GamesView.tsx');

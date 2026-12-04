@@ -20,8 +20,6 @@
 :root[data-theme="light"] .hover\:text-noob:hover:not(.force-dark *):not(.media-dark *) { color: #0a0a0a !important; }
 :root[data-theme="light"] .hover\:text-orange-300:hover:not(.force-dark *):not(.media-dark *) { color: #9a3412 !important; }
 :root[data-theme="light"] .hover\:text-pink-400:hover:not(.force-dark *):not(.media-dark *) { color: #be185d !important; }
-:root[data-theme="light"] .hover\:text-purple-200:hover:not(.force-dark *):not(.media-dark *) { color: #111111 !important; }
-:root[data-theme="light"] .hover\:text-purple-300:hover:not(.force-dark *):not(.media-dark *) { color: #111111 !important; }
 :root[data-theme="light"] .hover\:text-red-200:hover:not(.force-dark *):not(.media-dark *) { color: #b91c1c !important; }
 :root[data-theme="light"] .hover\:text-red-300:hover:not(.force-dark *):not(.media-dark *) { color: #b91c1c !important; }
 :root[data-theme="light"] .hover\:text-red-400:hover:not(.force-dark *):not(.media-dark *) { color: #b91c1c !important; }
@@ -68,7 +66,6 @@
 :root[data-theme="light"] .text-orange-400:not(.force-dark *):not(.media-dark *) { color: #c2410c !important; }
 :root[data-theme="light"] .text-pink-300:not(.force-dark *):not(.media-dark *) { color: #be185d !important; }
 :root[data-theme="light"] .text-pink-400:not(.force-dark *):not(.media-dark *) { color: #be185d !important; }
-:root[data-theme="light"] .text-purple-100:not(.force-dark *):not(.media-dark *) { color: #111111 !important; }
 :root[data-theme="light"] .text-purple-200:not(.force-dark *):not(.media-dark *) { color: #111111 !important; }
 :root[data-theme="light"] .text-purple-300:not(.force-dark *):not(.media-dark *) { color: #111111 !important; }
 :root[data-theme="light"] .text-purple-400:not(.force-dark *):not(.media-dark *) { color: #111111 !important; }

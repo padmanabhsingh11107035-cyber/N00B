@@ -258,7 +258,21 @@ const udRows = () => UD_PLACES.map(([city, region, country], i) => {
   };
 });
 // ---------------------------------------------------------------- the table of rpc answers
+const MEET_AT = (d, h) => { const t = new Date(); t.setDate(t.getDate() + d); t.setHours(h, 0, 0, 0); return t.toISOString(); };
+const MEET = (id, title, d, h, extra = {}) => ({ id, hostId: 'u-me', createdBy: 'u-me', hostUsername: 'noob', title, description: '', meetingType: 'meeting', instant: false, scheduledFor: MEET_AT(d, h), durationMinutes: 60, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, recurrence: 'none', recurrenceInterval: 1, meetingCode: '8412093317', usesPersonalId: false, hasPasscode: true, passcode: 'K7Q2XA', waitingRoom: true, waitingRoomTitle: '', waitingRoomMessage: '', joinBeforeHost: false, chatEnabled: true, hostOnlyScreenShare: false, registrationRequired: false, registrationApproval: 'auto', breakoutEnabled: false, breakoutRooms: [], interpretation: [], reminderMinutes: 10, includePasscodeInInvite: true, status: 'scheduled', createdAt: MEET_AT(-1, 9), isHost: true, canManage: true, invitedCount: 0, ...extra });
 export const rpcMocks = {
+  // Live Lounge meetings (?page=mlist, ?page=mdetail, ?page=mform)
+  my_live_lounge_meetings: (a, ctx) => (ctx.state === 'empty' ? [] : [
+    MEET('m1', 'Physics doubt clearing', 0, 18, { liveRoomId: 'room1', invitedCount: 4 }),
+    MEET('m2', 'Weekly design review with the whole NOOB team', 1, 11, { recurrence: 'weekly', invitedCount: 6 }),
+    MEET('m3', 'Interview: Kabir', 1, 16, { isHost: false, canManage: false, hostUsername: 'kabir.xo', meetingType: 'interview' }),
+    MEET('m4', 'Movie night planning', 5, 21, { invitedCount: 12 }),
+  ]),
+  live_lounge_meeting_details: () => MEET('m1', 'Physics doubt clearing', 0, 18, { description: 'Bring your NCERT doubts from chapter 4 and 5. We will go one by one.', recurrence: 'weekly', invitees: [
+    { userId: 'mu0', username: 'priya.nair', avatar: '', joined: true }, { userId: 'mu1', username: 'kabir.xo', avatar: '', joined: false }, { userId: 'mu2', username: 'ananya.r', avatar: '', joined: true }, { userId: 'mu3', username: 'rohan_k', avatar: '', joined: false, registration: 'pending' }
+  ], registrations: [], restrictUsers: true }),
+  live_lounge_my_personal_id: () => '5550123456',
+  my_live_lounge_assistants: () => ({ allowed: [{ userId: 'mu0', username: 'priya.nair', avatar: '' }], hostsForMe: [] }),
   // NOOB Rooms / Guess the Song (?page=rooms, ?page=song): ?state=empty = no rooms
   public_platform_settings: () => ({ disabledFeatures: [], noobRoomsEnabled: true, signupsEnabled: true }),
   list_noob_rooms: (a, ctx) => (ctx.state === 'empty' ? [] : [

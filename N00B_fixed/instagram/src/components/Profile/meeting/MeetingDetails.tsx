@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Bell, Calendar, Check, Copy, Download, Eye, EyeOff, Link2, Loader2, Pencil, Play, Plus, Repeat, Search, Send, Trash2, Users, X, Lock } from 'lucide-react';
+import { ArrowLeft, Bell, Calendar, Check, Copy, Download, Eye, EyeOff, Link2, Pencil, Play, Plus, Repeat, Search, Send, Trash2, Users, X, Lock, Hash, KeyRound, DoorOpen, ClipboardCheck } from 'lucide-react';
+import '../../Common/igPages.css';
 import type { User } from '../../../types';
 import {
   fetchLiveLoungeMeetingDetails, cancelLiveLoungeMeeting, inviteToLiveLoungeMeeting, reviewLiveLoungeRegistration, registerForLiveLoungeMeeting,
@@ -78,12 +79,12 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({ meetingId, curre
       .slice(0, 10);
   }, [allUsers, inviteQuery, meeting, currentUser.id]);
 
-  if (loading) return <div className="fixed inset-0 z-50 bg-zinc-950 flex items-center justify-center"><Loader2 className="w-6 h-6 text-purple-300 animate-spin" /></div>;
+  if (loading) return <div className="igp"><div className="igp-spin"><i />Opening the meeting…</div></div>;
   if (!meeting) {
     return (
-      <div className="fixed inset-0 z-50 bg-zinc-950 flex flex-col items-center justify-center gap-3 px-6 text-center">
-        <p className="text-sm text-zinc-300">{error || 'That meeting was not found.'}</p>
-        <button onClick={onBack} className="px-4 py-2 rounded-xl bg-white text-black text-xs font-bold cursor-pointer">Back</button>
+      <div className="igp">
+        <div className="igp-top"><button type="button" onClick={onBack} aria-label="Back" className="igp-ib"><ArrowLeft /></button><h1>Meeting</h1></div>
+        <div className="igp-empty"><span className="igp-empty-ico"><Calendar /></span><h3>Not found</h3><p>{error || 'That meeting was not found.'}</p><button type="button" onClick={onBack} className="igp-btn" style={{ marginTop: 6 }}>Back</button></div>
       </div>
     );
   }
@@ -134,214 +135,210 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({ meetingId, curre
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
 
-  return (
-    <div className="fixed inset-0 z-50 bg-zinc-950 flex flex-col">
-      <div className="shrink-0 flex items-center gap-3 px-4 py-3 border-b border-zinc-800">
-        <button onClick={onBack} aria-label="Back" className="p-2 -ml-2 rounded-full hover:bg-zinc-900 text-white cursor-pointer"><ArrowLeft className="w-5 h-5" /></button>
-        <h2 className="text-sm font-bold text-white truncate flex-1">Meeting details</h2>
-        {manage && !cancelled && <button onClick={() => onEdit(m)} className="flex items-center gap-1.5 text-xs font-bold text-zinc-300 hover:text-white px-3 py-1.5 rounded-xl hover:bg-white/5 cursor-pointer"><Pencil className="w-3.5 h-3.5" /> Edit</button>}
-      </div>
+  const nd = new Date(next);
+  const tileMon = new Intl.DateTimeFormat('en-GB', { timeZone: m.timezone, month: 'short' }).format(nd);
+  const tileDay = new Intl.DateTimeFormat('en-GB', { timeZone: m.timezone, day: 'numeric' }).format(nd);
+  const invitees = m.invitees || [];
+  const joinedCount = invitees.filter((i) => i.joined).length;
+  const copiedLabel = copied === 'id' ? 'Meeting ID' : copied === 'pass' ? 'Passcode' : copied === 'link' ? 'Join link' : 'Invitation';
+  const rules = [
+    m.restrictUsers ? 'Only invited people' : '', m.restrictDomains ? `E-mails: ${(m.allowedDomains || []).join(', ')}` : '', m.joinBeforeHost ? 'Can join before the host' : '',
+    m.autoLock ? 'Locks when everyone invited has joined' : '', m.chatEnabled ? 'Chat on' : 'Chat off', m.hostOnlyScreenShare ? 'Only the host shares the screen' : ''
+  ].filter(Boolean);
 
-      <div className="flex-1 overflow-y-auto p-4 max-w-lg w-full mx-auto space-y-4 pb-10">
-        {justCreated && !cancelled && (
-          <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center gap-2.5">
-            <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-            <p className="text-xs text-emerald-200">Your meeting is ready. Copy the invitation, add it to your calendar, or send it to the people you invited.</p>
+  const hostBlock = manage && !cancelled ? (
+    <div>
+      <div className="igm-side-card">
+        <p className="igm-gl" style={{ marginTop: 14 }}>People <small>{invitees.length} invited</small></p>
+        <div className="igm-btns" style={{ padding: '0 0 10px' }}>
+          <button type="button" onClick={() => setShowInvite((v) => !v)} className="igp-btn"><Plus />Invite</button>
+          <button type="button" onClick={() => doInvite([], true)} disabled={busy === 'invite' || !invitees.length} className="igp-btn igp-btn--ghost"><Send />Send again</button>
+        </div>
+        {showInvite && (
+          <div style={{ marginBottom: 10 }}>
+            <div className="igm-search">
+              <Search />
+              <input value={inviteQuery} onChange={(e) => setInviteQuery(e.target.value)} placeholder="Search people by username" className="igp-input" autoFocus />
+            </div>
+            {inviteQuery.trim() && (
+              <div className="igm-results">
+                {candidates.length === 0 ? <p className="igp-note" style={{ padding: 14, textAlign: 'center', margin: 0 }}>No one found.</p> : candidates.map((u) => (
+                  <button key={u.id} type="button" onClick={() => doInvite([u.id])} className="igp-row">
+                    <img src={u.avatar || '/noob-logo-circle.png'} alt="" loading="lazy" className="igp-row-av" />
+                    <span className="igp-row-t"><b>{u.username}</b>{u.displayName && <small>{u.displayName}</small>}</span>
+                    <span className="igm-add">Send</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
-        {cancelled && <div className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">This meeting was cancelled.</div>}
-
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-lg font-black text-white leading-tight">{m.title}</h1>
-            {live && <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Live now</span>}
-            {m.recurrence !== 'none' && <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-200"><Repeat className="w-3 h-3" /> {recurrenceText(m)}</span>}
+        {invitees.length === 0 ? (
+          <p className="igp-note" style={{ margin: '0 0 12px' }}>No one is invited yet. Share the invitation message or add people above.</p>
+        ) : invitees.map((i) => (
+          <div key={i.userId} className="igp-row" style={{ paddingLeft: 0, paddingRight: 0 }}>
+            <img src={i.avatar || '/noob-logo-circle.png'} alt="" loading="lazy" className="igp-row-av" />
+            <span className="igp-row-t"><b>{i.username}</b></span>
+            {i.registration && <span className="igm-st is-warn">{i.registration}</span>}
+            <span className={`igm-st${i.joined ? ' is-on' : ''}`}>{i.joined ? 'Joined' : 'Invited'}</span>
           </div>
-          {m.description && <p className="text-xs text-zinc-400 mt-1.5 whitespace-pre-line break-words">{m.description}</p>}
-        </div>
+        ))}
+      </div>
 
-        <div className="rounded-2xl bg-zinc-900/60 border border-zinc-800 px-4">
-          <Row label="When">{formatInZone(next, m.timezone)}</Row>
-          {m.timezone !== myZone && <Row label="Your time">{formatInZone(next, myZone)}</Row>}
-          <Row label="Duration">{formatDuration(m.durationMinutes)}</Row>
-          <Row label="Host">@{m.hostUsername}</Row>
-          <Row label="Meeting ID"><button onClick={() => copy('id', formatMeetingId(m.meetingCode))} className="font-mono font-bold hover:text-purple-300 cursor-pointer">{formatMeetingId(m.meetingCode)}{m.usesPersonalId ? ' · Personal ID' : ''}</button></Row>
-          {m.hasPasscode && (
-            <Row label="Passcode">
-              {m.passcode ? (
-                <span className="inline-flex items-center gap-2">
-                  <span className="font-mono font-bold tracking-widest">{showPass ? m.passcode : '••••••'}</span>
-                  <button onClick={() => setShowPass((v) => !v)} aria-label={showPass ? 'Hide passcode' : 'Show passcode'} className="text-zinc-400 hover:text-white cursor-pointer">{showPass ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}</button>
-                  <button onClick={() => copy('pass', m.passcode || '')} aria-label="Copy passcode" className="text-zinc-400 hover:text-white cursor-pointer"><Copy className="w-3.5 h-3.5" /></button>
+      {m.registrationRequired && (
+        <div className="igm-side-card">
+          <p className="igm-gl" style={{ marginTop: 14 }}>Registrations <small>{(m.registrations || []).length}</small></p>
+          {(m.registrations || []).length === 0 && <p className="igp-note" style={{ margin: '0 0 12px' }}>No one has registered yet.</p>}
+          {(m.registrations || []).map((r) => (
+            <div key={r.userId} className="igp-row" style={{ paddingLeft: 0, paddingRight: 0, alignItems: 'flex-start' }}>
+              <img src={r.avatar || '/noob-logo-circle.png'} alt="" loading="lazy" className="igp-row-av" />
+              <span className="igp-row-t"><b>{r.username} <span className="igm-st">{r.status}</span></b>{r.note && <small style={{ whiteSpace: 'normal' }}>{r.note}</small>}</span>
+              {r.status === 'pending' && (
+                <span style={{ display: 'flex', gap: 6 }}>
+                  <button type="button" onClick={() => doReview(r.userId, true)} disabled={busy === 'review'} aria-label="Approve" className="igm-ok is-yes"><Check /></button>
+                  <button type="button" onClick={() => doReview(r.userId, false)} disabled={busy === 'review'} aria-label="Decline" className="igm-ok is-no"><X /></button>
                 </span>
-              ) : <span className="text-zinc-500">Set by the host</span>}
-            </Row>
-          )}
-          <Row label="Join link"><button onClick={() => copy('link', url)} className="inline-flex items-center gap-1.5 text-purple-300 hover:text-purple-200 cursor-pointer"><Link2 className="w-3.5 h-3.5" /> Copy link</button></Row>
-          <Row label="Waiting room">{m.waitingRoom ? 'On' : 'Off'}</Row>
-          {m.registrationRequired && <Row label="Registration">{m.registrationApproval === 'manual' ? 'Host approves each person' : 'Automatic'}</Row>}
-          {m.reminderMinutes > 0 && <Row label="Reminder"><span className="inline-flex items-center gap-1"><Bell className="w-3 h-3 text-zinc-500" /> {m.reminderMinutes} min before</span></Row>}
+              )}
+            </div>
+          ))}
         </div>
-        {copied && <p className="text-[11px] text-emerald-300 text-center -mt-2">{copied === 'id' ? 'Meeting ID' : copied === 'pass' ? 'Passcode' : copied === 'link' ? 'Join link' : 'Invitation'} copied.</p>}
+      )}
 
-        {/* Main actions */}
-        {!cancelled && (
-          <div className="grid grid-cols-2 gap-2.5">
-            {m.isHost ? (
-              <button onClick={() => onStart(m)} className="col-span-2 py-3 rounded-2xl bg-purple-500 hover:bg-zinc-500 text-white text-sm font-extrabold cursor-pointer flex items-center justify-center gap-2"><Play className="w-4 h-4 fill-current" /> {live ? 'Rejoin the meeting' : 'Start meeting'}</button>
-            ) : (
-              <button onClick={() => onJoin(m)} className="col-span-2 py-3 rounded-2xl bg-purple-500 hover:bg-zinc-500 text-white text-sm font-extrabold cursor-pointer flex items-center justify-center gap-2"><Users className="w-4 h-4" /> Join with Meeting ID</button>
-            )}
-            <button onClick={() => copy('invite', invite)} className="py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-xs font-bold text-white cursor-pointer flex items-center justify-center gap-1.5"><Copy className="w-3.5 h-3.5" /> Copy invitation</button>
-            <button onClick={() => setCalOpen((v) => !v)} className="py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-xs font-bold text-white cursor-pointer flex items-center justify-center gap-1.5"><Calendar className="w-3.5 h-3.5" /> Add to calendar</button>
-          </div>
-        )}
-
-        {calOpen && !cancelled && (
-          <div className="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-3 grid grid-cols-3 gap-2">
-            <a href={googleCalendarUrl(calendarM)} target="_blank" data-no-inapp rel="noreferrer" className="py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-center text-[11px] font-bold text-white hover:border-purple-400">Google</a>
-            <a href={outlookCalendarUrl(calendarM)} target="_blank" data-no-inapp rel="noreferrer" className="py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-center text-[11px] font-bold text-white hover:border-purple-400">Outlook</a>
-            <button onClick={downloadIcs} className="py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-[11px] font-bold text-white hover:border-purple-400 cursor-pointer flex items-center justify-center gap-1"><Download className="w-3 h-3" /> .ics file</button>
-            <p className="col-span-3 text-[10px] text-zinc-500">The .ics file works with Apple Calendar and most calendar apps.</p>
-          </div>
-        )}
-
-        {/* The invitation as it will be read */}
-        <div className="rounded-2xl bg-zinc-900/40 border border-zinc-800 p-3.5">
-          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1.5">Invitation message</p>
-          <pre className="text-[11px] text-zinc-300 whitespace-pre-wrap break-words font-sans leading-relaxed">{invite}</pre>
+      {(m.breakoutEnabled && m.breakoutRooms.length > 0) && (
+        <div className="igm-side-card">
+          <p className="igm-gl" style={{ marginTop: 14 }}>Breakout rooms <small>planned</small></p>
+          {m.breakoutRooms.map((b, i) => (
+            <p key={i} className="igm-plan" style={{ paddingLeft: 0, paddingRight: 0, margin: '0 0 6px' }}><b>{b.name}</b>: {b.members.length ? b.members.map((id) => '@' + (invitees.find((x) => x.userId === id)?.username || '…')).join(', ') : 'no one yet'}</p>
+          ))}
         </div>
+      )}
+      {m.interpretation.length > 0 && (
+        <div className="igm-side-card">
+          <p className="igm-gl" style={{ marginTop: 14 }}>Interpretation <small>planned</small></p>
+          {m.interpretation.map((it, i) => (
+            <p key={i} className="igm-plan" style={{ paddingLeft: 0, paddingRight: 0, margin: '0 0 6px' }}><b>{it.language}</b>{it.interpreterId ? ` — @${invitees.find((x) => x.userId === it.interpreterId)?.username || '…'}` : ''}</p>
+          ))}
+        </div>
+      )}
 
-        {/* Someone invited to a meeting that wants registration */}
-        {!manage && m.registrationRequired && !cancelled && (
-          <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-3.5 space-y-2">
-            <p className="text-xs font-bold text-amber-200">This meeting needs registration</p>
-            {m.myRegistration ? (
-              <p className="text-xs text-zinc-300">Your registration: <b className="text-white">{m.myRegistration.status === 'approved' ? 'approved' : m.myRegistration.status === 'pending' ? 'waiting for the host' : 'declined'}</b>.</p>
-            ) : (
-              <>
-                <input value={regNote} onChange={(e) => setRegNote(e.target.value)} maxLength={300} placeholder="Why do you want to join? (optional)" className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-amber-400" />
-                <button onClick={doRegister} disabled={busy === 'register'} className="w-full py-2.5 rounded-xl bg-amber-500 text-black text-xs font-extrabold disabled:opacity-50 cursor-pointer">{busy === 'register' ? 'Registering…' : 'Register'}</button>
-              </>
-            )}
-          </div>
+      <div className="igm-side-card">
+        <p className="igm-gl" style={{ marginTop: 14 }}>Rules of this meeting</p>
+        <div className="igm-chips">{rules.map((t) => <span key={t} className="igm-tag">{t}</span>)}</div>
+        {live && (
+          <button type="button" onClick={async () => { await setLiveLoungeRoomLocked(m.liveRoomId as string, true); setNote('The running meeting is locked. Nobody new can join. You can unlock it inside the meeting.'); }} className="igp-btn igp-btn--ghost" style={{ marginBottom: 12 }}><Lock />Lock the running meeting</button>
         )}
+      </div>
 
-        {note && <p className="text-xs text-zinc-300 bg-zinc-900 border border-zinc-800 rounded-xl p-3">{note}</p>}
-
-        {/* Host: invitations, guests, registrations, controls */}
-        {manage && !cancelled && (
-          <div className="space-y-3">
-            <div className="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-4 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-bold text-white flex items-center gap-2"><Users className="w-4 h-4 text-purple-300" /> People ({(m.invitees || []).length})</p>
-                <div className="flex items-center gap-1.5">
-                  <button onClick={() => doInvite([], true)} disabled={busy === 'invite' || !(m.invitees || []).length} className="px-2.5 py-1.5 rounded-lg bg-zinc-800 text-[11px] font-bold text-white disabled:opacity-40 cursor-pointer flex items-center gap-1"><Send className="w-3 h-3" /> Send invitations again</button>
-                  <button onClick={() => setShowInvite((v) => !v)} className="px-2.5 py-1.5 rounded-lg bg-purple-500/20 text-[11px] font-bold text-purple-200 cursor-pointer flex items-center gap-1"><Plus className="w-3 h-3" /> Invite</button>
-                </div>
-              </div>
-              {showInvite && (
-                <div className="space-y-2">
-                  <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input value={inviteQuery} onChange={(e) => setInviteQuery(e.target.value)} placeholder="Search people by username" className="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-9 pr-3 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-purple-400" />
-                  </div>
-                  {inviteQuery.trim() && (
-                    <div className="max-h-40 overflow-y-auto rounded-xl border border-zinc-800 divide-y divide-zinc-800/70">
-                      {candidates.length === 0 ? <p className="text-[11px] text-zinc-500 p-3 text-center">No one found.</p> : candidates.map((u) => (
-                        <button key={u.id} onClick={() => doInvite([u.id])} className="w-full flex items-center gap-2.5 p-2 text-left hover:bg-zinc-900 cursor-pointer">
-                          <img src={u.avatar || '/noob-logo-circle.png'} alt="" loading="lazy" className="w-7 h-7 rounded-full object-cover bg-zinc-800" />
-                          <span className="text-xs font-semibold text-white truncate flex-1">@{u.username}</span>
-                          <Send className="w-3.5 h-3.5 text-purple-300" />
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-              {(m.invitees || []).length === 0 ? (
-                <p className="text-[11px] text-zinc-500">No one is invited yet. Share the invitation message or add people above.</p>
-              ) : (
-                <div className="space-y-1.5">
-                  {(m.invitees || []).map((i) => (
-                    <div key={i.userId} className="flex items-center gap-2.5">
-                      <img src={i.avatar || '/noob-logo-circle.png'} alt="" loading="lazy" className="w-8 h-8 rounded-full object-cover bg-zinc-800" />
-                      <span className="text-xs font-semibold text-white truncate flex-1">@{i.username}</span>
-                      {i.registration && <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300">{i.registration}</span>}
-                      <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full ${i.joined ? 'bg-emerald-500/20 text-emerald-300' : 'bg-zinc-800 text-zinc-500'}`}>{i.joined ? 'Joined' : 'Invited'}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {m.registrationRequired && (
-              <div className="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-4 space-y-2.5">
-                <p className="text-sm font-bold text-white">Registrations ({(m.registrations || []).length})</p>
-                {(m.registrations || []).length === 0 && <p className="text-[11px] text-zinc-500">No one has registered yet.</p>}
-                {(m.registrations || []).map((r) => (
-                  <div key={r.userId} className="flex items-start gap-2.5">
-                    <img src={r.avatar || '/noob-logo-circle.png'} alt="" loading="lazy" className="w-8 h-8 rounded-full object-cover bg-zinc-800" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-white">@{r.username} <span className="text-[9px] font-bold uppercase text-zinc-500 ml-1">{r.status}</span></p>
-                      {r.note && <p className="text-[11px] text-zinc-400 break-words">{r.note}</p>}
-                    </div>
-                    {r.status === 'pending' && (
-                      <div className="flex gap-1 shrink-0">
-                        <button onClick={() => doReview(r.userId, true)} disabled={busy === 'review'} aria-label="Approve" className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 cursor-pointer"><Check className="w-3.5 h-3.5" /></button>
-                        <button onClick={() => doReview(r.userId, false)} disabled={busy === 'review'} aria-label="Decline" className="p-1.5 rounded-lg bg-rose-500/20 text-rose-300 cursor-pointer"><X className="w-3.5 h-3.5" /></button>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {(m.breakoutEnabled && m.breakoutRooms.length > 0) && (
-              <div className="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-4 space-y-2">
-                <p className="text-sm font-bold text-white">Breakout rooms (planned)</p>
-                {m.breakoutRooms.map((b, i) => (
-                  <p key={i} className="text-[11px] text-zinc-300"><b className="text-white">{b.name}</b>: {b.members.length ? b.members.map((id) => '@' + ((m.invitees || []).find((x) => x.userId === id)?.username || '…')).join(', ') : 'no one yet'}</p>
-                ))}
-              </div>
-            )}
-            {m.interpretation.length > 0 && (
-              <div className="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-4 space-y-1.5">
-                <p className="text-sm font-bold text-white">Interpretation (planned)</p>
-                {m.interpretation.map((it, i) => (
-                  <p key={i} className="text-[11px] text-zinc-300"><b className="text-white">{it.language}</b>{it.interpreterId ? ` — @${(m.invitees || []).find((x) => x.userId === it.interpreterId)?.username || '…'}` : ''}</p>
-                ))}
-              </div>
-            )}
-
-            <div className="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-4 space-y-2.5">
-              <p className="text-sm font-bold text-white flex items-center gap-2"><Lock className="w-4 h-4 text-purple-300" /> Rules of this meeting</p>
-              <div className="flex flex-wrap gap-1.5 text-[10px] font-semibold">
-                {[
-                  m.restrictUsers ? 'Only invited people' : '', m.restrictDomains ? `E-mails: ${(m.allowedDomains || []).join(', ')}` : '', m.joinBeforeHost ? 'Can join before the host' : '',
-                  m.autoLock ? 'Locks when everyone invited has joined' : '', m.chatEnabled ? 'Chat on' : 'Chat off', m.hostOnlyScreenShare ? 'Only the host shares the screen' : ''
-                ].filter(Boolean).map((t) => <span key={t} className="px-2 py-1 rounded-full bg-zinc-800 text-zinc-300">{t}</span>)}
-              </div>
-              {live && (
-                <button onClick={async () => { await setLiveLoungeRoomLocked(m.liveRoomId as string, true); setNote('The running meeting is locked. Nobody new can join. You can unlock it inside the meeting.'); }} className="px-3 py-1.5 rounded-lg bg-zinc-800 text-[11px] font-bold text-white cursor-pointer flex items-center gap-1.5"><Lock className="w-3 h-3" /> Lock the running meeting</button>
-              )}
-            </div>
-
-            <div className="rounded-2xl border border-rose-500/30 bg-rose-500/5 p-4 space-y-2.5">
-              {!cancelOpen ? (
-                <button onClick={() => setCancelOpen(true)} className="text-xs font-bold text-rose-300 flex items-center gap-1.5 cursor-pointer"><Trash2 className="w-3.5 h-3.5" /> Cancel or delete this meeting</button>
-              ) : (
-                <div className="space-y-2">
-                  <p className="text-xs text-zinc-300">People you invited are told. This cannot be undone.</p>
-                  {m.recurrence !== 'none' && <button onClick={() => doCancel(true)} disabled={busy === 'cancel'} className="w-full py-2 rounded-xl bg-zinc-800 text-xs font-bold text-white cursor-pointer disabled:opacity-50">Cancel only the one on {formatInZone(next, m.timezone, false)}</button>}
-                  <button onClick={() => doCancel(false)} disabled={busy === 'cancel'} className="w-full py-2 rounded-xl bg-rose-500 text-xs font-extrabold text-white cursor-pointer disabled:opacity-50">{m.recurrence !== 'none' ? 'Cancel the whole series' : 'Cancel the meeting'}</button>
-                  <button onClick={() => setCancelOpen(false)} className="w-full py-2 text-xs text-zinc-400 cursor-pointer">Keep it</button>
-                </div>
-              )}
-            </div>
+      <div className="igm-danger">
+        {!cancelOpen ? (
+          <button type="button" onClick={() => setCancelOpen(true)} className="igm-del"><Trash2 /> Cancel or delete this meeting</button>
+        ) : (
+          <div>
+            <p className="igp-note" style={{ margin: '0 0 4px', color: 'var(--igp-sub)' }}>People you invited are told. This cannot be undone.</p>
+            {m.recurrence !== 'none' && <button type="button" onClick={() => doCancel(true)} disabled={busy === 'cancel'} className="igp-btn igp-btn--ghost igp-btn--block">Cancel only the one on {formatInZone(next, m.timezone, false)}</button>}
+            <button type="button" onClick={() => doCancel(false)} disabled={busy === 'cancel'} className="igp-btn igp-btn--red igp-btn--block">{m.recurrence !== 'none' ? 'Cancel the whole series' : 'Cancel the meeting'}</button>
+            <button type="button" onClick={() => setCancelOpen(false)} className="igp-btn igp-btn--ghost igp-btn--block">Keep it</button>
           </div>
         )}
       </div>
+    </div>
+  ) : null;
+
+  return (
+    <div className="igp igm" data-testid="meeting-details">
+      <div className="igp-top">
+        <button type="button" onClick={onBack} aria-label="Back" className="igp-ib"><ArrowLeft /></button>
+        <h1>Meeting<small>{m.isHost ? 'You host' : `Hosted by @${m.hostUsername}`}</small></h1>
+        {manage && !cancelled && <button type="button" onClick={() => onEdit(m)} className="igp-ib" aria-label="Edit meeting" title="Edit meeting"><Pencil /></button>}
+      </div>
+
+      <div className="igp-body"><div className="igp-wrap"><div className="igp-cols">
+        <main>
+          {justCreated && !cancelled && <div className="igm-banner is-ok"><Check /><span>Your meeting is ready. Copy the invitation, add it to your calendar, or send it to the people you invited.</span></div>}
+          {cancelled && <div className="igm-banner is-bad"><X /><span>This meeting was cancelled.</span></div>}
+
+          {/* a profile-like header: the date, then three counts */}
+          <div className="igm-dh">
+            <span className={`igm-date${live ? ' is-live' : ''}`}><small>{live ? 'Live' : tileMon}</small><b>{tileDay}</b></span>
+            <div className="igm-counts">
+              <span><b>{formatDuration(m.durationMinutes)}</b><small>Length</small></span>
+              <span><b>{invitees.length}</b><small>Invited</small></span>
+              <span><b>{joinedCount}</b><small>Joined</small></span>
+            </div>
+          </div>
+          <div className="igm-dtitle">
+            <h2>{m.title}{live && <span className="igm-live">LIVE</span>}</h2>
+            {m.description && <p>{m.description}</p>}
+            {m.recurrence !== 'none' && <span className="igm-rec"><Repeat /> {recurrenceText(m)}</span>}
+          </div>
+
+          {!cancelled && (
+            <div className="igm-btns">
+              {m.isHost ? (
+                <button type="button" onClick={() => onStart(m)} className="igp-btn"><Play className="fill-current" />{live ? 'Rejoin' : 'Start meeting'}</button>
+              ) : (
+                <button type="button" onClick={() => onJoin(m)} className="igp-btn"><Users />Join</button>
+              )}
+              <button type="button" onClick={() => copy('invite', invite)} className="igp-btn igp-btn--ghost"><Copy />Copy invitation</button>
+              <button type="button" onClick={() => setCalOpen((v) => !v)} className="igp-btn igp-btn--ghost is-icon" aria-label="Add to calendar" title="Add to calendar" aria-expanded={calOpen}><Calendar /></button>
+            </div>
+          )}
+
+          {calOpen && !cancelled && (
+            <div className="igm-cal">
+              <a href={googleCalendarUrl(calendarM)} target="_blank" data-no-inapp rel="noreferrer">Google</a>
+              <a href={outlookCalendarUrl(calendarM)} target="_blank" data-no-inapp rel="noreferrer">Outlook</a>
+              <button type="button" onClick={downloadIcs}><Download /> .ics file</button>
+              <p className="igp-note">The .ics file works with Apple Calendar and most calendar apps.</p>
+            </div>
+          )}
+          {copied && <div className="igm-banner is-ok" style={{ marginTop: 0, marginBottom: 12 }}><Check /><span>{copiedLabel} copied.</span></div>}
+
+          <ul className="igm-info">
+            <li><Calendar /><span><small>When</small><b>{formatInZone(next, m.timezone)}</b>{m.timezone !== myZone && <small>Your time: {formatInZone(next, myZone)}</small>}</span></li>
+            <li><Users /><span><small>Host</small><b>@{m.hostUsername}</b></span></li>
+            <li><Hash /><span><small>Meeting ID{m.usesPersonalId ? ' · Personal ID' : ''}</small><b className="igm-mono">{formatMeetingId(m.meetingCode)}</b></span><button type="button" onClick={() => copy('id', formatMeetingId(m.meetingCode))} aria-label="Copy Meeting ID" className="igm-mini"><Copy /></button></li>
+            {m.hasPasscode && (
+              <li><KeyRound /><span><small>Passcode</small><b className="igm-mono">{m.passcode ? (showPass ? m.passcode : '••••••') : 'Set by the host'}</b></span>
+                {m.passcode && (
+                  <div>
+                    <button type="button" onClick={() => setShowPass((v) => !v)} aria-label={showPass ? 'Hide passcode' : 'Show passcode'} className="igm-mini">{showPass ? <EyeOff /> : <Eye />}</button>
+                    <button type="button" onClick={() => copy('pass', m.passcode || '')} aria-label="Copy passcode" className="igm-mini"><Copy /></button>
+                  </div>
+                )}
+              </li>
+            )}
+            <li><Link2 /><span><small>Join link</small><b style={{ color: 'var(--igp-blue)' }}>Copy the link</b></span><button type="button" onClick={() => copy('link', url)} aria-label="Copy join link" className="igm-mini"><Copy /></button></li>
+            <li><DoorOpen /><span><small>Waiting room</small><b>{m.waitingRoom ? 'On' : 'Off'}</b></span></li>
+            {m.registrationRequired && <li><ClipboardCheck /><span><small>Registration</small><b>{m.registrationApproval === 'manual' ? 'Host approves each person' : 'Automatic'}</b></span></li>}
+            {m.reminderMinutes > 0 && <li><Bell /><span><small>Reminder</small><b>{m.reminderMinutes} min before</b></span></li>}
+          </ul>
+
+          <div className="igm-invite-msg">
+            <p>Invitation message</p>
+            <pre>{invite}</pre>
+          </div>
+
+          {!manage && m.registrationRequired && !cancelled && (
+            <div className="igm-reg">
+              <b>This meeting needs registration</b>
+              {m.myRegistration ? (
+                <p className="igp-note" style={{ margin: 0, color: 'var(--igp-sub)' }}>Your registration: <b style={{ display: 'inline', color: 'var(--igp-text)' }}>{m.myRegistration.status === 'approved' ? 'approved' : m.myRegistration.status === 'pending' ? 'waiting for the host' : 'declined'}</b>.</p>
+              ) : (
+                <>
+                  <input value={regNote} onChange={(e) => setRegNote(e.target.value)} maxLength={300} placeholder="Why do you want to join? (optional)" className="igp-input" />
+                  <button type="button" onClick={doRegister} disabled={busy === 'register'} className="igp-btn igp-btn--block">{busy === 'register' ? 'Registering…' : 'Register'}</button>
+                </>
+              )}
+            </div>
+          )}
+
+          {note && <div className="igm-banner is-info"><Bell /><span>{note}</span></div>}
+
+          {hostBlock && <div className="igp-phone-only" style={{ padding: '6px 16px 0' }}>{hostBlock}</div>}
+        </main>
+        <aside className="igp-side">{hostBlock}</aside>
+      </div></div></div>
     </div>
   );
 };

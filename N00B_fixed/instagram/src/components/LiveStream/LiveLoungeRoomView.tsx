@@ -2,8 +2,9 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   X, Mic, MicOff, Video as VideoIcon, VideoOff, MonitorUp, PenTool, MessageCircle, Users,
   Send, Copy, Check, UserCheck, UserX, LogOut, Radio, Eraser, Hand, Wand2, CheckCircle2, AlertCircle, Clock,
-  MoreVertical, Share2, SwitchCamera, Lock, Unlock
+  MoreVertical, Share2, SwitchCamera, Lock, Unlock, KeyRound
 } from 'lucide-react';
+import '../Common/igPages.css';
 import AgoraRTC, {
   IAgoraRTCClient, ICameraVideoTrack, IMicrophoneAudioTrack, ILocalVideoTrack,
   IAgoraRTCRemoteUser, IRemoteVideoTrack, IRemoteAudioTrack
@@ -853,111 +854,128 @@ export const LiveLoungeRoomView: React.FC<LiveLoungeRoomViewProps> = ({ currentU
 
   // ---------------------------------------------------------------- lobby / waiting / connecting / ended
 
+  const igTop = (title: string, onBack: () => void) => (
+    <div className="igp-top">
+      <button type="button" onClick={onBack} aria-label="Close" className="igp-ib"><X /></button>
+      <h1>{title}</h1>
+    </div>
+  );
+  const igRing = (icon: React.ReactNode, pulse = false) => (
+    <span className={`igp-ring${pulse ? ' igm-pulse' : ''}`}><span className="igp-ring-in">{icon}</span></span>
+  );
+
   if (phase === 'lobby' && isIosStandalonePwa()) {
     return (
-      <div className="fixed inset-0 z-50 bg-zinc-950 flex flex-col items-center justify-center px-6 gap-4 text-center">
-        <button onClick={handleClose} className="absolute top-4 right-4 text-white/80"><X className="w-6 h-6" /></button>
-        <VideoIcon className="w-10 h-10 text-white/40" />
-        <h2 className="text-white text-base font-semibold">Open NOOB in Safari for Live Lounge</h2>
-        <p className="text-white/60 text-sm max-w-sm">
-          iPhone blocks camera/microphone access for apps opened from the home screen icon. Open Safari, go to
-          <span className="text-white font-semibold"> {siteOrigin()}</span>, and try again from there.
-        </p>
+      <div className="igp" data-testid="lounge-room-ios">
+        {igTop('Live Lounge', handleClose)}
+        <div className="igm-center"><div className="igm-card">
+          {igRing(<VideoIcon />)}
+          <h2>Open NOOB in Safari</h2>
+          <p>iPhone blocks camera and microphone access for apps opened from the home screen icon. Open Safari, go to <b style={{ color: 'var(--igp-text)' }}>{siteOrigin()}</b>, and try again from there.</p>
+        </div></div>
       </div>
     );
   }
 
   if (phase === 'lobby' && loungeLock.locked && !currentUser.isAdmin) {
     return (
-      <div className="fixed inset-0 z-50 bg-zinc-950 flex flex-col items-center justify-center px-6 gap-4 text-center">
-        <button onClick={handleClose} className="absolute top-4 right-4 text-white/80"><X className="w-6 h-6" /></button>
-        <Radio className="w-10 h-10 text-white/40" />
-        <h2 className="text-white text-base font-semibold">NOOB Live Room is locked</h2>
-        <p className="text-white/60 text-sm max-w-sm">{loungeLock.message}</p>
+      <div className="igp" data-testid="lounge-room-locked">
+        {igTop('Live Lounge', handleClose)}
+        <div className="igm-center"><div className="igm-card">
+          {igRing(<Lock />)}
+          <h2>Live Lounge is locked</h2>
+          <p>{loungeLock.message}</p>
+          <button type="button" onClick={handleClose} className="igp-btn igp-btn--block">OK</button>
+        </div></div>
       </div>
     );
   }
 
   if (phase === 'lobby' && startMeetingId && mode === 'host' && !error) {
-    return (
-      <div className="fixed inset-0 z-50 bg-zinc-950 flex flex-col items-center justify-center gap-3">
-        <div className="w-8 h-8 rounded-full border-2 border-white/20 border-t-purple-400 animate-spin" />
-        <p className="text-white/70 text-sm">Starting your meeting…</p>
-      </div>
-    );
+    return <div className="igp"><div className="igp-spin"><i />Starting your meeting…</div></div>;
   }
 
   if (phase === 'lobby') {
+    const joining = mode === 'join';
     return (
-      <div className="fixed inset-0 z-50 bg-zinc-950 flex flex-col items-center justify-center px-6 gap-5">
-        <button onClick={handleClose} className="absolute top-4 right-4 text-white/80"><X className="w-6 h-6" /></button>
-        {loungeLock.locked && currentUser.isAdmin && (
-          <p className="text-amber-400 text-[11px] text-center max-w-sm">Locked for everyone else right now — you can still host/join as admin.</p>
-        )}
-        <Radio className="w-10 h-10 text-purple-400" />
-        <h2 className="text-white text-lg font-semibold">{startMeetingId ? 'Could not start the meeting' : mode === 'host' ? 'Start a Live Lounge room' : 'Join a Live Lounge room'}</h2>
-        {mode === 'host' && startMeetingId ? null : mode === 'host' ? (
-          <input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            maxLength={80}
-            placeholder="Room title (optional)"
-            className="w-full max-w-sm bg-white/10 text-white placeholder-white/40 rounded-full px-4 py-3 text-sm outline-none"
-          />
-        ) : (
-          <input
-            value={codeInput}
-            onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
-            onKeyDown={(e) => { if (e.key === 'Enter' && codeInput.trim() && !busy) handleJoinByCode(); }}
-            placeholder="Room code or Meeting ID"
-            autoFocus
-            className="w-full max-w-sm bg-white/10 text-white placeholder-white/40 rounded-full px-4 py-3 text-sm text-center tracking-widest font-bold outline-none"
-          />
-        )}
-        {mode === 'join' && (
-          <input
-            value={passcodeInput}
-            onChange={(e) => setPasscodeInput(e.target.value.trim())}
-            onKeyDown={(e) => { if (e.key === 'Enter' && codeInput.trim() && !busy) handleJoinByCode(); }}
-            placeholder="Passcode (if the host set one)"
-            maxLength={10}
-            className="w-full max-w-sm bg-white/10 text-white placeholder-white/40 rounded-full px-4 py-3 text-sm text-center tracking-widest outline-none"
-          />
-        )}
-        {error && <p className="text-red-400 text-xs text-center max-w-sm">{error}</p>}
-        {needRegister && (
-          <button onClick={handleRegisterForMeeting} disabled={busy} className="w-full max-w-sm bg-amber-500 text-black font-semibold rounded-full py-3 disabled:opacity-40">Register for this meeting</button>
-        )}
-        <button
-          onClick={() => (mode === 'host' ? handleStartRoom() : handleJoinByCode())}
-          disabled={busy || (mode === 'join' && !codeInput.trim())}
-          className="w-full max-w-sm bg-purple-500 text-white font-semibold rounded-full py-3 disabled:opacity-40 active:scale-95 transition"
-        >
-          {busy ? 'Please wait…' : mode === 'host' ? 'Start Room' : 'Join Room'}
-        </button>
+      <div className="igp" data-testid="lounge-room-lobby">
+        {igTop(joining ? 'Join a meeting' : 'Start a room', handleClose)}
+        <div className="igm-center"><div className="igm-card">
+          {loungeLock.locked && currentUser.isAdmin && <p className="igm-warn">Locked for everyone else right now — you can still host or join as admin.</p>}
+          {igRing(joining ? <KeyRound /> : <Radio />)}
+          <h2>{startMeetingId ? 'Could not start the meeting' : joining ? 'Join with a code' : 'Start a Live Lounge room'}</h2>
+          <p>{startMeetingId ? 'Something went wrong. Try again in a moment.' : joining ? 'Type the room code or Meeting ID the host shared with you.' : 'Give your room a title, then go live. You can invite people once it starts.'}</p>
+          {mode === 'host' && startMeetingId ? null : mode === 'host' ? (
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              maxLength={80}
+              placeholder="Room title (optional)"
+              className="igp-input"
+              aria-label="Room title"
+            />
+          ) : (
+            <input
+              value={codeInput}
+              onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
+              onKeyDown={(e) => { if (e.key === 'Enter' && codeInput.trim() && !busy) handleJoinByCode(); }}
+              placeholder="Room code or Meeting ID"
+              autoFocus
+              className="igp-input igm-code"
+              aria-label="Room code or Meeting ID"
+            />
+          )}
+          {joining && (
+            <input
+              value={passcodeInput}
+              onChange={(e) => setPasscodeInput(e.target.value.trim())}
+              onKeyDown={(e) => { if (e.key === 'Enter' && codeInput.trim() && !busy) handleJoinByCode(); }}
+              placeholder="Passcode (if the host set one)"
+              maxLength={10}
+              className="igp-input"
+              aria-label="Passcode"
+            />
+          )}
+          {error && <p className="igp-err"><AlertCircle />{error}</p>}
+          {needRegister && (
+            <button type="button" onClick={handleRegisterForMeeting} disabled={busy} className="igp-btn igp-btn--ghost igp-btn--block" style={{ marginBottom: 8 }}>Register for this meeting</button>
+          )}
+          <button
+            type="button"
+            onClick={() => (mode === 'host' ? handleStartRoom() : handleJoinByCode())}
+            disabled={busy || (joining && !codeInput.trim())}
+            className="igp-btn igp-btn--block"
+          >
+            {busy ? 'Please wait…' : mode === 'host' ? 'Start room' : 'Join'}
+          </button>
+          {joining && (
+            <>
+              <div className="igm-or">OR</div>
+              <p className="igm-tip">Got an invitation link? Just open it — the code and passcode are filled in for you.</p>
+            </>
+          )}
+        </div></div>
       </div>
     );
   }
 
   if (phase === 'waiting-room') {
     return (
-      <div className="fixed inset-0 z-50 bg-zinc-950 flex flex-col items-center justify-center gap-3 px-6 text-center">
-        <button onClick={handleEndOrLeave} className="absolute top-4 right-4 text-white/80"><X className="w-6 h-6" /></button>
-        <div className="w-8 h-8 rounded-full border-2 border-white/20 border-t-purple-400 animate-spin" />
-        <p className="text-white text-sm font-semibold">{settings?.waitingRoomTitle || title || 'Live Lounge room'}</p>
-        <p className="text-white/60 text-xs max-w-xs">{settings?.waitingRoomMessage || 'Waiting for the host to let you in…'}</p>
-        {settings?.description && <p className="text-white/40 text-[11px] max-w-xs whitespace-pre-line">{settings.description}</p>}
+      <div className="igp" data-testid="lounge-room-waiting">
+        {igTop('Waiting room', handleEndOrLeave)}
+        <div className="igm-center"><div className="igm-card">
+          {igRing(<Clock />, true)}
+          <h2>{settings?.waitingRoomTitle || title || 'Live Lounge room'}</h2>
+          <p>{settings?.waitingRoomMessage || 'Waiting for the host to let you in…'}</p>
+          {settings?.description && <p style={{ whiteSpace: 'pre-line', fontSize: 13 }}>{settings.description}</p>}
+          <button type="button" onClick={handleEndOrLeave} className="igp-btn igp-btn--ghost igp-btn--block">Leave</button>
+        </div></div>
       </div>
     );
   }
 
   if (phase === 'connecting') {
-    return (
-      <div className="fixed inset-0 z-50 bg-zinc-950 flex flex-col items-center justify-center gap-3">
-        <div className="w-8 h-8 rounded-full border-2 border-white/20 border-t-purple-400 animate-spin" />
-        <p className="text-white/70 text-sm">Connecting…</p>
-      </div>
-    );
+    return <div className="igp"><div className="igp-spin"><i />Connecting…</div></div>;
   }
 
   if (phase === 'ended') {
@@ -977,22 +995,16 @@ export const LiveLoungeRoomView: React.FC<LiveLoungeRoomViewProps> = ({ currentU
       error: { title: 'Could not join', body: error || 'Something went wrong connecting to this room.', tone: 'warn' as const }
     }[endReason];
     return (
-      <div className="fixed inset-0 z-50 bg-zinc-950 flex flex-col items-center justify-center gap-4 px-6 text-center">
-        <div className={`w-16 h-16 rounded-full flex items-center justify-center border ${
-          copy.tone === 'bad' ? 'bg-red-500/15 border-red-500/40' : copy.tone === 'warn' ? 'bg-amber-500/15 border-amber-500/40' : 'bg-noob/15 border-noob/40'
-        }`}>
-          {copy.tone === 'bad' ? <UserX className="w-8 h-8 text-red-400" /> : copy.tone === 'warn' ? <AlertCircle className="w-8 h-8 text-amber-400" /> : <CheckCircle2 className="w-8 h-8 text-noob" />}
-        </div>
-        <div>
-          <h2 className="text-white text-lg font-bold">{copy.title}</h2>
-          <p className="text-zinc-400 text-xs mt-1 max-w-xs">{copy.body}</p>
-        </div>
-        {durationText && copy.tone === 'good' && (
-          <div className="flex items-center gap-1.5 text-zinc-500 text-xs bg-white/5 rounded-full px-3 py-1.5">
-            <Clock className="w-3.5 h-3.5" /> Call lasted {durationText}
-          </div>
-        )}
-        <button onClick={handleClose} className="mt-2 bg-noob text-black font-bold rounded-full px-8 py-2.5 text-sm">Done</button>
+      <div className="igp" data-testid="lounge-room-ended">
+        <div className="igm-center"><div className="igm-card">
+          <span className={`igm-end-ic is-${copy.tone}`}>
+            {copy.tone === 'bad' ? <UserX /> : copy.tone === 'warn' ? <AlertCircle /> : <CheckCircle2 />}
+          </span>
+          <h2>{copy.title}</h2>
+          <p>{copy.body}</p>
+          {durationText && copy.tone === 'good' && <span className="igp-chip" style={{ marginBottom: 18 }}><Clock style={{ width: 14, height: 14 }} /> Call lasted {durationText}</span>}
+          <button type="button" onClick={handleClose} className="igp-btn igp-btn--block">Done</button>
+        </div></div>
       </div>
     );
   }

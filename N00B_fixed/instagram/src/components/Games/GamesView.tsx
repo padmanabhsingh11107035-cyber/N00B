@@ -351,8 +351,9 @@ export const GamesView: React.FC<GamesViewProps> = ({
 
       {activeTab === 'games' ? (
         <>
-          {searching && <h2 className="gz-h mt-1 mb-3 break-words">{searchQuery.trim() ? `Results for “${searchQuery.trim()}”` : CATEGORIES.find((c) => c.key === selectedCategory)?.label}</h2>}
-          {searching && (
+          {/* every game is on the page: the banner above shows the big ones, this wall lists all of them (Tic Tac Toe, Chess, Ludo, Memory Match ... included); a search narrows it */}
+          <h2 className="gz-h mt-1 mb-3 break-words">{searching ? (searchQuery.trim() ? `Results for “${searchQuery.trim()}”` : CATEGORIES.find((c) => c.key === selectedCategory)?.label) : 'All games'}</h2>
+          {(
           <div className="gz-grid" data-testid="games-mason">
             {mosaic.map((g, i) => (
               <button key={g.id} type="button" onClick={() => setSelectedGameForPlay(g)} className="gz-m group" data-shape={['tall', 'sq', 'sq', 'tall', 'wide-ish', 'sq'][i % 6]} data-testid={`game-tile-${g.id}`}>

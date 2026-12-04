@@ -241,6 +241,10 @@ async function boot() {
     const { CustomerSupportModal } = await import('../src/components/Support/CustomerSupportModal.tsx');
     const { ReportProblemHost } = await import('../src/components/Common/ReportProblemSheet.tsx');
     Page = () => h(React.Fragment, null, h(CustomerSupportModal as any, { currentUser, onClose: () => console.info('[harness] closed') }), h(ReportProblemHost));
+  } else if (page === 'share') {
+    // the Share sheet of a post, over a plain page
+    const { SharePostSheet } = await import('../src/components/Common/SharePostSheet.tsx');
+    Page = () => h(SharePostSheet, { type: 'post', currentUser, itemId: '00000000-0000-0000-0000-000000000001', ownerUsername: 'someone', ownerId: 'x', onClose: () => console.info('[harness] onClose') } as any);
   } else if (page === 'contentreport') {
     const { ContentReportHost, openContentReport } = await import('../src/components/Common/ContentReportSheet.tsx');
     Page = () => { React.useEffect(() => { openContentReport({ type: 'reel', id: '00000000-0000-0000-0000-000000000001' }); }, []); return h(ContentReportHost); };

@@ -11,6 +11,7 @@ import { AvatarMedia } from './AvatarMedia';
 import { useSheetDrag } from '../../utils/sheetDrag';
 import { useKeyboardMetrics } from '../../utils/useVisualViewport';
 import { SheetGrip, CLOSE_X_CLASS } from './SheetGrip';
+import './shareSheet.css';
 import { MAX_FRIENDS_AT_ONCE, appLink, filterFriends, friendsFromChats, shareText, toggleFriend, type Friend, type ShareApp } from '../../utils/shareTargets';
 
 // The Share sheet of a post, reel or video, laid out like Instagram's: a search box, the people you talk to as a grid of faces (tap to pick up to five, then Send), and under them a row of
@@ -43,7 +44,7 @@ const APP_LOOK: Record<ShareApp, { bg: string; icon: React.ReactNode }> = {
   facebook: { bg: 'bg-[#1877F2] text-white', icon: <Facebook className="w-6 h-6" /> },
   telegram: { bg: 'bg-[#229ED9] text-white', icon: <Send className="w-5 h-5 -ml-0.5" /> },
   messages: { bg: 'bg-[#34C759] text-white', icon: <MessageSquare className="w-5 h-5" /> },
-  email: { bg: 'bg-zinc-700 text-white', icon: <Mail className="w-5 h-5" /> }
+  email: { bg: 'ss-chip', icon: <Mail className="w-5 h-5" /> }
 };
 const APP_ORDER: Array<{ id: ShareApp; label: string }> = [
   { id: 'whatsapp', label: 'WhatsApp' }, { id: 'instagram', label: 'Instagram' }, { id: 'x', label: 'X' }, { id: 'facebook', label: 'Facebook' },
@@ -137,33 +138,33 @@ export const SharePostSheet: React.FC<SharePostSheetProps> = ({ type, currentUse
   // On a phone the keyboard (the search box) lifts the sheet: it keeps its own colour all the way down behind the keyboard's glass, so the page never shows through it.
   const sheetStyle = kbm.phone && typing ? { maxHeight: Math.max(220, Math.min(Math.round(kbm.page * 0.82), kbm.visible - 12)) + kbm.keyboard, paddingBottom: kbm.keyboard || undefined } : undefined;
   const sheet = (
-    <div className="fixed inset-0 z-[95] flex items-end sm:items-center justify-center" data-testid="share-sheet">
-      <div ref={drag.backdropRef} className="absolute inset-0 bg-black/70 animate-in fade-in duration-150" onClick={onClose} aria-hidden="true" />
+    <div className="ss-layer fixed inset-0 z-[95] flex items-end justify-center" data-testid="share-sheet">
+      <div ref={drag.backdropRef} className="ss-back absolute inset-0 bg-black/60 animate-in fade-in duration-150" onClick={onClose} aria-hidden="true" />
       <div
         ref={drag.sheetRef}
         style={sheetStyle}
-        className="relative w-full sm:max-w-md h-[min(78dvh,640px)] sm:h-auto max-h-[82dvh] bg-zinc-900 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-in slide-in-from-bottom sm:zoom-in-95 duration-200"
+        className="ss-sheet relative w-full overflow-hidden flex flex-col animate-in slide-in-from-bottom duration-200"
         role="dialog"
         aria-label={`Share ${TYPE_LABEL[type]}`}
       >
-        <SheetGrip drag={drag} className="pb-1" />
+        <SheetGrip drag={drag} alwaysBar className="pb-1" />
 
         <div className="px-3 pb-2 flex items-center gap-2 shrink-0">
-          <label className="flex-1 flex items-center gap-2 rounded-full bg-zinc-800 px-3.5 py-2.5">
-            <Search className="w-4 h-4 text-zinc-400 shrink-0" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} placeholder="Search" aria-label="Search people" className="flex-1 min-w-0 bg-transparent text-sm text-white placeholder:text-zinc-400 outline-none" data-testid="share-search" />
+          <label className="ss-search flex-1 flex items-center gap-2 rounded-xl px-3.5 py-2.5">
+            <Search className="ss-mute w-4 h-4 shrink-0" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} placeholder="Search" aria-label="Search people" className="ss-input flex-1 min-w-0 bg-transparent text-sm outline-none" data-testid="share-search" />
           </label>
-          <button onClick={onClose} aria-label="Close" className={`${CLOSE_X_CLASS} p-2.5 rounded-full bg-zinc-800 text-zinc-300 hover:text-white cursor-pointer shrink-0`}><X className="w-4 h-4" /></button>
+          <button onClick={onClose} aria-label="Close" className={`${CLOSE_X_CLASS} ss-x p-2.5 rounded-full cursor-pointer shrink-0`}><X className="w-4 h-4" /></button>
         </div>
 
         <div className="flex-1 min-h-[9rem] overflow-y-auto px-2 pb-2" data-testid="share-friends">
           {sentTo ? (
             <div className="py-10 text-center space-y-2">
               <CheckCircle2 className="w-10 h-10 text-noob mx-auto" />
-              <p className="text-sm font-bold text-white" data-testid="share-sent">Sent{sentTo.length === 1 ? ` to ${sentTo[0]}` : ` to ${sentTo.length} people`}</p>
+              <p className="ss-name text-sm font-bold" data-testid="share-sent">Sent{sentTo.length === 1 ? ` to ${sentTo[0]}` : ` to ${sentTo.length} people`}</p>
             </div>
           ) : loading ? (
-            <div className="grid grid-cols-4 gap-y-4 pt-3" aria-hidden="true">
+            <div className="ss-grid grid grid-cols-4 gap-y-4 pt-3" aria-hidden="true">
               {Array.from({ length: 8 }).map((_, i) => (
                 <div key={i} className="flex flex-col items-center gap-1.5"><span className="w-14 h-14 rounded-full bg-zinc-800 animate-pulse" /><span className="w-12 h-2.5 rounded bg-zinc-800 animate-pulse" /></div>
               ))}
@@ -171,17 +172,17 @@ export const SharePostSheet: React.FC<SharePostSheetProps> = ({ type, currentUse
           ) : shown.length === 0 ? (
             <p className="py-10 text-center text-xs text-zinc-500 px-6">{friends.length === 0 ? 'You have no chats yet. Message someone first, or share with one of the apps below.' : 'Nobody matches that name.'}</p>
           ) : (
-            <div className="grid grid-cols-4 gap-y-3 pt-2">
+            <div className="ss-grid grid grid-cols-4 gap-y-3 pt-2">
               {shown.map((f) => {
                 const on = picked.has(f.chatId);
                 const full = !on && picked.size >= MAX_FRIENDS_AT_ONCE;
                 return (
                   <button key={f.chatId} onClick={() => setPicked((p) => toggleFriend(p, f.chatId))} disabled={full} aria-pressed={on} className="flex flex-col items-center gap-1 px-1 py-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" data-testid="share-friend">
                     <span className="relative">
-                      <AvatarMedia src={f.user.avatar} alt={f.user.username} className={`w-14 h-14 rounded-full object-cover ${on ? 'ring-2 ring-noob ring-offset-2 ring-offset-zinc-900' : ''}`} />
-                      {on && <span className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-noob text-black flex items-center justify-center border-2 border-zinc-900"><Check className="w-3 h-3" /></span>}
+                      <AvatarMedia src={f.user.avatar} alt={f.user.username} className={`w-14 h-14 rounded-full object-cover ${on ? 'ring-2 ring-noob ring-offset-2 ring-offset-[var(--ss-bg)]' : ''}`} />
+                      {on && <span className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-noob text-black flex items-center justify-center border-2 border-[var(--ss-bg)]"><Check className="w-3 h-3" /></span>}
                     </span>
-                    <span className="text-[11px] text-zinc-200 max-w-full truncate leading-tight" translate="no">{f.user.displayName || f.user.username}</span>
+                    <span className="ss-name text-[11px] max-w-full truncate leading-tight" translate="no">{f.user.displayName || f.user.username}</span>
                   </button>
                 );
               })}
@@ -191,7 +192,7 @@ export const SharePostSheet: React.FC<SharePostSheetProps> = ({ type, currentUse
 
         {note && <p className="px-4 pb-1 text-[11px] text-amber-300 shrink-0" role="status">{note}</p>}
 
-        <div className="border-t border-zinc-800 shrink-0 pb-[env(safe-area-inset-bottom)]">
+        <div className="ss-foot border-t shrink-0 pb-[env(safe-area-inset-bottom)]">
           {picked.size > 0 && !sentTo ? (
             <div className="p-3">
               <button onClick={send} disabled={sending} className="w-full py-3 rounded-2xl bg-noob text-black text-sm font-black flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60" data-testid="share-send">
@@ -201,16 +202,16 @@ export const SharePostSheet: React.FC<SharePostSheetProps> = ({ type, currentUse
             </div>
           ) : (
             <div className="flex flex-nowrap items-start gap-3.5 overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x no-scrollbar px-4 pt-3 pb-6 [-webkit-overflow-scrolling:touch]" style={{ touchAction: 'pan-x' }} data-testid="share-apps">
-              {canRepost && <ShareIcon label={reposted ? 'Reposted' : 'Repost'} look={reposted ? 'bg-noob text-black' : 'bg-zinc-700 text-white'} onClick={() => void repost()} testId="share-repost"><Repeat2 className="w-5 h-5" /></ShareIcon>}
+              {canRepost && <ShareIcon label={reposted ? 'Reposted' : 'Repost'} look={reposted ? 'bg-noob text-black' : 'ss-chip'} onClick={() => void repost()} testId="share-repost"><Repeat2 className="w-5 h-5" /></ShareIcon>}
               {APP_ORDER.slice(0, 1).map((a) => (
                 <ShareIcon key={a.id} label={a.label} look={APP_LOOK[a.id].bg} onClick={() => void openApp(a.id)} testId={`share-app-${a.id}`}>{APP_LOOK[a.id].icon}</ShareIcon>
               ))}
-              <ShareIcon label={copied ? 'Copied!' : 'Copy link'} look="bg-zinc-700 text-white" onClick={() => void copy()} testId="share-copy">{copied ? <Check className="w-5 h-5" /> : <Link2 className="w-5 h-5" />}</ShareIcon>
-              <ShareIcon label={calcSent ? 'Sent!' : 'Calculator'} look="bg-zinc-700 text-white" onClick={() => { sendToCalculator({ type, itemId }); setCalcSent(true); setNote(`${TYPE_LABEL[type]} sent to Calculator`); window.setTimeout(() => setCalcSent(false), 2500); }} testId="share-calculator">{calcSent ? <Check className="w-5 h-5" /> : <CalcIcon className="w-5 h-5" />}</ShareIcon>
+              <ShareIcon label={copied ? 'Copied!' : 'Copy link'} look="ss-chip" onClick={() => void copy()} testId="share-copy">{copied ? <Check className="w-5 h-5" /> : <Link2 className="w-5 h-5" />}</ShareIcon>
+              <ShareIcon label={calcSent ? 'Sent!' : 'Calculator'} look="ss-chip" onClick={() => { sendToCalculator({ type, itemId }); setCalcSent(true); setNote(`${TYPE_LABEL[type]} sent to Calculator`); window.setTimeout(() => setCalcSent(false), 2500); }} testId="share-calculator">{calcSent ? <Check className="w-5 h-5" /> : <CalcIcon className="w-5 h-5" />}</ShareIcon>
               {APP_ORDER.slice(1).map((a) => (
                 <ShareIcon key={a.id} label={a.label} look={APP_LOOK[a.id].bg} onClick={() => void openApp(a.id)} testId={`share-app-${a.id}`}>{APP_LOOK[a.id].icon}</ShareIcon>
               ))}
-              <ShareIcon label="More" look="bg-zinc-700 text-white" onClick={() => void nativeShare().then((ok) => { if (!ok) void copy(); })} testId="share-more"><Share className="w-5 h-5" /></ShareIcon>
+              <ShareIcon label="More" look="ss-chip" onClick={() => void nativeShare().then((ok) => { if (!ok) void copy(); })} testId="share-more"><Share className="w-5 h-5" /></ShareIcon>
             </div>
           )}
         </div>
@@ -223,6 +224,6 @@ export const SharePostSheet: React.FC<SharePostSheetProps> = ({ type, currentUse
 const ShareIcon: React.FC<{ label: string; look: string; onClick: () => void; testId: string; children: React.ReactNode }> = ({ label, look, onClick, testId, children }) => (
   <button onClick={onClick} className="flex flex-col items-center gap-1.5 w-[5rem] shrink-0 snap-start cursor-pointer" data-testid={testId}>
     <span className={`w-12 h-12 rounded-full flex items-center justify-center ${look}`}>{children}</span>
-    <span className="w-full text-[10px] text-zinc-300 leading-tight text-center truncate">{label}</span>
+    <span className="ss-name w-full text-[10px] leading-tight text-center truncate">{label}</span>
   </button>
 );

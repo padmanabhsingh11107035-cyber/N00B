@@ -1,0 +1,19 @@
+/* The Share sheet (SharePostSheet): same layout as before (search, people grid, app row), drawn like the Likes sheet:
+   edge to edge on every screen (left, right, bottom), 65 % of the screen high, the two top corners curved. Dark in the dark modes, white in Light. */
+.ss-sheet {
+  --ss-bg: #1c1c1e; --ss-text: #f5f5f5; --ss-muted: #a8a8a8; --ss-line: rgba(255, 255, 255, 0.1); --ss-field: #2b2b2e; --ss-chip: #363638;
+  height: 65vh; height: 65dvh; max-height: 65dvh;
+  background: var(--ss-bg); color: var(--ss-text);
+  border-radius: 28px 28px 0 0; box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.45);
+}
+:root[data-theme="light"] .ss-sheet { --ss-bg: #ffffff; --ss-text: #111111; --ss-muted: #737373; --ss-line: rgba(0, 0, 0, 0.09); --ss-field: #efefef; --ss-chip: #efefef; box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.2); }
+.ss-sheet .ss-search { background: var(--ss-field) !important; }
+.ss-sheet .ss-mute, .ss-sheet .ss-input::placeholder { color: var(--ss-muted) !important; }
+.ss-sheet .ss-input { color: var(--ss-text) !important; }
+.ss-sheet .ss-x { background: var(--ss-field) !important; color: var(--ss-text) !important; }
+.ss-sheet .ss-name { color: var(--ss-text) !important; }
+.ss-sheet .ss-foot { border-color: var(--ss-line) !important; }
+.ss-sheet .ss-chip { background: var(--ss-chip) !important; color: var(--ss-text) !important; }
+/* a wide screen gets more people per row instead of four stretched columns */
+@media (min-width: 640px) { .ss-sheet .ss-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)) !important; padding-left: 12px; padding-right: 12px; } }
+@media (min-width: 900px) { .ss-sheet [data-testid="share-apps"] { justify-content: center; } }

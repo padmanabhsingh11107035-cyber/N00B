@@ -1302,11 +1302,11 @@ export default function App() {
 
   const [ownCard, setOwnCard] = useState(false);
   useEffect(() => { installPictureTapWatcher(); }, []);
-  const handleNavigateToUserProfile = (user: User, isUpdate = false) => {
+  const handleNavigateToUserProfile = (user: User, isUpdate = false, keepCard?: boolean) => {
     // isUpdate: the same profile, with newer details, arriving after it was already opened (nothing else changes: not the page, not the scroll)
     if (isUpdate) {
       const open = pageLayers.layers.find((l) => l.data.id === 'p:' + user.id)?.data;
-      pageLayers.update({ id: 'p:' + user.id, kind: 'profile', user, card: open && open.kind === 'profile' ? open.card : undefined });
+      pageLayers.update({ id: 'p:' + user.id, kind: 'profile', user, card: keepCard ?? (open && open.kind === 'profile' ? open.card : undefined) });
       return;
     }
     // a tap on a picture opens the picture page; a tap on a name (or the Profile icon) opens the full profile
@@ -1322,7 +1322,7 @@ export default function App() {
       // Some places (a chat, a notification) only know a person's name and picture: the counts and bio are missing there, so the page would show zeros and "no bio".
       // The full profile is fetched and put into the open page; Explore already hands over the full one.
       if (typeof user.followersCount !== 'number' || typeof user.followingCount !== 'number' || user.bio === undefined) {
-        void fetchUserById(user.id).then((fresh) => { if (fresh) handleNavigateToUserProfile({ ...user, ...fresh }, true); }).catch(() => undefined);
+        void fetchUserById(user.id).then((fresh) => { if (fresh) handleNavigateToUserProfile({ ...user, ...fresh }, true, onPicture); }).catch(() => undefined);
       }
     }
   };

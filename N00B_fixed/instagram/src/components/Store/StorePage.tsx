@@ -18,7 +18,8 @@ import {
   ChevronRight,
   ShoppingBag,
   Search,
-  X
+  X,
+  Trash2
 } from 'lucide-react';
 import { User, StoreProduct, AppSettings, StoreOrder, ShopDetails, ShopAddress } from '../../types';
 import { fetchStoreProducts, deleteStoreProduct, fetchSettings, updateSettings, getShopDetails, placeStoreOrder, fetchShopAddresses, cancelMyStoreOrder } from '../../services/api';
@@ -579,7 +580,7 @@ export const StorePage: React.FC<StorePageProps> = ({ currentUser, onClose }) =>
         )}
 
         {view === 'cart' && (
-          <div className="max-w-lg mx-auto space-y-3">
+          <div className="max-w-lg mx-auto">
             {cartItems.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-20 text-center gap-3">
                 <ShoppingCart className="w-12 h-12 text-zinc-700" />
@@ -590,55 +591,56 @@ export const StorePage: React.FC<StorePageProps> = ({ currentUser, onClose }) =>
               </div>
             ) : (
               <>
+                {/* Amazon-style: the total and the main button first, then one row per item */}
+                <div className="shp-cart-top">
+                  <p className="shp-cart-sub">
+                    Subtotal <span className="shp-price"><span className="shp-cur">{formatPrice(subtotal).match(/^\D*/)?.[0]}</span><span className="shp-amt">{formatPrice(subtotal).replace(/^\D*/, '')}</span></span>
+                  </p>
+                  <button
+                    onClick={proceedToCheckout}
+                    disabled={checkingOut}
+                    className="w-full py-3 bg-gradient-to-r from-noob to-noob-strong text-black text-sm font-semibold rounded-2xl cursor-pointer hover:opacity-90 transition-opacity disabled:opacity-60 flex items-center justify-center gap-2"
+                  >
+                    {checkingOut && <Loader2 className="w-4 h-4 animate-spin" />} Proceed to Checkout ({cartCount} {cartCount === 1 ? 'item' : 'items'})
+                  </button>
+                </div>
+
                 {cartItems.map(({ key, product, variantKey, qty }) => {
                   const limit = availableStock(product, variantKey);
                   const label = variantLabel(product, variantKey);
                   const atLimit = limit !== null && qty >= limit;
+                  const price = formatPrice(product.price);
+                  const cur = price.match(/^\D*/)?.[0] || '';
                   return (
-                    <div key={key} className="flex items-center gap-3 bg-zinc-900/60 border border-zinc-800 rounded-2xl p-3">
-                      <div className="w-14 h-14 rounded-xl overflow-hidden bg-zinc-900 shrink-0">
+                    <div key={key} className="shp-cart-row" data-testid="cart-row">
+                      <div className="shp-cart-pic">
                         {product.media[0]?.type === 'video' ? (
                           <video src={product.media[0].url} className="w-full h-full object-cover" muted />
                         ) : (
                           <img src={product.media[0]?.url} alt="" className="w-full h-full object-cover" />
                         )}
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold text-white line-clamp-1">{product.title}</p>
-                        {label && <p className="text-[11px] text-zinc-500 line-clamp-1">{label}</p>}
-                        <span className="text-sm font-black text-noob">{formatPrice(product.price)}</span>
-                        {atLimit && <span className="text-[10px] text-amber-300 block">That&apos;s all we have</span>}
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <button onClick={() => updateQty(key, -1)} className="w-7 h-7 rounded-full bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center cursor-pointer" aria-label="Fewer">
-                          <Minus className="w-3.5 h-3.5" />
-                        </button>
-                        <span className="text-xs font-bold w-4 text-center">{qty}</span>
-                        <button
-                          onClick={() => updateQty(key, 1)}
-                          disabled={atLimit}
-                          className="w-7 h-7 rounded-full bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                          aria-label="More"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                        </button>
+                      <div className="min-w-0 flex flex-col items-start gap-1">
+                        <p className="shp-title">{product.title}</p>
+                        {label && <p className="shp-choices">{label}</p>}
+                        <span className="shp-price"><span className="shp-cur">{cur}</span><span className="shp-amt shp-amt-sm">{price.slice(cur.length)}</span></span>
+                        {atLimit ? <span className="shp-stock shp-stock-low">That&apos;s all we have</span> : <span className="shp-stock shp-stock-in">In stock</span>}
+                        <div className="flex items-center gap-2 mt-1.5">
+                          <div className="shp-qty">
+                            <button onClick={() => updateQty(key, -1)} className="cursor-pointer" aria-label={qty === 1 ? 'Remove' : 'Fewer'}>
+                              {qty === 1 ? <Trash2 className="w-4 h-4" /> : <Minus className="w-4 h-4" />}
+                            </button>
+                            <span>{qty}</span>
+                            <button onClick={() => updateQty(key, 1)} disabled={atLimit} className="cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" aria-label="More">
+                              <Plus className="w-4 h-4" />
+                            </button>
+                          </div>
+                          <button onClick={() => updateQty(key, -qty)} className="shp-chip cursor-pointer">Delete</button>
+                        </div>
                       </div>
                     </div>
                   );
                 })}
-
-                <div className="pt-3 border-t border-zinc-800 flex items-center justify-between">
-                  <span className="text-xs text-zinc-400">Subtotal</span>
-                  <span className="text-sm font-black text-white">{formatPrice(subtotal)}</span>
-                </div>
-
-                <button
-                  onClick={proceedToCheckout}
-                  disabled={checkingOut}
-                  className="w-full py-3 bg-gradient-to-r from-noob to-noob-strong text-black text-xs font-bold rounded-2xl cursor-pointer hover:opacity-90 transition-opacity disabled:opacity-60 flex items-center justify-center gap-2"
-                >
-                  {checkingOut && <Loader2 className="w-4 h-4 animate-spin" />} Proceed to Checkout
-                </button>
               </>
             )}
           </div>

@@ -14,12 +14,6 @@ interface ProductDetailModalProps {
   onEdit?: (product: StoreProduct) => void;
 }
 
-const TONE: Record<'ok' | 'low' | 'out', string> = {
-  ok: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
-  low: 'text-amber-300 bg-amber-500/10 border-amber-500/30',
-  out: 'text-red-400 bg-red-500/10 border-red-500/30'
-};
-
 export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product, onClose, onAddToCart, onEdit }) => {
   const [slide, setSlide] = useState(0);
   const [selected, setSelected] = useState<Record<string, string>>(() => defaultSelection(product));
@@ -102,19 +96,28 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
           )}
         </div>
 
-        <div className="p-5 space-y-3">
-          <h2 className="text-lg font-black text-white leading-snug">{product.title}</h2>
-          <div className="flex items-start justify-between gap-3">
-            <span className="text-xl font-black text-noob">{formatPrice(product.price)}</span>
-            <span className={`text-[10px] font-bold border px-2 py-1 rounded-full shrink-0 ${TONE[stock.tone]}`}>{stock.text}</span>
-          </div>
-          <p className="text-sm text-zinc-300 leading-relaxed whitespace-pre-wrap">{product.description}</p>
+        <div className="shp-pd p-5 space-y-3">
+          <h2 className="shp-pd-title">{product.title}</h2>
+          {(() => {
+            const price = formatPrice(product.price);
+            const cur = price.match(/^\D*/)?.[0] || '';
+            return (
+              <span className="shp-price" aria-label={price}>
+                <span className="shp-cur">{cur}</span>
+                <span className="shp-amt">{price.slice(cur.length)}</span>
+              </span>
+            );
+          })()}
+          <span className={`shp-stock block ${stock.tone === 'ok' ? 'shp-stock-in' : stock.tone === 'low' ? 'shp-stock-low' : 'shp-stock-out'}`}>{stock.text}</span>
+          {product.description.trim() && product.description.trim() !== product.title.trim() && (
+            <p className="shp-pd-desc whitespace-pre-wrap">{product.description}</p>
+          )}
 
           {/* Versions: colour, size, model ... */}
           {versions && product.options.map((o) => (
             <div key={o.name} className="space-y-1.5">
-              <span className="text-[11px] font-bold text-zinc-400 uppercase">
-                {o.name}: <span className="text-white normal-case">{selected[o.name]}</span>
+              <span className="shp-pd-label">
+                {o.name}: <b>{selected[o.name]}</b>
               </span>
               <div className="flex flex-wrap gap-2">
                 {o.values.map((value) => {
@@ -126,11 +129,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
                       type="button"
                       onClick={() => setSelected((prev) => ({ ...prev, [o.name]: value }))}
                       aria-pressed={active}
-                      className={`px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition-colors ${
-                        active
-                          ? 'border-noob bg-noob/15 text-noob'
-                          : 'border-zinc-700 bg-zinc-900 text-zinc-200 hover:border-zinc-500'
-                      } ${available ? '' : 'opacity-50 line-through'}`}
+                      className={`shp-opt cursor-pointer ${active ? 'is-on' : ''} ${available ? '' : 'opacity-50 line-through'}`}
                       title={available ? undefined : 'Sold out in this combination'}
                     >
                       {value}
@@ -144,9 +143,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({ product,
           <button
             onClick={() => onAddToCart(product.id, variantKey)}
             disabled={!buyable}
-            className="w-full py-3 bg-gradient-to-r from-noob to-noob-strong text-black text-xs font-bold rounded-2xl cursor-pointer hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="w-full py-3 bg-gradient-to-r from-noob to-noob-strong text-black text-sm font-semibold rounded-2xl cursor-pointer hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
-            <ShoppingCart className="w-4 h-4" /> {buyable ? 'Add to Cart' : 'Out of Stock'}
+            <ShoppingCart className="w-4 h-4" /> {buyable ? 'Add to cart' : 'Out of stock'}
           </button>
         </div>
       </div>

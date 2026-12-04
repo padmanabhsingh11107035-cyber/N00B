@@ -16,7 +16,6 @@ import { Heart, MessageCircle, Send, Bookmark, Music2, Flag, MapPin, Sparkles, E
 import { Post, PostSlide, User } from '../../types';
 import confetti from 'canvas-confetti';
 import { VerifiedBadge } from '../Common/VerifiedBadge';
-import { FullscreenAvatarModal } from '../Common/FullscreenAvatarModal';
 import { LikesViewsSheet } from '../Common/LikesViewsSheet';
 import { SharePostSheet } from '../Common/SharePostSheet';
 import { safeExternalUrl } from '../../utils/safeUrl';
@@ -120,7 +119,6 @@ export const PostCard: React.FC<PostCardProps> = ({
   const [likeBurstKey, setLikeBurstKey] = useState(0);
   const reactionEmoji = reactionEmojiForCategory(post.category);
   const [isCaptionExpanded, setIsCaptionExpanded] = useState(false);
-  const [showFullscreenAvatar, setShowFullscreenAvatar] = useState(false);
   const [showLikesSheet, setShowLikesSheet] = useState(false);
   const [showShareSheet, setShowShareSheet] = useState(false);
   const [shareLinkCopied, setShareLinkCopied] = useState(false);
@@ -1268,14 +1266,6 @@ export const PostCard: React.FC<PostCardProps> = ({
       </div>
 
       {reasonsSheet}
-      <FullscreenAvatarModal
-        isOpen={showFullscreenAvatar}
-        avatarUrl={post.userAvatar}
-        username={post.username}
-        displayName={post.displayName || post.username}
-        isVerified={post.isVerified}
-        onClose={() => setShowFullscreenAvatar(false)}
-      />
 
       {showEditCaption && (
         <EditCaptionSheet

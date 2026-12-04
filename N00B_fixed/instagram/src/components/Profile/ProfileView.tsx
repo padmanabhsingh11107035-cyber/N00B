@@ -102,7 +102,6 @@ import { SavedVault } from './SavedVault';
 import { PostThumbnailMedia } from '../Common/PostThumbnailMedia';
 import { FeedVideoWatchView } from '../Feed/FeedVideoWatchView';
 import { formatRelativeTime } from '../../utils/formatTime';
-import { FullscreenAvatarModal } from '../Common/FullscreenAvatarModal';
 import { GetVerifiedModal } from './GetVerifiedModal';
 import { AccountsStatisticsModal } from './AccountsStatisticsModal';
 import { ProFeaturesModal } from './ProFeaturesModal';
@@ -199,6 +198,12 @@ interface ProfileViewProps {
   onSwitchToAdminPanel?: () => void;
   // The + at the top left of your own profile (and on your picture): opens Create (post, reel, story ...).
   onOpenCreate?: () => void;
+  /** the picture was tapped: the picture page (ProfileCard) opens */
+  onOpenPicture?: () => void;
+  /** bumps every time "Edit profile" is tapped on the picture page: the edit window opens */
+  editSignal?: number;
+  /** open on the picture page (a picture was tapped somewhere) instead of on the full profile */
+  startWithCard?: boolean;
 }
 
 const ProfileViewFull: React.FC<ProfileViewProps> = ({
@@ -228,7 +233,9 @@ const ProfileViewFull: React.FC<ProfileViewProps> = ({
   onOpenLikedVideos,
   onOpenLongVideo,
   onSwitchToAdminPanel,
-  onOpenCreate
+  onOpenCreate,
+  onOpenPicture,
+  editSignal
 }) => {
   const [activeTab, setActiveTab] = useState<'posts' | 'reels' | 'feed' | 'reposts' | 'saved' | 'liked' | 'archive' | 'anonymous'>('posts');
   // The "Feed" tab: this person's video posts, one wide card per row. Loaded from the server when the tab is opened (the app itself only
@@ -261,7 +268,6 @@ const ProfileViewFull: React.FC<ProfileViewProps> = ({
   const [showSupportModal, setShowSupportModal] = useState(false);
   const [showSuggestionBox, setShowSuggestionBox] = useState(false);
   const [showGetVerifiedModal, setShowGetVerifiedModal] = useState(false);
-  const [showFullscreenAvatar, setShowFullscreenAvatar] = useState(false);
   const [showThreeDotsMenu, setShowThreeDotsMenu] = useState(false);
   const [showAdminControlModal, setShowAdminControlModal] = useState(false);
   const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
@@ -297,6 +303,7 @@ const ProfileViewFull: React.FC<ProfileViewProps> = ({
   const [showReportModal, setShowReportModal] = useState(false);
   const [showShareToChatModal, setShowShareToChatModal] = useState(false);
   const [showProfileQrModal, setShowProfileQrModal] = useState(false);
+  useEffect(() => { if (editSignal) setShowEditProfileModal(true); }, [editSignal]);
   const [qrFromScanner, setQrFromScanner] = useState(false);   // "My QR" was opened from the scanner: Back returns to the scanner, not to the page under it
   const [reportReason, setReportReason] = useState('Cyber Bullying & Harassment');
   const [reportDetails, setReportDetails] = useState('');
@@ -946,7 +953,7 @@ const ProfileViewFull: React.FC<ProfileViewProps> = ({
           {/* The picture: tap for full screen. The note sits above it like a speech bubble; on your own profile a small + adds a story. */}
           <div className="flex items-end gap-3">
           <div className={`relative shrink-0 ${targetUser.statusNote ? 'mt-7' : ''}`}>
-            <div className="relative cursor-pointer group" onClick={() => setShowFullscreenAvatar(true)} title="View profile picture full screen">
+            <div className="relative cursor-pointer group" onClick={() => onOpenPicture?.()} title="Open the picture page">
               <div
                 style={{ boxShadow: '0 0 0 4px var(--page, #000)' }}
                 className={`w-[88px] h-[88px] sm:w-[104px] sm:h-[104px] rounded-full p-[3px] transition-transform group-hover:scale-105 ${
@@ -1833,17 +1840,6 @@ const ProfileViewFull: React.FC<ProfileViewProps> = ({
         />
       )}
 
-      {/* 12. Fullscreen Profile Picture Modal */}
-      <FullscreenAvatarModal
-        isOpen={showFullscreenAvatar}
-        avatarUrl={targetUser.avatar}
-        username={targetUser.username}
-        displayName={targetUser.displayName}
-        isVerified={targetUser.isVerified}
-        onClose={() => setShowFullscreenAvatar(false)}
-        onEdit={isOwnProfile ? () => { setShowFullscreenAvatar(false); setShowEditProfileModal(true); } : undefined}
-      />
-
       {/* 13. Get Verified Modal */}
       <GetVerifiedModal
         isOpen={showGetVerifiedModal}
@@ -2010,19 +2006,21 @@ const ProfileViewFull: React.FC<ProfileViewProps> = ({
   );
 };
 
-// A profile opens as the picture card first (ProfileCard); tapping the picture goes on to the full page above.
+// A profile opens as the full page (tap a name, or the Profile icon) or as the picture page (ProfileCard: tap a picture). The picture on the full page opens the picture page too.
 export const ProfileView: React.FC<ProfileViewProps> = (props) => {
-  const { currentUser, viewingUser, onToggleFollowUser, onGoBack, onNavigateToChatWithUser } = props;
+  const { currentUser, viewingUser, onToggleFollowUser, onGoBack, onNavigateToChatWithUser, startWithCard } = props;
   const target: User = viewingUser || currentUser;
   const isOwn = !viewingUser || viewingUser.id === currentUser.id;
-  const [fullFor, setFullFor] = useState<string | null>(null);
+  const [card, setCard] = useState<boolean>(!!startWithCard);
+  const [cameFromFull, setCameFromFull] = useState(false);
+  const [editSignal, setEditSignal] = useState(0);
   const [following, setFollowing] = useState<boolean>(() => (target.isFollowing !== undefined ? !!target.isFollowing : !!currentUser.followingIds?.includes(target.id)));
   const [requested, setRequested] = useState<boolean>(() => !!target.isFollowRequested);
   useEffect(() => {
     setFollowing(target.isFollowing !== undefined ? !!target.isFollowing : !!currentUser.followingIds?.includes(target.id));
     setRequested(!!target.isFollowRequested);
   }, [target.id, target.isFollowing, target.isFollowRequested, currentUser.followingIds]);
-  if (fullFor === target.id) return <ProfileViewFull {...props} />;
+  if (!card) return <ProfileViewFull {...props} editSignal={editSignal} onOpenPicture={() => { setCameFromFull(true); setCard(true); }} />;
   const toggle = async () => {
     if (!onToggleFollowUser) return;
     const before = { following, requested };
@@ -2033,6 +2031,8 @@ export const ProfileView: React.FC<ProfileViewProps> = (props) => {
       if (res) { setFollowing(!!res.isFollowing); setRequested(!!res.isFollowRequested); }
     } catch { setFollowing(before.following); setRequested(before.requested); }
   };
+  // back: to the full page if the picture page was opened from it (or it is my own), otherwise out of the profile, to the page it was opened from
+  const back = () => { if (cameFromFull || isOwn || !onGoBack) setCard(false); else onGoBack(); };
   return (
     <ProfileCard
       target={target}
@@ -2041,8 +2041,8 @@ export const ProfileView: React.FC<ProfileViewProps> = (props) => {
       requested={requested}
       followsMe={!!target.followingIds?.includes(currentUser.id)}
       onToggleFollow={() => void toggle()}
-      onOpenFull={() => setFullFor(target.id)}
-      onBack={isOwn ? undefined : onGoBack}
+      onEdit={() => { setCard(false); setEditSignal((n) => n + 1); }}
+      onBack={back}
       onChat={() => onNavigateToChatWithUser?.(target)}
     />
   );

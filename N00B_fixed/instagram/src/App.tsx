@@ -1,3 +1,4 @@
+import { installPictureTapWatcher, tapWasOnPicture } from './utils/pictureTap';
 import { LoginApprovalNudge } from './components/Common/LoginApprovalNudge';
 import { showErrorDialog } from './utils/errorDialog';
 import { SignupSourceCard } from './components/Common/SignupSourceCard';
@@ -252,7 +253,7 @@ const INITIAL_NOTIFICATIONS: AppNotification[] = [];
 
 // What can be opened on top of the page that is showing: someone's profile, or the Fun pages of the three-line menu (This or That, Ask Me Anything, Mood Status, Public Polls).
 type AppLayer =
-  | { id: string; kind: 'profile'; user: User }
+  | { id: string; kind: 'profile'; user: User; card?: boolean }
   | { id: string; kind: 'hashtag'; tag: string }
   | { id: 'fun'; kind: 'fun'; loc: FunLocation };
 
@@ -1299,19 +1300,25 @@ export default function App() {
     setSelectedPostId(postId);
   };
 
+  const [ownCard, setOwnCard] = useState(false);
+  useEffect(() => { installPictureTapWatcher(); }, []);
   const handleNavigateToUserProfile = (user: User, isUpdate = false) => {
     // isUpdate: the same profile, with newer details, arriving after it was already opened (nothing else changes: not the page, not the scroll)
     if (isUpdate) {
-      pageLayers.update({ id: 'p:' + user.id, kind: 'profile', user });
+      const open = pageLayers.layers.find((l) => l.data.id === 'p:' + user.id)?.data;
+      pageLayers.update({ id: 'p:' + user.id, kind: 'profile', user, card: open && open.kind === 'profile' ? open.card : undefined });
       return;
     }
+    // a tap on a picture opens the picture page; a tap on a name (or the Profile icon) opens the full profile
+    const onPicture = tapWasOnPicture();
     preloadProfile().catch(() => undefined);
     if (user.id === currentUser?.id || user.username?.toLowerCase() === currentUser?.username?.toLowerCase()) {
       // my own profile is the Profile tab
+      setOwnCard(onPicture);
       setActiveTab('profile');
     } else {
       // someone else's profile opens on top of the page that is showing; the page stays where it is, and "Go to previous page" comes back to it
-      pageLayers.push({ id: 'p:' + user.id, kind: 'profile', user });
+      pageLayers.push({ id: 'p:' + user.id, kind: 'profile', user, card: onPicture });
       // Some places (a chat, a notification) only know a person's name and picture: the counts and bio are missing there, so the page would show zeros and "no bio".
       // The full profile is fetched and put into the open page; Explore already hands over the full one.
       if (typeof user.followersCount !== 'number' || typeof user.followingCount !== 'number' || user.bio === undefined) {
@@ -1820,6 +1827,7 @@ export default function App() {
   };
 
   const handleSelectNavTab = (tab: NavTab) => {
+    if (tab === 'profile') setOwnCard(false);   // the Profile icon opens the full profile, never the picture page
     const offKey = TAB_FEATURE[tab];
     if (offKey && featuresOff.has(offKey)) return;   // the page is switched off for users
     if (tab === 'post') {
@@ -1996,8 +2004,10 @@ export default function App() {
   const pageTab: NavTab = pageLayers.layers.length > 0 ? 'profile' : activeTab;
 
   // The profile page: my own (the Profile tab) or someone else's (a layer on top of the page that was showing, with "Go to previous page")
-  const renderProfileView = (viewing: User | null) => (
+  const renderProfileView = (viewing: User | null, card = false) => (
     <React.Suspense fallback={<ProfileSkeleton user={viewing || currentUser} />}><ProfileView
+      key={card ? 'card' : 'full'}
+      startWithCard={card}
       currentUser={currentUser}
       viewingUser={viewing}
       allUsers={registeredUsers}
@@ -2326,13 +2336,13 @@ export default function App() {
           <React.Suspense fallback={<TabLoading />}><MusicHubView currentUser={currentUser} /></React.Suspense>
         )}
 
-        {activeTab === 'profile' && renderProfileView(null)}
+        {activeTab === 'profile' && renderProfileView(null, ownCard)}
         </PageLayerSlot>
 
         {/* profiles opened from the page above: each is its own page, the one on top shows, the ones under it wait exactly as they were */}
         {pageLayers.layers.map((layer, i) => (
           <PageLayerSlot key={layer.id} layerId={layer.id} hidden={i !== pageLayers.layers.length - 1} register={pageLayers.register}>
-            {layer.data.kind === 'profile' ? renderProfileView(layer.data.user) : layer.data.kind === 'hashtag' ? (
+            {layer.data.kind === 'profile' ? renderProfileView(layer.data.user, !!layer.data.card) : layer.data.kind === 'hashtag' ? (
               <ErrorBoundary showErrorDetails>
                 <React.Suspense fallback={<LazyFallback />}>
                   <HashtagPage

@@ -206,7 +206,7 @@ async function boot() {
     const { ProfileView } = await import('../src/components/Profile/ProfileView.tsx');
     const other = { ...currentUser, id: 'other-1', username: 'priya.nair', displayName: 'Priya Nair', followingIds: [currentUser.id], isFollowing: false } as any;
     const own = new URLSearchParams(location.search).get('own') === '1';
-    Page = () => h(ProfileView as any, { currentUser, viewingUser: own ? null : other, allUsers: [], posts: [], reels: [], onSelectPost: noop, onUpdateBio: noop, onOpenProfessionalDashboard: noop, onToggleFollowUser: async () => ({ success: true, isFollowing: true, followersCount: 1 }), onGoBack: () => console.info('[harness] back') });
+    Page = () => h(ProfileView as any, { currentUser, viewingUser: own ? null : other, startWithCard: new URLSearchParams(location.search).get('card') === '1', allUsers: [], posts: [], reels: [], onSelectPost: noop, onUpdateBio: noop, onOpenProfessionalDashboard: noop, onToggleFollowUser: async () => ({ success: true, isFollowing: true, followersCount: 1 }), onGoBack: () => console.info('[harness] back') });
   } else if (page === 'games') {
     // the Games page (the people list is the harness user only; the leaderboard comes from the mocks, or is empty)
     const { GamesView } = await import('../src/components/Games/GamesView.tsx');

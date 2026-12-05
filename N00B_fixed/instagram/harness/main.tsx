@@ -102,7 +102,18 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     if (/vnd\.pgrst\.object/.test(headers.get('accept') || '')) return rows.length ? json(rows[0]) : json({ code: 'PGRST116', message: 'JSON object requested, multiple (or no) rows returned', details: 'The result contains 0 rows' }, 406);
     return json(rows, 200, { 'content-range': `0-${Math.max(0, rows.length - 1)}/${rows.length}` });
   }
-  if (path.startsWith('/functions/v1/')) { warn('function', path.slice('/functions/v1/'.length)); return json({}); }
+  if (path.startsWith('/functions/v1/')) {
+    // ?giphy=1: pretend the online GIF library is switched on (30 per page, endless), to test the picker's online mode
+    try {
+      const b = JSON.parse(String(init?.body || '{}'));
+      if (b.action === 'gifs' && new URLSearchParams(location.search).has('giphy')) {
+        const ids = b.kind === 'stickers' ? ['10a8AOSeP6Rqfu', 'DH1Au7j1gCGxGOkvUm', 'vS8deMiryn69PFGwJQ', '4VSJeMhJo0Smk1gBbJ', 'ibjOWWBs0x3c2syap9'] : ['hv14mGOF3MY7wDKPkE', 'oYtVHSxngR3lC', '13n7XeyIXEIrbG', 'ji6zzUZwNIuLS', '7Wcyq7KvKFNTO'];
+        const off = Number(b.offset) || 0;
+        return json({ configured: true, more: off < 90, gifs: Array.from({ length: 30 }, (_, i) => { const id = ids[(off + i) % ids.length]; return { id: `${b.kind}-${b.q}-${off + i}`, title: `${b.q || 'Trending'} ${off + i + 1}`, url: `https://i.giphy.com/media/${id}/giphy.gif`, preview: `https://i.giphy.com/media/${id}/200w.gif` }; }) });
+      }
+    } catch { /* not JSON */ }
+    warn('function', path.slice('/functions/v1/'.length)); return json({});
+  }
   if (path.startsWith('/storage/v1/')) return json({ message: 'Harness: storage is not available' }, 404);
   warn('request', method + ' ' + path);
   return json({}, 404);

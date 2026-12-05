@@ -5,7 +5,7 @@
 //   { action: "support", message, conversationHistory }  -> the in-app AI Customer Support Assistant (a logged-out visitor may use it only inside a guest support chat: body.guest = { caseId, caseKey, browser },
 //                                                           checked and counted by the database function guest_support_touch; the helper then gets only the problem they described)
 //   { action: "translate", chatId, messageId, lang? }    -> translate one chat message (into the person's language; English by default)
-//   { action: "gifs", q?, lang? }                        -> search the online GIF library (GIPHY) for the chat; needs the secret
+//   { action: "gifs", q?, lang?, kind?: "gifs"|"stickers", offset? }                        -> search the online GIF library (GIPHY) for the chat; needs the secret
 //                                                           GIPHY_API_KEY, without it the answer is { configured: false }
 //   { action: "translate-batch", lang, texts: [string] } -> translate what people wrote (captions, comments, bios) into a language: { translations: [string|null] }
 //   { action: "translate-ui", lang, items: [{id,text}] } -> translate the app's own texts into a language, once, and keep them
@@ -1596,9 +1596,12 @@ Deno.serve(async (req) => {
     if (!key) return json({ configured: false, gifs: [] });
     const q = String(body.q ?? '').replace(/\s+/g, ' ').trim().slice(0, 60);
     const lang = /^[a-z]{2}(-[A-Za-z]{2})?$/.test(String(body.lang ?? '')) ? String(body.lang).slice(0, 2).toLowerCase() : 'en';
+    // GIFs or see-through stickers, page by page (the app asks for the next page when the person scrolls to the bottom)
+    const kind = body?.kind === 'stickers' ? 'stickers' : 'gifs';
+    const offset = Math.max(0, Math.min(4950, Math.floor(Number(body?.offset) || 0)));
     const url = q
-      ? `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(key)}&q=${encodeURIComponent(q)}&limit=24&rating=pg-13&lang=${lang}`
-      : `https://api.giphy.com/v1/gifs/trending?api_key=${encodeURIComponent(key)}&limit=24&rating=pg-13`;
+      ? `https://api.giphy.com/v1/${kind}/search?api_key=${encodeURIComponent(key)}&q=${encodeURIComponent(q)}&limit=30&offset=${offset}&rating=pg-13&lang=${lang}`
+      : `https://api.giphy.com/v1/${kind}/trending?api_key=${encodeURIComponent(key)}&limit=30&offset=${offset}&rating=pg-13`;
     try {
       const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
       if (!res.ok) { console.warn(`GIF search: ${res.status}`); return json({ configured: true, gifs: [] }); }
@@ -1609,8 +1612,8 @@ Deno.serve(async (req) => {
         const full = g?.images?.fixed_height?.url ?? g?.images?.original?.url;
         const small = g?.images?.fixed_height_small?.url ?? g?.images?.fixed_height?.url;
         return ok(full) ? { id: String(g.id || '').slice(0, 40), title: String(g.title || 'GIF').slice(0, 60), url: full, preview: ok(small) ? small : full } : null;
-      }).filter(Boolean).slice(0, 24);
-      return json({ configured: true, gifs });
+      }).filter(Boolean).slice(0, 30);
+      return json({ configured: true, gifs, more: gifs.length >= 25 });
     } catch (err: any) {
       console.warn('GIF search error:', err?.message || err);
       return json({ configured: true, gifs: [] });

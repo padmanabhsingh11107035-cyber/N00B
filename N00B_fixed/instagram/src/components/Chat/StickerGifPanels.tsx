@@ -70,58 +70,98 @@ export const AnimatedStickerPanel: React.FC<AnimatedStickerPanelProps> = ({ onPi
   );
 };
 
+// The online GIF library (GIPHY, through our server so its key is never in the app): the first 30, then 30 more each time the
+// person scrolls to the bottom. configured === false means the server has no key, so only the built-in set is shown.
+function useOnlineLibrary(kind: 'gifs' | 'stickers', search: string) {
+  const [items, setItems] = useState<GifItem[]>([]);
+  const [configured, setConfigured] = useState<boolean | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [more, setMore] = useState(false);
+  const run = React.useRef(0);
+  const busy = React.useRef(false);
+
+  useEffect(() => {
+    const id = ++run.current;
+    setItems([]); setMore(false);
+    const t = window.setTimeout(async () => {
+      setLoading(true); busy.current = true;
+      const res = await searchGifs(search, 0, kind);
+      if (id !== run.current) return;
+      busy.current = false;
+      setConfigured(res.configured); setItems(res.configured ? res.gifs : []); setMore(!!res.more); setLoading(false);
+    }, search ? 400 : 0);
+    return () => window.clearTimeout(t);
+  }, [kind, search]);
+
+  const loadMore = React.useCallback(async () => {
+    if (busy.current || !more) return;
+    const id = run.current;
+    busy.current = true; setLoading(true);
+    const res = await searchGifs(search, items.length, kind);
+    if (id !== run.current) return;
+    busy.current = false; setLoading(false);
+    const seen = new Set(items.map((g) => g.id));
+    setItems([...items, ...res.gifs.filter((g) => !seen.has(g.id))]);
+    setMore(!!res.more);
+  }, [items, more, search, kind]);
+
+  return { items, configured, loading, more, loadMore };
+}
+
+// an invisible line at the end of a list: when it scrolls into view, the next page is asked for
+const LoadMore: React.FC<{ onSeen: () => void; show: boolean; loading: boolean }> = ({ onSeen, show, loading }) => {
+  const ref = React.useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !show) return;
+    const io = new IntersectionObserver((e) => { if (e[0]?.isIntersecting) onSeen(); }, { rootMargin: '300px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [onSeen, show]);
+  return <div ref={ref} className="py-2 text-center text-[11px] text-zinc-500">{loading ? 'Loading more…' : ''}</div>;
+};
+
+const Chips: React.FC<{ tags: string[]; value: string | null; onChange: (t: string | null) => void; allLabel: string }> = ({ tags, value, onChange, allLabel }) => (
+  <div className="flex gap-1 overflow-x-auto no-scrollbar">
+    {[null, ...tags].map((t) => (
+      <button key={t ?? 'all'} type="button" onClick={() => onChange(t)} data-tag={t ?? 'all'} className={`pk-chip ${value === t ? 'is-on' : ''} px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap cursor-pointer border ${value === t ? 'border-noob text-noob bg-noob/10' : 'border-zinc-800 text-zinc-400 hover:text-white'}`}>
+        {t ?? allLabel}
+      </button>
+    ))}
+  </div>
+);
+
 interface GifPanelProps {
-  // the built-in set, shown first and when the online search is not switched on
+  // the built-in set, shown first and when the online library is not switched on
   curated: (GifItem & { tag?: string })[];
-  // quick feeling chips (Thanks, LOL, Love ...) that filter the built-in set
+  // quick feeling chips (Thanks, LOL, Love ...)
   tags?: string[];
   onPick: (url: string) => void;
 }
 
-// GIFs: the built-in set, plus (when the online GIF library is switched on for the app) a search of it. The search runs on our
-// server, so the library's key is never in the app.
+// GIFs: with the online library switched on, every GIF in it (search, feeling chips and endless scrolling); without it, the built-in set.
 export const GifPanel: React.FC<GifPanelProps> = ({ curated, tags, onPick }) => {
   const [query, setQuery] = useState('');
   const [tag, setTag] = useState<string | null>(null);
-  const [online, setOnline] = useState<GifItem[] | null>(null);
-  const [configured, setConfigured] = useState<boolean | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    let alive = true;
-    const t = window.setTimeout(async () => {
-      setLoading(true);
-      const res = await searchGifs(query.trim());
-      if (!alive) return;
-      setConfigured(res.configured);
-      setOnline(res.configured ? res.gifs : null);
-      setLoading(false);
-    }, query.trim() ? 450 : 0);
-    return () => { alive = false; window.clearTimeout(t); };
-  }, [query]);
+  const search = (query.trim() || tag || '').slice(0, 60);
+  const online = useOnlineLibrary('gifs', search);
 
   const q = query.trim().toLowerCase();
   const tagged = tag ? curated.filter((g) => g.tag === tag) : curated;
   const builtIn = q ? tagged.filter((g) => g.title.toLowerCase().includes(q) || (g.tag || '').toLowerCase().includes(q)) : tagged;
-  const list = configured && online && !tag ? (q ? online : [...online, ...builtIn]) : builtIn;
+  const isOnline = online.configured === true;
+  // online: the library's results first, then the matching built-in ones (no doubles)
+  const list = isOnline ? [...online.items, ...builtIn] : builtIn;
 
   return (
     <div className="space-y-2">
       <div className="relative">
         <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search GIFs" className="pk-input w-full bg-zinc-900 text-xs text-white pl-8 pr-2 py-2 rounded-xl border border-zinc-800 focus:border-noob outline-none placeholder:text-zinc-600" />
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={isOnline ? 'Search all GIFs' : 'Search GIFs'} className="pk-input w-full bg-zinc-900 text-xs text-white pl-8 pr-2 py-2 rounded-xl border border-zinc-800 focus:border-noob outline-none placeholder:text-zinc-600" />
       </div>
-      {tags && tags.length > 0 && (
-        <div className="flex gap-1 overflow-x-auto no-scrollbar">
-          {[null, ...tags].map((t) => (
-            <button key={t ?? 'all'} type="button" onClick={() => setTag(t)} className={`pk-chip ${tag === t ? 'is-on' : ''} px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap cursor-pointer border ${tag === t ? 'border-noob text-noob bg-noob/10' : 'border-zinc-800 text-zinc-400 hover:text-white'}`}>
-              {t ?? `All ${curated.length}`}
-            </button>
-          ))}
-        </div>
-      )}
+      {tags && tags.length > 0 && <Chips tags={tags} value={tag} onChange={setTag} allLabel={isOnline ? 'Trending' : `All ${curated.length}`} />}
       {list.length === 0 ? (
-        <p className="text-center text-[11px] text-zinc-500 py-6">{loading ? 'Searching…' : configured === false && q ? 'No GIF with that name in the built-in set.' : 'No GIFs found.'}</p>
+        <p className="text-center text-[11px] text-zinc-500 py-6">{online.loading ? 'Searching…' : 'No GIFs found.'}</p>
       ) : (
         <div className="grid grid-cols-2 gap-2">
           {list.map((gif) => (
@@ -132,7 +172,8 @@ export const GifPanel: React.FC<GifPanelProps> = ({ curated, tags, onPick }) => 
           ))}
         </div>
       )}
-      {loading && list.length > 0 && <p className="text-center text-[10px] text-zinc-600">Searching…</p>}
+      {isOnline && <LoadMore onSeen={online.loadMore} show={online.more} loading={online.loading && list.length > 0} />}
+      {isOnline && <p className="text-[9px] text-zinc-600 text-center">GIFs by GIPHY</p>}
     </div>
   );
 };
@@ -143,27 +184,39 @@ interface MovingStickerPanelProps {
   onPick: (url: string) => void;
 }
 
-// Animated stickers with a see-through background, grouped by feeling (chips). Sent like a GIF.
+// Animated stickers with a see-through background. With the online library switched on: all of its stickers (search, chips,
+// endless scrolling); without it, the built-in 100.
 export const MovingStickerPanel: React.FC<MovingStickerPanelProps> = ({ items, tags, onPick }) => {
+  const [query, setQuery] = useState('');
   const [tag, setTag] = useState<string | null>(null);
-  const list = tag ? items.filter((s) => s.tag === tag) : items;
+  const search = (query.trim() || tag || '').slice(0, 60);
+  const online = useOnlineLibrary('stickers', search);
+  const isOnline = online.configured === true;
+  const q = query.trim().toLowerCase();
+  const builtIn = (tag ? items.filter((s) => s.tag === tag) : items).filter((s) => !q || s.title.toLowerCase().includes(q));
+  const list = isOnline ? [...online.items, ...builtIn] : builtIn;
   return (
     <div className="space-y-2">
-      <span className="pk-label text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">Moving stickers ({items.length})</span>
-      <div className="flex gap-1 overflow-x-auto no-scrollbar">
-        {[null, ...tags].map((t) => (
-          <button key={t ?? 'all'} type="button" onClick={() => setTag(t)} data-tag={t ?? 'all'} className={`pk-chip ${tag === t ? 'is-on' : ''} px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap cursor-pointer border ${tag === t ? 'border-noob text-noob bg-noob/10' : 'border-zinc-800 text-zinc-400 hover:text-white'}`}>
-            {t ?? 'All'}
-          </button>
-        ))}
-      </div>
-      <div className="grid grid-cols-4 gap-1.5">
-        {list.map((s) => (
-          <button key={s.id} type="button" onClick={() => onPick(s.url)} title={s.title} aria-label={s.title} className="pk-tile aspect-square rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center p-1.5 cursor-pointer transition-all" data-testid="moving-sticker">
-            <img src={s.preview || s.url} alt="" loading="lazy" decoding="async" draggable={false} className="max-w-full max-h-full object-contain" />
-          </button>
-        ))}
-      </div>
+      <span className="pk-label text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">{isOnline ? 'Moving stickers' : `Moving stickers (${items.length})`}</span>
+      {isOnline && (
+        <div className="relative">
+          <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search all stickers" className="pk-input w-full bg-zinc-900 text-xs text-white pl-8 pr-2 py-2 rounded-xl border border-zinc-800 focus:border-noob outline-none placeholder:text-zinc-600" />
+        </div>
+      )}
+      <Chips tags={tags} value={tag} onChange={setTag} allLabel={isOnline ? 'Trending' : 'All'} />
+      {list.length === 0 ? (
+        <p className="text-center text-[11px] text-zinc-500 py-6">{online.loading ? 'Searching…' : 'No stickers found.'}</p>
+      ) : (
+        <div className="grid grid-cols-4 gap-1.5">
+          {list.map((s) => (
+            <button key={s.id} type="button" onClick={() => onPick(s.url)} title={s.title} aria-label={s.title} className="pk-tile aspect-square rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center p-1.5 cursor-pointer transition-all" data-testid="moving-sticker">
+              <img src={s.preview || s.url} alt="" loading="lazy" decoding="async" draggable={false} className="max-w-full max-h-full object-contain" />
+            </button>
+          ))}
+        </div>
+      )}
+      {isOnline && <LoadMore onSeen={online.loadMore} show={online.more} loading={online.loading && list.length > 0} />}
     </div>
   );
 };

@@ -4280,12 +4280,12 @@ export async function recordSignupDevice(): Promise<void> {
   }
 }
 
-export async function searchGifs(query: string): Promise<{ configured: boolean; gifs: GifItem[] }> {
+export async function searchGifs(query: string, offset = 0, kind: 'gifs' | 'stickers' = 'gifs'): Promise<{ configured: boolean; gifs: GifItem[]; more?: boolean }> {
   try {
-    const { data, error } = await supabase.functions.invoke(AI_FUNCTION, { body: { action: 'gifs', q: query, lang: getLanguage() } });
+    const { data, error } = await supabase.functions.invoke(AI_FUNCTION, { body: { action: 'gifs', q: query, lang: getLanguage(), offset, kind } });
     if (error || !data?.configured) return { configured: false, gifs: [] };
     const gifs = (Array.isArray(data.gifs) ? data.gifs : []).filter((g: any) => g && typeof g.url === 'string' && /^https:\/\//.test(g.url)).map((g: any) => ({ id: String(g.id), title: String(g.title || 'GIF'), url: g.url, preview: typeof g.preview === 'string' ? g.preview : undefined }));
-    return { configured: true, gifs };
+    return { configured: true, gifs, more: !!data.more };
   } catch {
     return { configured: false, gifs: [] };
   }

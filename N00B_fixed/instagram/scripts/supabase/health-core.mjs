@@ -12,7 +12,7 @@ export function buildProbes({ site, supabaseUrl, key }) {
       // file. That answer comes from the running site's own front door, so the site is up: it is not counted as a failure.
       const cf = (r.headers.get('cf-mitigated') || '') + ' ' + (r.headers.get('server') || '');
       if ((r.status === 403 || r.status === 503) && (/challenge/i.test(cf) || (/cloudflare/i.test(cf) && /challenge|just a moment|cf-chl|attention required|error 1020|access denied/i.test(t)))) return true;
-      return `HTTP ${r.status}${/cloudflare/i.test(cf) ? ' from Cloudflare' : ''} [${cf.trim()}] ${String(t).replace(/<[^>]*>/g, ' ').replace(/s+/g, ' ').trim().slice(0, 80)}`;
+      return `HTTP ${r.status}${/cloudflare/i.test(cf) ? ' from Cloudflare' : ''} [${cf.trim()}] ${String(t).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80)}`;
     } },
     { id: 'signin', label: 'Sign-in service', ...sb('/auth/v1/health'), judge: (r) => r.ok || `HTTP ${r.status}` },
     { id: 'database', label: 'Database', ...sb('/rest/v1/rpc/usage_probe', { method: 'POST', body: '{}' }), judge: (r, t) => { if (!r.ok) return `HTTP ${r.status}`; try { return Number.isFinite(Number(JSON.parse(t)?.db_bytes)) || 'unexpected answer'; } catch { return 'unexpected answer'; } } },

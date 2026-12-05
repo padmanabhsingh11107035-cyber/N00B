@@ -2970,6 +2970,9 @@ export const ChatView: React.FC<ChatViewProps> = ({
 
                   {activePickerTab === 'stickers' && (
                     <div className="space-y-3">
+                      {/* the 100 moving stickers first, so they are the first thing seen */}
+                      <MovingStickerPanel items={MORE_STICKERS} tags={STICKER_TAGS} onPick={handleSendGif} />
+
                       <input
                         ref={stickerFileInputRef}
                         type="file"
@@ -3063,8 +3066,6 @@ export const ChatView: React.FC<ChatViewProps> = ({
                           ))}
                         </div>
                       </div>
-
-                      <MovingStickerPanel items={MORE_STICKERS} tags={STICKER_TAGS} onPick={handleSendGif} />
 
                       <AnimatedStickerPanel onPick={handleSendGif} />
                     </div>

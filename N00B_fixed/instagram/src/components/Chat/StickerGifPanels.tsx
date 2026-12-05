@@ -115,7 +115,7 @@ export const GifPanel: React.FC<GifPanelProps> = ({ curated, tags, onPick }) => 
         <div className="flex gap-1 overflow-x-auto no-scrollbar">
           {[null, ...tags].map((t) => (
             <button key={t ?? 'all'} type="button" onClick={() => setTag(t)} className={`pk-chip ${tag === t ? 'is-on' : ''} px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap cursor-pointer border ${tag === t ? 'border-noob text-noob bg-noob/10' : 'border-zinc-800 text-zinc-400 hover:text-white'}`}>
-              {t ?? 'All'}
+              {t ?? `All ${curated.length}`}
             </button>
           ))}
         </div>
@@ -152,7 +152,7 @@ export const MovingStickerPanel: React.FC<MovingStickerPanelProps> = ({ items, t
       <span className="pk-label text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">Moving stickers ({items.length})</span>
       <div className="flex gap-1 overflow-x-auto no-scrollbar">
         {[null, ...tags].map((t) => (
-          <button key={t ?? 'all'} type="button" onClick={() => setTag(t)} className={`pk-chip ${tag === t ? 'is-on' : ''} px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap cursor-pointer border ${tag === t ? 'border-noob text-noob bg-noob/10' : 'border-zinc-800 text-zinc-400 hover:text-white'}`}>
+          <button key={t ?? 'all'} type="button" onClick={() => setTag(t)} data-tag={t ?? 'all'} className={`pk-chip ${tag === t ? 'is-on' : ''} px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap cursor-pointer border ${tag === t ? 'border-noob text-noob bg-noob/10' : 'border-zinc-800 text-zinc-400 hover:text-white'}`}>
             {t ?? 'All'}
           </button>
         ))}

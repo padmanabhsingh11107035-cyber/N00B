@@ -394,6 +394,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
   const [showAttachMenu, setShowAttachMenu] = useState(false);
   // Location / poll / event (ChatCards.tsx): which make-one screen is open, and the votes / answers of the poll and event messages in this chat
   const [cardSheet, setCardSheet] = useState<'loc' | 'poll' | 'event' | null>(null);
+  const [timeShownId, setTimeShownId] = useState<string | null>(null);   // the bubbles show no time; tapping one shows its time (tap again to hide)
   const [answers, setAnswers] = useState<Answers>({});
   const [isUploadingAttachment, setIsUploadingAttachment] = useState(false);
   const [attachProgress, setAttachProgress] = useState<UploadProgress | null>(null);   // "Making the video smaller... 40%" / "Uploading... 70%"
@@ -2265,7 +2266,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
           )}
 
           {/* Messages History Container */}
-          <div ref={messagesScrollRef} onScroll={handleMessagesScroll} className={`${cs['chat.wallpaper'] === 'plain' ? 'bg-page' : cs['chat.wallpaper'] === 'dark' ? 'bg-black' : 'chat-wallpaper'} flex-1 overflow-y-auto p-4 space-y-3 scroll-smooth`}>
+          <div ref={messagesScrollRef} onScroll={handleMessagesScroll} className={`chat-v2-scroll ${cs['chat.wallpaper'] === 'plain' ? 'bg-page' : cs['chat.wallpaper'] === 'dark' ? 'bg-black' : 'chat-wallpaper'} flex-1 overflow-y-auto p-4 space-y-3 scroll-smooth`}>
             {/* Encryption notice banner */}
             {cs['chat.encryptionNotice'] && (
             <div className="flex justify-center my-2">
@@ -2351,7 +2352,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                     <MoreVertical className="w-4 h-4" />
                   </div>
                   <div
-                    className={`flex flex-col w-full select-none ${isMine ? 'items-end' : 'items-start'} ${activeChat?.isGroup && !isMine ? 'relative pl-8' : ''}`}
+                    className={`flex flex-col w-full select-none ${isMine ? 'items-end' : 'items-start'} ${activeChat?.isGroup && !isMine ? 'relative pl-9' : ''}`}
                     style={{ WebkitTouchCallout: 'none', WebkitUserSelect: 'none' }}
                     onTouchStart={(e) => handleBubbleTouchStart(e, m.id, m)}
                     onTouchMove={(e) => handleBubbleTouchMove(e, m)}
@@ -2360,7 +2361,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                   >
                   {/* In group chats: the picture beside the last message of a block, the name above the first */}
                   {activeChat?.isGroup && !isMine && runLast && (
-                    <img src={senderAvatar} alt="" className="msg-pic absolute left-0 bottom-0 w-6 h-6 rounded-full object-cover" referrerPolicy="no-referrer" data-testid="msg-run-pic" />
+                    <img src={senderAvatar} alt="" className="msg-pic absolute left-0 bottom-0 w-7 h-7 rounded-full object-cover" referrerPolicy="no-referrer" data-testid="msg-run-pic" />
                   )}
                   {activeChat?.isGroup && !isMine && runFirst && (
                     <div className="msg-who flex items-center gap-1.5 mb-1 px-1 text-[11px] font-semibold">
@@ -2379,6 +2380,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                               : 'msg-bub-theirs'
                           }`
                     }
+                    onClick={(e) => { if (!(e.target as HTMLElement).closest('button, a, input, textarea, audio, video')) setTimeShownId((v) => (v === m.id ? null : m.id)); }}
                     style={
                       !isSticker && isMine && !isDefaultAccent(activeTheme)
                         ? bubbleStyle(ownBubbleColor(activeTheme, ownOrder.get(m.id) ?? 0))
@@ -2669,7 +2671,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                     )}
 
                     {/* Time and ticks: only on the last message of a block (or an edited one) */}
-                    {(runLast || m.isEdited) && (
+                    {(timeShownId === m.id || m.isEdited) && (
                     <div className="msg-meta flex items-center justify-end gap-1.5 mt-0.5 text-[10px]">
                       <span>{fmtClock(m.createdAt)}</span>
                       {m.isEdited && <span className="italic">(edited)</span>}

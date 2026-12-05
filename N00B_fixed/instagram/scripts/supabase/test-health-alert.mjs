@@ -11,10 +11,13 @@ const probes = buildProbes({ site: 'https://noobsocials.com', supabaseUrl: 'http
 check(probes.map((p) => p.id).join() === 'website,signin,database,storage', 'it checks the website, sign-in, database and file storage');
 check(probes.every((p) => /^https:\/\//.test(p.url)), 'every check is an https address');
 
-const answer = (status, body = '') => async () => ({ ok: status >= 200 && status < 300, status, text: async () => body });
+const answer = (status, body = '', hdrs = {}) => async () => ({ ok: status >= 200 && status < 300, status, headers: new Headers(hdrs), text: async () => body });
 const byId = Object.fromEntries(probes.map((p) => [p.id, p]));
 check((await runProbe(byId.website, answer(200, '{"latestBuild":305}'))).ok === true, 'the website counts as working when it answers with its version file');
 check((await runProbe(byId.website, answer(200, '<html>an error page</html>'))).ok === false, 'a page that is not the version file is NOT counted as working');
+check((await runProbe(byId.website, answer(403, '<html>Just a moment...</html>', { 'cf-mitigated': 'challenge', server: 'cloudflare' }))).ok === true, 'Cloudflare asking a GitHub machine to prove it is human means the site is up');
+check((await runProbe(byId.website, answer(403, 'Forbidden', { server: 'nginx' }))).ok === false, 'any other 403 still counts as broken');
+check((await runProbe(byId.website, answer(500, 'oops', { server: 'cloudflare' }))).ok === false, 'a real error from the site still counts as broken');
 check((await runProbe(byId.signin, answer(200, '{}'))).ok === true && (await runProbe(byId.signin, answer(503))).ok === false, 'sign-in: 200 works, 503 does not');
 check((await runProbe(byId.database, answer(200, '{"db_bytes":1234}'))).ok === true, 'the database counts as working when it answers its size');
 check((await runProbe(byId.database, answer(200, '"nonsense"'))).ok === false, 'an unexpected database answer is not counted as working');

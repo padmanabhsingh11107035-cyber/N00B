@@ -85,6 +85,8 @@ import { setVisibleInterval } from '../../utils/visibleInterval';
 import { forceStripColour } from '../../utils/statusStrip';
 import { useHeadColour } from '../../utils/chatHeadColour';
 import { MessagesList } from './MessagesList';
+import './chatRoom.css';
+import { Sticker as StickerIcon } from 'lucide-react';
 import { CardBubble, LocationSheet, PollSheet, EventSheet } from './ChatCards';
 import { parseCard, cardText, cardSummary, type ChatCard } from './chatCardFormat';
 import { fetchChatAnswers, setChatAnswer, type Answers } from '../../services/chatAnswersApi';
@@ -388,6 +390,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
   // difference from every proven-working picker elsewhere in the app.
   const chatPhotoInputRef = useRef<HTMLInputElement>(null);
   const chatVideoInputRef = useRef<HTMLInputElement>(null);
+  const chatCameraInputRef = useRef<HTMLInputElement>(null);   // the phone's camera straight away (capture); on a laptop it is the ordinary picture picker
   const [showAttachMenu, setShowAttachMenu] = useState(false);
   // Location / poll / event (ChatCards.tsx): which make-one screen is open, and the votes / answers of the poll and event messages in this chat
   const [cardSheet, setCardSheet] = useState<'loc' | 'poll' | 'event' | null>(null);
@@ -1415,6 +1418,12 @@ export const ChatView: React.FC<ChatViewProps> = ({
     return () => { alive = false; stop(); };
   }, [activeChat?.id, answerIdsKey]);
 
+  // the last message I sent in the open chat: "Seen" goes under it once it is read
+  const lastMineId = (() => {
+    for (let i = messages.length - 1; i >= 0; i--) if (messages[i].senderId === currentUser.id || messages[i].senderId === 'u_me') return messages[i].id;
+    return null;
+  })();
+
   const answerCard = async (messageId: string, choice: number[]) => {
     const before = answers[messageId] || [];
     const mine = before.filter((a) => a.u !== currentUser.id);
@@ -1979,7 +1988,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
 
         {/* RIGHT COLUMN: Active Conversation View */}
         <section
-          className={`flex-1 flex flex-col bg-zinc-950 relative min-w-0 ${
+          className={`chat-v2 flex-1 flex flex-col bg-zinc-950 relative min-w-0 ${
             mobileView === 'list' ? 'hidden' : 'flex'
           }`}
           style={{
@@ -2021,16 +2030,11 @@ export const ChatView: React.FC<ChatViewProps> = ({
               >
                 <div className="relative shrink-0">
                   {activeChat?.isGroup ? (
-                    <div className="relative">
-                      <img
-                        src={activeChat.avatar || '/noob-logo-circle.png'}
-                        alt=""
-                        className="w-10 h-10 rounded-full object-cover ring-2 ring-purple-500/60 group-hover:scale-105 transition-transform"
-                      />
-                      <span className="absolute -bottom-0.5 -right-0.5 px-1 py-0.2 rounded bg-purple-600 text-white text-[7px] font-black uppercase">
-                        group
-                      </span>
-                    </div>
+                    <img
+                      src={activeChat.avatar || '/noob-logo-circle.png'}
+                      alt=""
+                      className="chat-head-pic w-10 h-10 rounded-full object-cover"
+                    />
                   ) : (
                     <div className="relative">
                       <img
@@ -2040,7 +2044,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                           'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80'
                         }
                         alt=""
-                        className="w-10 h-10 rounded-full object-cover ring-1 ring-noob"
+                        className="chat-head-pic w-10 h-10 rounded-full object-cover"
                       />
                       {headerPartner && isUserOnline(headerPartner.id) && (
                         <span className="absolute bottom-0 right-0 w-3 h-3 bg-noob rounded-full border border-black" />
@@ -2087,8 +2091,14 @@ export const ChatView: React.FC<ChatViewProps> = ({
 
                   <div className="chat-sub text-[13px] leading-tight text-zinc-400 flex items-center gap-x-2 min-w-0 overflow-hidden whitespace-nowrap">
                     {activeChat?.isGroup && (
-                      <span className="text-purple-300 font-medium flex items-center gap-1">
-                        <Users className="w-3 h-3" /> {(activeChat.participants || []).length} members
+                      <span className="chat-head-members truncate min-w-0" data-testid="chat-head-members">
+                        {(() => {
+                          const others = (activeChat.participants || []).filter((p) => p.id !== currentUser.id);
+                          const first = (u: User) => (u.displayName || u.username || '').split(' ')[0] || u.username;
+                          if (others.length === 0) return 'Only you';
+                          if (others.length <= 2) return others.map(first).join(' and ');
+                          return `${others.slice(0, 2).map(first).join(', ')} and ${others.length - 2} more`;
+                        })()}
                       </span>
                     )}
                     {!activeChat?.isGroup && headerPartner && (isUserOnline(headerPartner.id) ? (
@@ -2288,6 +2298,12 @@ export const ChatView: React.FC<ChatViewProps> = ({
 
             {filteredMessages.map((m, mIdx) => {
               const dayHeading = chatDayHeading(m.createdAt, mIdx > 0 ? filteredMessages[mIdx - 1].createdAt : null);
+              // messages from the same person close together form one block: the name only above the first, the picture and the time only at the last
+              const sameRun = (a?: Message, b?: Message) => !!a && !!b && a.senderId === b.senderId && Math.abs(Date.parse(b.createdAt) - Date.parse(a.createdAt)) < 5 * 60 * 1000;
+              const prevMsg = mIdx > 0 ? filteredMessages[mIdx - 1] : undefined;
+              const nextMsg = filteredMessages[mIdx + 1];
+              const runFirst = !!dayHeading || !sameRun(prevMsg, m);
+              const runLast = !sameRun(m, nextMsg) || (!!nextMsg && !!chatDayHeading(nextMsg.createdAt, m.createdAt));
               const isMine =
                 m.senderId === currentUser.id ||
                 m.senderId === 'u_me' ||
@@ -2319,8 +2335,9 @@ export const ChatView: React.FC<ChatViewProps> = ({
                 <div
                   key={m.id}
                   className={`relative flex flex-col group ${isMine ? 'items-end' : 'items-start'}`}
+                  style={{ marginBlockEnd: runLast ? 10 : 2 }}
                 >
-                  {dayHeading && <div className="self-center my-1 px-3 py-1 rounded-lg bg-black/45 text-white text-[11.5px] font-semibold" data-testid="chat-day-heading">{dayHeading}</div>}
+                  {dayHeading && <div className="chat-day self-center my-2 px-3 py-1 rounded-full text-[11.5px] font-semibold" data-testid="chat-day-heading">{dayHeading}</div>}
                   <div
                     className="swipe-reply-icon absolute inset-y-0 right-0 flex items-center pr-1 text-noob pointer-events-none"
                     style={{ opacity: 0 }}
@@ -2334,22 +2351,19 @@ export const ChatView: React.FC<ChatViewProps> = ({
                     <MoreVertical className="w-4 h-4" />
                   </div>
                   <div
-                    className={`flex flex-col w-full select-none ${isMine ? 'items-end' : 'items-start'}`}
+                    className={`flex flex-col w-full select-none ${isMine ? 'items-end' : 'items-start'} ${activeChat?.isGroup && !isMine ? 'relative pl-8' : ''}`}
                     style={{ WebkitTouchCallout: 'none', WebkitUserSelect: 'none' }}
                     onTouchStart={(e) => handleBubbleTouchStart(e, m.id, m)}
                     onTouchMove={(e) => handleBubbleTouchMove(e, m)}
                     onTouchEnd={(e) => handleBubbleTouchEnd(e, m)}
                     onContextMenu={(e) => handleBubbleContextMenu(e, m)}
                   >
-                  {/* In Group Chats: Show sender name for incoming messages */}
-                  {activeChat?.isGroup && !isMine && (
-                    <div className="msg-who flex items-center gap-1.5 mb-1 px-1 text-[10px] text-zinc-400 font-semibold">
-                      <img
-                        src={senderAvatar}
-                        alt={senderName}
-                        className="w-4 h-4 rounded-full object-cover border border-zinc-700 shrink-0"
-                        referrerPolicy="no-referrer"
-                      />
+                  {/* In group chats: the picture beside the last message of a block, the name above the first */}
+                  {activeChat?.isGroup && !isMine && runLast && (
+                    <img src={senderAvatar} alt="" className="msg-pic absolute left-0 bottom-0 w-6 h-6 rounded-full object-cover" referrerPolicy="no-referrer" data-testid="msg-run-pic" />
+                  )}
+                  {activeChat?.isGroup && !isMine && runFirst && (
+                    <div className="msg-who flex items-center gap-1.5 mb-1 px-1 text-[11px] font-semibold">
                       <span>{senderName}</span>
                       {senderVerified && <VerifiedBadge size="xs" />}
                     </div>
@@ -2359,7 +2373,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                     className={
                       isSticker
                         ? 'max-w-[62%] relative'
-                        : `max-w-[82%] px-4 py-2.5 rounded-[22px] text-[13.5px] leading-snug relative ${
+                        : `msg-b2 max-w-[78%] px-3.5 py-2 text-[14px] leading-snug relative ${isMine ? 'is-mine' : 'is-theirs'} ${runFirst ? 'run-first' : ''} ${runLast ? 'run-last' : ''} ${
                             isMine
                               ? (isDefaultAccent(activeTheme) ? 'msg-bub-mine' : 'text-white')
                               : 'msg-bub-theirs'
@@ -2654,8 +2668,9 @@ export const ChatView: React.FC<ChatViewProps> = ({
                       </p>
                     )}
 
-                    {/* Timestamp & Double Check Status */}
-                    <div className={`flex items-center justify-end gap-1.5 mt-1 text-[10px] ${isMine ? 'text-white/80' : 'text-zinc-400'}`}>
+                    {/* Time and ticks: only on the last message of a block (or an edited one) */}
+                    {(runLast || m.isEdited) && (
+                    <div className="msg-meta flex items-center justify-end gap-1.5 mt-0.5 text-[10px]">
                       <span>{fmtClock(m.createdAt)}</span>
                       {m.isEdited && <span className="italic">(edited)</span>}
 
@@ -2664,17 +2679,16 @@ export const ChatView: React.FC<ChatViewProps> = ({
                         <div className="flex items-center shrink-0 ml-0.5">
                           {/* two grey ticks once it is sent, two blue ones only once somebody has seen it (the same in the chat list and after coming back to the chat) */}
                           {m.status === 'read' ? (
-                            <CheckCheck
-                              className="w-3.5 h-3.5 text-[#00E5FF] drop-shadow-[0_0_5px_rgba(0,229,255,0.7)]"
-                              title="Seen"
-                            />
+                            <CheckCheck className="msg-tick-read w-3.5 h-3.5" title="Seen" />
                           ) : (
-                            <CheckCheck className="w-3.5 h-3.5 text-white/70" title="Sent" />
+                            <CheckCheck className="w-3.5 h-3.5" title="Sent" />
                           )}
                         </div>
                       )}
                     </div>
+                    )}
                   </div>
+                  {isMine && !activeChat?.isGroup && m.status === 'read' && m.id === lastMineId && <span className="chat-seen" data-testid="chat-seen">Seen</span>}
 
                   {/* Reactions — tap one to add/switch/remove yours. Press-and-hold (or right-click)
                       the bubble itself for Reply/Edit/Delete/Translate and to add a new reaction;
@@ -3166,7 +3180,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                 </button>
               </div>
             ) : (
-            <form onSubmit={handleSendMessage} className="flex items-end gap-1.5 relative rounded-[26px] bg-zinc-900/90 border border-white/10 px-1.5 py-1.5" data-testid="chat-composer">
+            <form onSubmit={handleSendMessage} className="flex items-end gap-1.5 relative" data-testid="chat-composer">
               {mention && (() => {
                 const q = mention.q.toLowerCase();
                 const list = (activeChat?.participants || [])
@@ -3188,125 +3202,93 @@ export const ChatView: React.FC<ChatViewProps> = ({
                   </div>
                 );
               })()}
-              <div className="relative mb-[3px]">
-                <button
-                  type="button"
-                  onClick={() => setShowAttachMenu((v) => !v)}
-                  disabled={isUploadingAttachment}
-                  className="w-10 h-10 rounded-full flex items-center justify-center cursor-pointer disabled:opacity-50 text-white shadow-md"
-                  style={{ background: bubbleStyle(activeTheme).background }}
-                  title="Attach a photo or video"
-                  aria-label="Attach a photo or video"
-                  data-testid="composer-plus"
-                >
-                  {isUploadingAttachment ? <RefreshCw className="w-5 h-5 animate-spin" /> : <Plus className="w-5 h-5" />}
+              <div className="cmp-pill flex-1 min-w-0 flex items-end gap-1 rounded-[24px] p-1">
+                <button type="button" onClick={() => chatCameraInputRef.current?.click()} disabled={isUploadingAttachment} className="cmp-cam w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-60" title="Take a photo" aria-label="Camera" data-testid="composer-camera">
+                  {isUploadingAttachment ? <RefreshCw className="w-[18px] h-[18px] animate-spin" /> : <Camera className="w-[19px] h-[19px]" />}
                 </button>
-                {showAttachMenu && (
-                  <div className="absolute bottom-full mb-2 left-0 bg-zinc-900 border border-zinc-700 rounded-2xl shadow-2xl p-1.5 flex flex-col gap-1 z-20 min-w-[150px]">
-                    <button
-                      type="button"
-                      onClick={() => { setShowAttachMenu(false); chatPhotoInputRef.current?.click(); }}
-                      className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-zinc-800 text-xs font-bold text-white cursor-pointer text-left"
-                    >
-                      <Image className="w-4 h-4 text-cyan-400" /> Photo
+                  <textarea
+                    ref={composerInputRef}
+                    rows={1}
+                    placeholder="Message..."
+                    aria-label="Message"
+                    data-testid="chat-input"
+                    value={inputText}
+                    onChange={handleInputChange}
+                    onKeyDown={(e) => {
+                      // Enter sends (Shift+Enter = new line). On a phone the Enter key stays a new line; the Send button sends.
+                      if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia('(pointer: fine)').matches) {
+                        e.preventDefault();
+                        if (inputText.trim()) e.currentTarget.form?.requestSubmit();
+                      }
+                    }}
+                    onKeyUp={(e) => { if (e.key !== 'Enter') updateMention(e.currentTarget.value, e.currentTarget.selectionStart); }}
+                    onClick={(e) => updateMention(e.currentTarget.value, e.currentTarget.selectionStart)}
+                    className="chat-input-grow cmp-input flex-1 w-full min-w-0 bg-transparent text-[15px] focus:outline-none py-1.5 mb-[2px] resize-none leading-snug"
+                    style={{ minHeight: 32, maxHeight: 140, overflowY: 'auto' }}
+                  />
+                {!inputText.trim() ? (
+                  <>
+                    <button type="button" onClick={startRecordingVoice} disabled={isUploadingAttachment} className="cmp-icon w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-50" title="Record a voice message" aria-label="Voice message" data-testid="composer-mic">
+                      <Mic className="w-[21px] h-[21px]" />
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => { setShowAttachMenu(false); chatVideoInputRef.current?.click(); }}
-                      className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-zinc-800 text-xs font-bold text-white cursor-pointer text-left"
-                    >
-                      <Film className="w-4 h-4 text-cyan-400" /> Video
+                    <button type="button" onClick={() => chatPhotoInputRef.current?.click()} disabled={isUploadingAttachment} className="cmp-icon w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-50" title="Choose a picture" aria-label="Picture" data-testid="composer-gallery">
+                      <Image className="w-[21px] h-[21px]" />
                     </button>
-                    <button
-                      type="button"
-                      data-testid="attach-location"
-                      onClick={() => { setShowAttachMenu(false); setCardSheet('loc'); }}
-                      className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-zinc-800 text-xs font-bold text-white cursor-pointer text-left"
-                    >
-                      <LocationIcon className="w-4 h-4 text-emerald-400" /> Location
+                    <button type="button" onClick={() => setShowAttachMenu((v) => !v)} disabled={isUploadingAttachment} className={`cmp-icon w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-50 ${showAttachMenu ? 'is-open' : ''}`} title="More" aria-label="More: location, poll, event, GIF, stickers" aria-expanded={showAttachMenu} data-testid="composer-plus">
+                      <Plus className="w-[22px] h-[22px] transition-transform" style={{ transform: showAttachMenu ? 'rotate(45deg)' : undefined }} />
                     </button>
-                    <button
-                      type="button"
-                      data-testid="attach-poll"
-                      onClick={() => { setShowAttachMenu(false); setCardSheet('poll'); }}
-                      className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-zinc-800 text-xs font-bold text-white cursor-pointer text-left"
-                    >
-                      <PollIcon className="w-4 h-4 text-amber-400" /> Poll
+                  </>
+                ) : (
+                  <button type="submit" className="cmp-send w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer" aria-label="Send" data-testid="composer-send">
+                    <Send className="w-[17px] h-[17px]" />
+                  </button>
+                )}
+              </div>
+              {showAttachMenu && (
+                <>
+                  <div className="fixed inset-0 z-30" onClick={() => setShowAttachMenu(false)} aria-hidden="true" data-noob-keep />
+                  <div className="cmp-grid absolute bottom-full mb-2 left-0 right-0 sm:left-auto sm:w-[360px] z-40 rounded-[22px] p-4 grid grid-cols-4 gap-y-4 gap-x-1" data-testid="attach-grid">
+                    <button type="button" data-testid="attach-photo" onClick={() => { setShowAttachMenu(false); chatPhotoInputRef.current?.click(); }} className="cmp-item flex flex-col items-center gap-1.5 cursor-pointer">
+                      <span className="cmp-item-ring w-12 h-12 rounded-full flex items-center justify-center" style={{ color: '#3b82f6' }}><Image className="w-[22px] h-[22px]" /></span>
+                      <span className="text-[11.5px] font-medium">Photos</span>
                     </button>
-                    <button
-                      type="button"
-                      data-testid="attach-event"
-                      onClick={() => { setShowAttachMenu(false); setCardSheet('event'); }}
-                      className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-zinc-800 text-xs font-bold text-white cursor-pointer text-left"
-                    >
-                      <EventIcon className="w-4 h-4 text-rose-400" /> Event
+                    <button type="button" data-testid="attach-camera" onClick={() => { setShowAttachMenu(false); chatCameraInputRef.current?.click(); }} className="cmp-item flex flex-col items-center gap-1.5 cursor-pointer">
+                      <span className="cmp-item-ring w-12 h-12 rounded-full flex items-center justify-center" style={{ color: '#e5e7eb' }}><Camera className="w-[22px] h-[22px]" /></span>
+                      <span className="text-[11.5px] font-medium">Camera</span>
+                    </button>
+                    <button type="button" data-testid="attach-video" onClick={() => { setShowAttachMenu(false); chatVideoInputRef.current?.click(); }} className="cmp-item flex flex-col items-center gap-1.5 cursor-pointer">
+                      <span className="cmp-item-ring w-12 h-12 rounded-full flex items-center justify-center" style={{ color: '#a78bfa' }}><Film className="w-[22px] h-[22px]" /></span>
+                      <span className="text-[11.5px] font-medium">Video</span>
+                    </button>
+                    <button type="button" data-testid="attach-location" onClick={() => { setShowAttachMenu(false); setCardSheet('loc'); }} className="cmp-item flex flex-col items-center gap-1.5 cursor-pointer">
+                      <span className="cmp-item-ring w-12 h-12 rounded-full flex items-center justify-center" style={{ color: '#10b981' }}><LocationIcon className="w-[22px] h-[22px]" /></span>
+                      <span className="text-[11.5px] font-medium">Location</span>
+                    </button>
+                    <button type="button" data-testid="attach-poll" onClick={() => { setShowAttachMenu(false); setCardSheet('poll'); }} className="cmp-item flex flex-col items-center gap-1.5 cursor-pointer">
+                      <span className="cmp-item-ring w-12 h-12 rounded-full flex items-center justify-center" style={{ color: '#f59e0b' }}><PollIcon className="w-[22px] h-[22px]" /></span>
+                      <span className="text-[11.5px] font-medium">Poll</span>
+                    </button>
+                    <button type="button" data-testid="attach-event" onClick={() => { setShowAttachMenu(false); setCardSheet('event'); }} className="cmp-item flex flex-col items-center gap-1.5 cursor-pointer">
+                      <span className="cmp-item-ring w-12 h-12 rounded-full flex items-center justify-center" style={{ color: '#ef4444' }}><EventIcon className="w-[22px] h-[22px]" /></span>
+                      <span className="text-[11.5px] font-medium">Event</span>
+                    </button>
+                    <button type="button" data-testid="attach-gif" onClick={() => { setShowAttachMenu(false); setActivePickerTab('gifs'); setShowEmojiPicker(true); }} className="cmp-item flex flex-col items-center gap-1.5 cursor-pointer">
+                      <span className="cmp-item-ring w-12 h-12 rounded-full flex items-center justify-center" style={{ color: '#ec4899' }}><span className="text-[13px] font-black tracking-tight">GIF</span></span>
+                      <span className="text-[11.5px] font-medium">GIF</span>
+                    </button>
+                    <button type="button" data-testid="attach-stickers" onClick={() => { setShowAttachMenu(false); setActivePickerTab('stickers'); setShowEmojiPicker(true); }} className="cmp-item flex flex-col items-center gap-1.5 cursor-pointer">
+                      <span className="cmp-item-ring w-12 h-12 rounded-full flex items-center justify-center" style={{ color: '#22d3ee' }}><StickerIcon className="w-[22px] h-[22px]" /></span>
+                      <span className="text-[11.5px] font-medium">Stickers</span>
                     </button>
                   </div>
-                )}
-                <input ref={chatPhotoInputRef} type="file" accept="image/*" onChange={(e) => handleAttachFile(e, 'image')} className="sr-only" />
+                </>
+              )}
+              <input ref={chatPhotoInputRef} type="file" accept="image/*" onChange={(e) => handleAttachFile(e, 'image')} className="sr-only" />
+              <input ref={chatVideoInputRef} type="file" accept="video/*" onChange={(e) => handleAttachFile(e, 'video')} className="sr-only" />
+              <input ref={chatCameraInputRef} type="file" accept="image/*" capture="environment" onChange={(e) => handleAttachFile(e, 'image')} className="sr-only" />
                 {cardSheet === 'loc' && <LocationSheet onClose={() => setCardSheet(null)} onSend={(c) => { void sendCard(c); }} />}
                 {cardSheet === 'poll' && <PollSheet onClose={() => setCardSheet(null)} onSend={(c) => { void sendCard(c); }} />}
                 {cardSheet === 'event' && <EventSheet onClose={() => setCardSheet(null)} onSend={(c) => { void sendCard(c); }} />}
-                <input ref={chatVideoInputRef} type="file" accept="video/*" onChange={(e) => handleAttachFile(e, 'video')} className="sr-only" />
-              </div>
-
-              {!inputText.trim() && (
-                <>
-                  <button type="button" onClick={() => chatPhotoInputRef.current?.click()} disabled={isUploadingAttachment} className="w-9 h-9 mb-[5px] rounded-full flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/10 cursor-pointer disabled:opacity-50 shrink-0" title="Take or choose a photo" aria-label="Photo" data-testid="composer-camera">
-                    <Camera className="w-[22px] h-[22px]" />
-                  </button>
-                  <button type="button" onClick={() => chatPhotoInputRef.current?.click()} disabled={isUploadingAttachment} className="w-9 h-9 mb-[5px] rounded-full flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/10 cursor-pointer disabled:opacity-50 shrink-0" title="Choose a picture" aria-label="Picture" data-testid="composer-gallery">
-                    <Image className="w-[22px] h-[22px]" />
-                  </button>
-                  <button type="button" onClick={startRecordingVoice} disabled={isUploadingAttachment} className="w-9 h-9 mb-[5px] rounded-full flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/10 cursor-pointer disabled:opacity-50 shrink-0" title="Record a voice message" aria-label="Voice message" data-testid="composer-mic">
-                    <Mic className="w-[22px] h-[22px]" />
-                  </button>
-                </>
-              )}
-
-              <div className="chat-pill flex-1 min-w-0 flex items-end bg-black/60 border border-white/10 rounded-[22px] pl-4 pr-1 py-1 focus-within:border-white/40 transition-colors">
-                <textarea
-                  ref={composerInputRef}
-                  rows={1}
-                  placeholder="Aa"
-                  aria-label="Message"
-                  data-testid="chat-input"
-                  value={inputText}
-                  onChange={handleInputChange}
-                  onKeyDown={(e) => {
-                    // Enter sends (Shift+Enter = new line). On a phone the Enter key stays a new line; the Send button sends.
-                    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia('(pointer: fine)').matches) {
-                      e.preventDefault();
-                      if (inputText.trim()) e.currentTarget.form?.requestSubmit();
-                    }
-                  }}
-                  onKeyUp={(e) => { if (e.key !== 'Enter') updateMention(e.currentTarget.value, e.currentTarget.selectionStart); }}
-                  onClick={(e) => updateMention(e.currentTarget.value, e.currentTarget.selectionStart)}
-                  className="chat-input-grow w-full min-w-0 bg-transparent text-[15px] text-white placeholder-zinc-500 focus:outline-none py-1.5 mb-[2px] resize-none leading-snug"
-                  style={{ minHeight: 32, maxHeight: 140, overflowY: 'auto' }}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-                  className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer transition-colors ${showEmojiPicker ? 'bg-white text-black' : 'text-amber-400 hover:bg-white/10'}`}
-                  title="Emojis, GIFs & Stickers"
-                  aria-label="Emojis, GIFs and stickers"
-                >
-                  <Smile className="w-[22px] h-[22px]" />
-                </button>
-              </div>
-
-              {inputText.trim() && (
-                <button
-                  type="submit"
-                  className="w-10 h-10 mb-[3px] rounded-full flex items-center justify-center text-white shadow-md cursor-pointer shrink-0"
-                  style={{ background: bubbleStyle(activeTheme).background }}
-                  aria-label="Send"
-                  data-testid="composer-send"
-                >
-                  <Send className="w-[18px] h-[18px]" />
-                </button>
-              )}
             </form>
             )}
             </>

@@ -38,7 +38,7 @@ const api = fs.readFileSync('src/services/supabaseApi.ts', 'utf8');
 const logout = api.slice(api.indexOf('export async function logoutUser'), api.indexOf('selfEndingLogin = false; }, 5000)'));
 check(/wipeChatCaches\(\)/.test(logout), 'logoutUser wipes the chat caches');
 const view = fs.readFileSync('src/components/Chat/ChatView.tsx', 'utf8');
-const writes = view.split('\n').filter((l) => /safeLocalStorageSet\(/.test(l) && /CACHE_KEY_(MSGS|CHATS)/.test(l));
+const writes = view.split('\n').filter((l) => /safeLocalStorageSet\(/.test(l) && /CACHE_KEY_(MSGS|CHATS)/.test(l) && !/CACHE_KEY_CHATS \+ '_at'/.test(l));   // (the time the list was saved is not a message)
 check(writes.length > 0 && writes.every((l) => /cacheSafe(Messages|Chats)\(/.test(l)), `all ${writes.length} cache writes in ChatView go through the sanitiser`);
 
 console.log(`\n${passed} passed, ${failed} failed`);

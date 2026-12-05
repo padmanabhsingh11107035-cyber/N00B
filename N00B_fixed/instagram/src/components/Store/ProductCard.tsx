@@ -37,7 +37,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, canManage, on
         <button type="button" onClick={() => onOpen(product)} className="shp-title cursor-pointer text-left">
           {product.title}
         </button>
-        {choices && <span className="shp-choices truncate">{choices}</span>}
+        {choices && <span className="shp-choices block truncate">{choices}</span>}
         <span className="shp-price" aria-label={price}>
           <span className="shp-cur">{cur}</span>
           <span className="shp-amt">{amount}</span>

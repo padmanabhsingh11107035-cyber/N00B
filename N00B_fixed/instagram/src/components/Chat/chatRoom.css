@@ -1,0 +1,85 @@
+/* Inside of an open chat (2026-12-05, "option B"): the wallpaper stays, frosted top and bottom bars, white / black bubbles grouped into
+   blocks (the name above the first, the picture and the time at the last), "Seen" under your last message, one message pill with a yellow
+   camera, and the + grid. Everything is scoped to section.chat-v2, so the chat list is not touched. The ids are doubled only to outrank the
+   older chat rules in index.css. */
+
+/* inside the base layer, like the older chat rules these must beat (an !important rule outside a layer loses to one inside it) */
+@layer base {
+
+/* ---------- top bar ---------- */
+#chat-view-container#chat-view-container section.chat-v2 .chat-top.chat-bar,
+html.phone-edge #chat-view-container#chat-view-container[data-view="chat"] section.chat-v2 .chat-top {
+  background: rgba(22, 22, 22, 0.9) !important; background-image: none !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important; box-shadow: none !important;
+}
+html[data-theme="light"] #chat-view-container#chat-view-container section.chat-v2 .chat-top.chat-bar,
+html.phone-edge[data-theme="light"] #chat-view-container#chat-view-container[data-view="chat"] section.chat-v2 .chat-top {
+  background: rgba(255, 255, 255, 0.92) !important; border-bottom-color: rgba(0, 0, 0, 0.08) !important;
+}
+section.chat-v2 .chat-top h3 { font-size: 16px; font-weight: 700; }
+section.chat-v2 .chat-head-pic { box-shadow: none; border: 0; }
+section.chat-v2 .chat-head-members { color: #a1a1aa; font-weight: 500; font-size: 12.5px; }
+html[data-theme="light"] section.chat-v2 .chat-head-members { color: #6b7280; }
+
+/* ---------- day heading ---------- */
+section.chat-v2 .chat-day { background: rgba(38, 38, 38, 0.92); color: #d4d4d8; }
+html[data-theme="light"] section.chat-v2 .chat-day { background: rgba(255, 255, 255, 0.95); color: #52525b; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
+
+/* ---------- bubbles ---------- */
+section.chat-v2 .msg-b2 { border-radius: 20px; }
+section.chat-v2 .msg-b2.is-mine:not(.run-first) { border-top-right-radius: 6px; }
+section.chat-v2 .msg-b2.is-mine:not(.run-last) { border-bottom-right-radius: 6px; }
+section.chat-v2 .msg-b2.is-theirs:not(.run-first) { border-top-left-radius: 6px; }
+section.chat-v2 .msg-b2.is-theirs:not(.run-last) { border-bottom-left-radius: 6px; }
+
+/* default colours (a chat theme colour still wins: those bubbles carry their own inline background) */
+html body section.chat-v2 .msg-b2.msg-bub-mine { background: #ffffff !important; color: #0a0a0a !important; border: 0 !important; }
+html body section.chat-v2 .msg-b2.msg-bub-theirs { background: #262626 !important; color: #fafafa !important; border: 0 !important; }
+html[data-theme="light"] body section.chat-v2 .msg-b2.msg-bub-mine { background: #111111 !important; color: #ffffff !important; border: 0 !important; }
+html[data-theme="light"] body section.chat-v2 .msg-b2.msg-bub-theirs { background: #ffffff !important; color: #111111 !important; border: 1px solid rgba(0, 0, 0, 0.08) !important; }
+
+/* text inside the bubbles follows the bubble (the older rules assumed black "mine" in dark mode) */
+html body section.chat-v2 .msg-bub-mine :where(.text-white, .text-zinc-100, .text-zinc-200, .text-zinc-300):not(:where([class*="bg-black"], [class*="bg-gradient"], [class*="bg-zinc-9"], [class*="bg-noob"]) *) { color: #0a0a0a !important; }
+html body section.chat-v2 .msg-bub-theirs :where(.text-white, .text-zinc-100, .text-zinc-200, .text-zinc-300):not(:where([class*="bg-black"], [class*="bg-gradient"], [class*="bg-zinc-9"], [class*="bg-noob"]) *) { color: #fafafa !important; }
+html[data-theme="light"] body section.chat-v2 .msg-bub-mine :where(.text-white, .text-zinc-100, .text-zinc-200, .text-zinc-300):not(:where([class*="bg-black"], [class*="bg-gradient"], [class*="bg-zinc-9"], [class*="bg-noob"]) *) { color: #ffffff !important; }
+html[data-theme="light"] body section.chat-v2 .msg-bub-theirs :where(.text-white, .text-zinc-100, .text-zinc-200, .text-zinc-300):not(:where([class*="bg-black"], [class*="bg-gradient"], [class*="bg-zinc-9"], [class*="bg-noob"]) *) { color: #111111 !important; }
+html body section.chat-v2 .msg-bub-mine :where(.text-zinc-400, .text-zinc-500) { color: #6b7280 !important; }
+html body section.chat-v2 .msg-bub-theirs :where(.text-zinc-400, .text-zinc-500) { color: #a1a1aa !important; }
+html[data-theme="light"] body section.chat-v2 .msg-bub-mine :where(.text-zinc-400, .text-zinc-500) { color: #a1a1aa !important; }
+html[data-theme="light"] body section.chat-v2 .msg-bub-theirs :where(.text-zinc-400, .text-zinc-500) { color: #6b7280 !important; }
+
+section.chat-v2 .msg-meta { color: currentColor; opacity: 0.55; }
+section.chat-v2 .msg-tick-read { color: #0a8cf0; opacity: 1; }
+section.chat-v2 .msg-who { color: #a1a1aa; }
+html[data-theme="light"] section.chat-v2 .msg-who { color: #52525b; }
+section.chat-v2 .msg-pic { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.25); }
+section.chat-v2 .chat-seen { align-self: flex-end; margin: 3px 4px 0; font-size: 11.5px; font-weight: 500; color: #a1a1aa; }
+html[data-theme="light"] section.chat-v2 .chat-seen { color: #6b7280; }
+
+/* ---------- bottom bar ---------- */
+#chat-view-container#chat-view-container section.chat-v2 .chat-bar:not(.chat-top) {
+  background: rgba(22, 22, 22, 0.9) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important; padding: 8px 10px !important;
+}
+html[data-theme="light"] #chat-view-container#chat-view-container section.chat-v2 .chat-bar:not(.chat-top) { background: rgba(255, 255, 255, 0.92) !important; border-top-color: rgba(0, 0, 0, 0.08) !important; }
+#chat-view-container#chat-view-container section.chat-v2 [data-testid="chat-composer"] { background: transparent !important; border: 0 !important; padding: 0 !important; }
+section.chat-v2 .cmp-pill { background: #262626; }
+html[data-theme="light"] section.chat-v2 .cmp-pill { background: #efefef; }
+section.chat-v2 .cmp-cam, section.chat-v2 .cmp-send { background: #ffd21f; color: #111; }
+section.chat-v2 .cmp-icon { color: #f4f4f5; }
+section.chat-v2 .cmp-icon:hover, section.chat-v2 .cmp-icon.is-open { background: rgba(255, 255, 255, 0.1); }
+html[data-theme="light"] section.chat-v2 .cmp-icon { color: #111; }
+html[data-theme="light"] section.chat-v2 .cmp-icon:hover, html[data-theme="light"] section.chat-v2 .cmp-icon.is-open { background: rgba(0, 0, 0, 0.06); }
+section.chat-v2 .cmp-input { color: #fafafa; }
+section.chat-v2 .cmp-input::placeholder { color: #8e8e93; }
+html[data-theme="light"] section.chat-v2 .cmp-input { color: #111; }
+
+/* the + grid */
+section.chat-v2 .cmp-grid { background: #1c1c1e; color: #fff; border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
+section.chat-v2 .cmp-item-ring { background: #2c2c2e; transition: transform 0.15s ease; }
+section.chat-v2 .cmp-item:active .cmp-item-ring { transform: scale(0.92); }
+html[data-theme="light"] section.chat-v2 .cmp-grid { background: #ffffff; color: #111; border-color: rgba(0, 0, 0, 0.08); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.16); }
+html[data-theme="light"] section.chat-v2 .cmp-item-ring { background: #f2f2f7; }
+html[data-theme="light"] section.chat-v2 .cmp-item-ring[style*="#e5e7eb"] { color: #3f3f46 !important; }
+}

@@ -80,7 +80,7 @@ export const EmojiPanel: React.FC<EmojiPanelProps> = ({ onPick }) => {
   if (!data) return <p className="text-center text-[11px] text-zinc-500 py-8">Loading emoji…</p>;
 
   const grid = (list: EmojiEntry[]) => (
-    <div className="grid grid-cols-8 gap-0.5 text-[22px]">
+    <div className="pk-emoji-grid grid grid-cols-8 gap-0.5 text-[22px]">
       {list.map((e) => {
         const ch = withTone(e, tone);
         return (
@@ -101,11 +101,11 @@ export const EmojiPanel: React.FC<EmojiPanelProps> = ({ onPick }) => {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search emoji"
-            className="w-full bg-zinc-900 text-xs text-white pl-8 pr-2 py-2 rounded-xl border border-zinc-800 focus:border-noob outline-none placeholder:text-zinc-600"
+            className="pk-input w-full bg-zinc-900 text-xs text-white pl-8 pr-2 py-2 rounded-xl border border-zinc-800 focus:border-noob outline-none placeholder:text-zinc-600"
           />
         </div>
         <div className="relative">
-          <button type="button" onClick={() => setShowTones((v) => !v)} className="h-8 px-2 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-base cursor-pointer" title="Skin tone" aria-label="Skin tone" translate="no">
+          <button type="button" onClick={() => setShowTones((v) => !v)} className="pk-tone h-8 px-2 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-zinc-600 text-base cursor-pointer" title="Skin tone" aria-label="Skin tone" translate="no">
             {'👋' + TONES[tone]}
           </button>
           {showTones && (
@@ -134,11 +134,11 @@ export const EmojiPanel: React.FC<EmojiPanelProps> = ({ onPick }) => {
               </button>
             ))}
           </div>
-          <div ref={scroller} className="max-h-60 overflow-y-auto pr-1 space-y-3">
+          <div ref={scroller} className="pk-emoji-scroll max-h-60 overflow-y-auto pr-1 space-y-3">
             {recent.length > 0 && (
               <div>
-                <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block mb-1">Recently used</span>
-                <div className="grid grid-cols-8 gap-0.5 text-[22px]">
+                <span className="pk-label text-[10px] font-bold text-zinc-400 uppercase tracking-wider block mb-1">Recently used</span>
+                <div className="pk-emoji-grid grid grid-cols-8 gap-0.5 text-[22px]">
                   {recent.map((r) => (
                     <button key={r} type="button" onClick={() => pick(r)} className="h-9 rounded-lg hover:bg-zinc-800 flex items-center justify-center cursor-pointer" translate="no">{r}</button>
                   ))}
@@ -147,7 +147,7 @@ export const EmojiPanel: React.FC<EmojiPanelProps> = ({ onPick }) => {
             )}
             {data.groups.map((g, i) => (
               <div key={g} ref={(el) => { sections.current[i] = el; }} style={{ contentVisibility: 'auto', containIntrinsicSize: '0 200px' }}>
-                <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block mb-1">{g}</span>
+                <span className="pk-label text-[10px] font-bold text-zinc-400 uppercase tracking-wider block mb-1">{g}</span>
                 {grid(shown(emojiInGroup(data, i)))}
               </div>
             ))}

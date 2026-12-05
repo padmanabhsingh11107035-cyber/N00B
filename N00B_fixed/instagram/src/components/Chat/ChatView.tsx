@@ -87,6 +87,8 @@ import { useHeadColour } from '../../utils/chatHeadColour';
 import { MessagesList } from './MessagesList';
 import './chatRoom.css';
 import { ChatCamera } from './ChatCamera';
+import { MORE_GIFS, GIF_TAGS } from './moreGifs';
+import { Smile as PickerSmileIcon, Gem as PickerGemIcon } from 'lucide-react';
 import { Sticker as StickerIcon } from 'lucide-react';
 import { CardBubble, LocationSheet, PollSheet, EventSheet } from './ChatCards';
 import { parseCard, cardText, cardSummary, type ChatCard } from './chatCardFormat';
@@ -112,6 +114,8 @@ const CURATED_GIFS = [
   { id: 'g16', title: 'Arcade Bots', url: 'https://i.giphy.com/media/xUPGcguWZHRC2HyBRS/giphy.gif' },
   { id: 'g17', title: 'Cosmic Mind Blown', url: 'https://i.giphy.com/media/3o7TKSjRrfIPjeiVyM/giphy.gif' }
 ];
+
+const ALL_GIFS = [...MORE_GIFS, ...CURATED_GIFS];
 
 const CURATED_STICKERS = [
   { id: 's1', label: 'NOOB Crown', emoji: '👑' },
@@ -2924,71 +2928,45 @@ export const ChatView: React.FC<ChatViewProps> = ({
             {showEmojiPicker && (
               <div
                 ref={emojiPickerRef}
-                className="absolute bottom-full left-4 mb-2 w-80 sm:w-96 bg-zinc-950 border border-zinc-700/90 rounded-3xl p-3.5 shadow-2xl z-40 backdrop-blur-xl animate-in fade-in zoom-in-95 duration-150"
+                className="pk absolute bottom-full left-0 right-0 sm:right-auto sm:left-2 sm:w-[430px] mb-2 rounded-[26px] z-40 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-150"
+                data-testid="chat-picker"
               >
-                {/* Tab selector */}
-                <div className="flex items-center justify-between border-b border-zinc-800 pb-2 mb-3">
-                  <div className="flex items-center gap-1 bg-zinc-900/90 p-1 rounded-xl overflow-x-auto no-scrollbar">
-                    <button
-                      type="button"
-                      onClick={() => setActivePickerTab('emojis')}
-                      className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                        activePickerTab === 'emojis'
-                          ? 'bg-noob text-black shadow-sm'
-                          : 'text-zinc-400 hover:text-white'
-                      }`}
-                    >
-                      Emojis 😊
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActivePickerTab('gifs')}
-                      className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                        activePickerTab === 'gifs'
-                          ? 'bg-noob text-black shadow-sm'
-                          : 'text-zinc-400 hover:text-white'
-                      }`}
-                    >
-                      GIFs 🎬
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActivePickerTab('stickers')}
-                      className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                        activePickerTab === 'stickers'
-                          ? 'bg-noob text-black shadow-sm'
-                          : 'text-zinc-400 hover:text-white'
-                      }`}
-                    >
-                      Stickers 🎨
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActivePickerTab('premium')}
-                      className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                        activePickerTab === 'premium'
-                          ? 'bg-noob text-black shadow-sm'
-                          : 'text-zinc-400 hover:text-white'
-                      }`}
-                    >
-                      Premium 💎
-                    </button>
+                {/* Tab selector: one segmented bar with icons, close on the right */}
+                <div className="flex items-center gap-2 px-3 pt-3 pb-2">
+                  <div className="pk-tabs flex-1 grid grid-cols-4 p-1 rounded-2xl">
+                    {([
+                      ['emojis', 'Emoji', <PickerSmileIcon key="i" className="w-[18px] h-[18px]" />],
+                      ['gifs', 'GIFs', <span key="i" className="pk-gif-badge">GIF</span>],
+                      ['stickers', 'Stickers', <StickerIcon key="i" className="w-[18px] h-[18px]" />],
+                      ['premium', 'Premium', <PickerGemIcon key="i" className="w-[18px] h-[18px]" />],
+                    ] as const).map(([key, label, icon]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setActivePickerTab(key)}
+                        className={`pk-tab ${activePickerTab === key ? 'is-on' : ''} h-11 rounded-xl flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors`}
+                        data-testid={`picker-tab-${key}`}
+                      >
+                        {icon}
+                        <span className="text-[10.5px] font-semibold leading-none">{label}</span>
+                      </button>
+                    ))}
                   </div>
-
                   <button
                     type="button"
                     onClick={() => setShowEmojiPicker(false)}
-                    className="text-zinc-500 hover:text-white p-1 cursor-pointer"
+                    className="pk-close w-9 h-9 rounded-full flex items-center justify-center cursor-pointer shrink-0"
+                    aria-label="Close"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
 
                 {/* Tab content */}
-                <div className="max-h-72 overflow-y-auto pr-1">
+                <div className="pk-body h-[min(50vh,420px)] overflow-y-auto px-3 pb-3">
                   {activePickerTab === 'emojis' && <EmojiPanel onPick={handleSelectEmoji} />}
 
-                  {activePickerTab === 'gifs' && <GifPanel curated={CURATED_GIFS} onPick={handleSendGif} />}
+                  {activePickerTab === 'gifs' && <GifPanel curated={ALL_GIFS} tags={GIF_TAGS} onPick={handleSendGif} />}
 
                   {activePickerTab === 'stickers' && (
                     <div className="space-y-3">
@@ -3006,7 +2984,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
 
                       <div>
                         <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
+                          <span className="pk-label text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
                             My Stickers · Only you can see these
                           </span>
                           <button
@@ -3027,7 +3005,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                           <button
                             type="button"
                             onClick={() => stickerFileInputRef.current?.click()}
-                            className="w-full py-3 rounded-xl border border-dashed border-zinc-700 hover:border-noob/60 text-[10px] text-zinc-500 hover:text-zinc-300 transition-colors cursor-pointer"
+                            className="pk-add w-full py-3 rounded-xl border border-dashed border-zinc-700 hover:border-noob/60 text-[10px] text-zinc-500 hover:text-zinc-300 transition-colors cursor-pointer"
                           >
                             Turn any photo into a sticker, kept in your own private gallery
                           </button>
@@ -3064,7 +3042,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                       </div>
 
                       <div>
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block mb-1.5">
+                        <span className="pk-label text-[10px] font-bold text-zinc-400 uppercase tracking-wider block mb-1.5">
                           Community Stickers
                         </span>
                         <div className="grid grid-cols-4 gap-2">
@@ -3073,12 +3051,12 @@ export const ChatView: React.FC<ChatViewProps> = ({
                               key={stk.id}
                               type="button"
                               onClick={() => handleSendSticker(stk.emoji)}
-                              className="flex flex-col items-center justify-center p-2 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-noob/50 transition-all cursor-pointer group"
+                              className="pk-tile flex flex-col items-center justify-center p-2 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-noob/50 transition-all cursor-pointer group"
                             >
                               <span className="text-3xl group-hover:scale-110 transition-transform">
                                 {stk.emoji}
                               </span>
-                              <span className="text-[9px] font-bold text-zinc-400 group-hover:text-white mt-1 text-center truncate max-w-full">
+                              <span className="pk-tile-name text-[9px] font-bold text-zinc-400 group-hover:text-white mt-1 text-center truncate max-w-full">
                                 {stk.label}
                               </span>
                             </button>

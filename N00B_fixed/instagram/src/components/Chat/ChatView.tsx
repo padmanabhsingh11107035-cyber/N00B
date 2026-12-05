@@ -4,7 +4,7 @@ import { showErrorDialog } from '../../utils/errorDialog';
 import { useFeatureOn } from '../../utils/featureFlags';
 import { EmojiPanel } from './EmojiPanel';
 import { setChatMutedFor, fetchChatMuteUntil, muteExpired, muteUntilLabel } from '../../services/chatMuteApi';
-import { AnimatedStickerPanel, GifPanel } from './StickerGifPanels';
+import { AnimatedStickerPanel, GifPanel, MovingStickerPanel } from './StickerGifPanels';
 import { ChatEncryptionModal, EncryptionSettingsModal } from './EncryptionModals';
 import { ChatThemeModal } from './ChatThemeModal';
 import { LoginScene } from '../Auth/LoginScene';
@@ -87,7 +87,7 @@ import { useHeadColour } from '../../utils/chatHeadColour';
 import { MessagesList } from './MessagesList';
 import './chatRoom.css';
 import { ChatCamera } from './ChatCamera';
-import { MORE_GIFS, GIF_TAGS } from './moreGifs';
+import { MORE_GIFS, GIF_TAGS, MORE_STICKERS, STICKER_TAGS } from './moreGifs';
 import { Smile as PickerSmileIcon, Gem as PickerGemIcon } from 'lucide-react';
 import { Sticker as StickerIcon } from 'lucide-react';
 import { CardBubble, LocationSheet, PollSheet, EventSheet } from './ChatCards';
@@ -3063,6 +3063,8 @@ export const ChatView: React.FC<ChatViewProps> = ({
                           ))}
                         </div>
                       </div>
+
+                      <MovingStickerPanel items={MORE_STICKERS} tags={STICKER_TAGS} onPick={handleSendGif} />
 
                       <AnimatedStickerPanel onPick={handleSendGif} />
                     </div>

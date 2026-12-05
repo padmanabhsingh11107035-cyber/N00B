@@ -136,3 +136,34 @@ export const GifPanel: React.FC<GifPanelProps> = ({ curated, tags, onPick }) => 
     </div>
   );
 };
+
+interface MovingStickerPanelProps {
+  items: (GifItem & { tag?: string })[];
+  tags: string[];
+  onPick: (url: string) => void;
+}
+
+// Animated stickers with a see-through background, grouped by feeling (chips). Sent like a GIF.
+export const MovingStickerPanel: React.FC<MovingStickerPanelProps> = ({ items, tags, onPick }) => {
+  const [tag, setTag] = useState<string | null>(null);
+  const list = tag ? items.filter((s) => s.tag === tag) : items;
+  return (
+    <div className="space-y-2">
+      <span className="pk-label text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">Moving stickers ({items.length})</span>
+      <div className="flex gap-1 overflow-x-auto no-scrollbar">
+        {[null, ...tags].map((t) => (
+          <button key={t ?? 'all'} type="button" onClick={() => setTag(t)} className={`pk-chip ${tag === t ? 'is-on' : ''} px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap cursor-pointer border ${tag === t ? 'border-noob text-noob bg-noob/10' : 'border-zinc-800 text-zinc-400 hover:text-white'}`}>
+            {t ?? 'All'}
+          </button>
+        ))}
+      </div>
+      <div className="grid grid-cols-4 gap-1.5">
+        {list.map((s) => (
+          <button key={s.id} type="button" onClick={() => onPick(s.url)} title={s.title} aria-label={s.title} className="pk-tile aspect-square rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 flex items-center justify-center p-1.5 cursor-pointer transition-all" data-testid="moving-sticker">
+            <img src={s.preview || s.url} alt="" loading="lazy" decoding="async" draggable={false} className="max-w-full max-h-full object-contain" />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};

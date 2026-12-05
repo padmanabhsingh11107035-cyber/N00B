@@ -173,7 +173,7 @@ export const GifPanel: React.FC<GifPanelProps> = ({ curated, tags, onPick }) => 
         </div>
       )}
       {isOnline && <LoadMore onSeen={online.loadMore} show={online.more} loading={online.loading && list.length > 0} />}
-      {isOnline && <p className="text-[9px] text-zinc-600 text-center">GIFs by GIPHY</p>}
+      {isOnline && <p className="pk-label text-[10px] font-bold text-zinc-500 text-center tracking-wide">Powered by GIPHY</p>}
     </div>
   );
 };
@@ -217,6 +217,7 @@ export const MovingStickerPanel: React.FC<MovingStickerPanelProps> = ({ items, t
         </div>
       )}
       {isOnline && <LoadMore onSeen={online.loadMore} show={online.more} loading={online.loading && list.length > 0} />}
+      {isOnline && <p className="pk-label text-[10px] font-bold text-zinc-500 text-center tracking-wide">Powered by GIPHY</p>}
     </div>
   );
 };

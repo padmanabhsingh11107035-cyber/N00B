@@ -44,7 +44,8 @@ interface CopyableMessage {
 export function messageCopyText(m: CopyableMessage, origin = siteOrigin()): string {
   if (!m || m.locked) return '';
   const text = String(m.text ?? '').trim();
-  if (text) return text;
+  const mark = text.indexOf('\u2063');   // a location / poll / event: only its readable first line (components/Chat/chatCardFormat.ts)
+  if (text) return mark < 0 ? text : text.slice(0, mark).trim();
   if (m.sharedPostId && m.sharedPostType !== 'video') return `${origin}/?${m.sharedPostType === 'reel' ? 'reel' : 'post'}=${encodeURIComponent(m.sharedPostId)}`;
   if (m.sharedProfile?.username) return `@${m.sharedProfile.username}`;
   if (m.sharedTrack?.title) return [m.sharedTrack.title, m.sharedTrack.artist].filter(Boolean).join(' – ');

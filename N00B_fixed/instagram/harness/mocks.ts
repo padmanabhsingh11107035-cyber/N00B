@@ -192,7 +192,10 @@ const CHAT_TEXTS = [
   ['p1', 'Hey everyone, Diwali plan is on for Saturday!'], ['p2', 'Count me in. I will bring the sweets'], ['me', 'Great. @priya.nair can you book the terrace?'],
   ['p1', 'Done. Here is the map https://maps.example.com/terrace'], ['p3', 'Can we start at 6? Office ends late'], ['me', '6 works for me'],
   ['p4', 'I will get the speakers and lights'], ['p2', 'Rangoli stuff is with Meera, right?'], ['p5', 'Yes, bought it today'], ['me', 'Perfect, see you all there'],
-  ['p1', 'Reminder: no crackers on the terrace please'], ['p3', 'Haha noted, sparklers only']
+  ['p1', 'Reminder: no crackers on the terrace please'], ['p3', 'Haha noted, sparklers only'],
+  ['p1', '📍 Location: Sunrise Terrace\n\u2063' + JSON.stringify({ k: 'loc', lat: 19.0760, lng: 72.8777, name: 'Sunrise Terrace', addr: 'Linking Road, Bandra West, Mumbai, 400050' })],
+  ['me', '📊 Poll: What time do we start?\n\u2063' + JSON.stringify({ k: 'poll', q: 'What time do we start?', o: ['5 pm', '6 pm', '7 pm'] })],
+  ['p2', '📅 Event: Diwali on the terrace\n\u2063' + JSON.stringify({ k: 'event', t: 'Diwali on the terrace', at: '2026-12-12T12:30:00.000Z', end: '2026-12-12T17:30:00.000Z', place: 'Sunrise Terrace, Bandra', note: 'Bring a diya each. Sparklers only!' })]
 ];
 const mkMsg = (chatId, i, who, text, base) => {
   const sender = who === 'me' ? meUser() : CHAT_PEOPLE().find((x) => x.id === who);
@@ -388,6 +391,9 @@ export const rpcMocks = {
   form_public_submit: () => ({ ok: true, result: null }),
 
   my_chats: () => chatList(),
+  chat_answers_for: (a) => ({ [a.p_chat + '_m13']: [{ u: 'p1', c: [1] }, { u: 'p3', c: [1] }, { u: 'p2', c: [0] }], [a.p_chat + '_m14']: [{ u: 'p1', c: [0] }, { u: 'p4', c: [0] }, { u: 'p5', c: [1] }] }),
+  chat_answer_set: () => ({ success: true }),
+  send_message: (a) => ({ message: { ...mkMsg(a.p_chat, 0, 'me', a.p?.text || '', Date.now() - 900 * 60e3), id: 'sent_' + Date.now(), createdAt: new Date().toISOString() } }),
   chat_messages: (a) => { const base = Date.now() - 3 * H; return { messages: CHAT_TEXTS.map(([w, t], i) => mkMsg(a.p_chat, i, w, t, base)), hiddenIds: [] }; },
   search_users: () => CHAT_PEOPLE(), my_instant_inbox: () => [], my_chat_mutes: () => ({}), expire_chat_mutes: () => null,
 

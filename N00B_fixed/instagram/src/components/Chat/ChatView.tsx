@@ -85,6 +85,10 @@ import { setVisibleInterval } from '../../utils/visibleInterval';
 import { forceStripColour } from '../../utils/statusStrip';
 import { useHeadColour } from '../../utils/chatHeadColour';
 import { MessagesList } from './MessagesList';
+import { CardBubble, LocationSheet, PollSheet, EventSheet } from './ChatCards';
+import { parseCard, cardText, cardSummary, type ChatCard } from './chatCardFormat';
+import { fetchChatAnswers, setChatAnswer, type Answers } from '../../services/chatAnswersApi';
+import { MapPin as LocationIcon, BarChart3 as PollIcon, CalendarDays as EventIcon } from 'lucide-react';
 
 const CURATED_GIFS = [
   { id: 'g1', title: 'Victory Dance', url: 'https://i.giphy.com/media/artj92V8o75VPL7AeQ/giphy.gif' },
@@ -385,6 +389,9 @@ export const ChatView: React.FC<ChatViewProps> = ({
   const chatPhotoInputRef = useRef<HTMLInputElement>(null);
   const chatVideoInputRef = useRef<HTMLInputElement>(null);
   const [showAttachMenu, setShowAttachMenu] = useState(false);
+  // Location / poll / event (ChatCards.tsx): which make-one screen is open, and the votes / answers of the poll and event messages in this chat
+  const [cardSheet, setCardSheet] = useState<'loc' | 'poll' | 'event' | null>(null);
+  const [answers, setAnswers] = useState<Answers>({});
   const [isUploadingAttachment, setIsUploadingAttachment] = useState(false);
   const [attachProgress, setAttachProgress] = useState<UploadProgress | null>(null);   // "Making the video smaller... 40%" / "Uploading... 70%"
   const attachAbortRef = useRef<AbortController | null>(null);
@@ -1131,7 +1138,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
 
     const textToSend = inputText.trim();
     const replyToSend = replyingToMessage
-      ? { messageId: replyingToMessage.id, senderUsername: replyingToMessage.senderUsername, textPreview: replyingToMessage.text?.slice(0, 120) || '' }
+      ? { messageId: replyingToMessage.id, senderUsername: replyingToMessage.senderUsername, textPreview: cardSummary(replyingToMessage.text).slice(0, 120) || '' }
       : undefined;
     setInputText('');
     setScheduledTime('');
@@ -1345,6 +1352,77 @@ export const ChatView: React.FC<ChatViewProps> = ({
     } catch (err) {
       console.error(err);
       reportSendFailure(optimisticMsg.id, err);
+    }
+  };
+
+  // A location, poll or event goes out as a text message (see chatCardFormat.ts), so it is locked like any text in an encrypted chat.
+  const sendCard = async (card: ChatCard) => {
+    if (!activeChat) return;
+    setCardSheet(null);
+    const text = cardText(card);
+    const optimisticMsg: Message = {
+      id: `temp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      chatId: activeChat.id,
+      senderId: currentUser.id,
+      senderUsername: currentUser.username,
+      senderDisplayName: currentUser.displayName,
+      senderAvatar: currentUser.avatar,
+      text,
+      createdAt: new Date().toISOString(),
+      isEdited: false,
+      status: 'delivered'
+    };
+    setMessages((prev) => [...prev, optimisticMsg]);
+    if (cs['chat.sounds']) playChatTone('out');
+    try {
+      const response = await sendMessage(activeChat.id, {
+        senderId: currentUser.id,
+        senderUsername: currentUser.username,
+        senderDisplayName: currentUser.displayName,
+        senderAvatar: currentUser.avatar,
+        text
+      });
+      setMessages((prev) => {
+        const next = prev.map((m) => (m.id === optimisticMsg.id ? { ...response, status: 'delivered' as const } : m));
+        safeLocalStorageSet(`${CACHE_KEY_MSGS}_${activeChat.id}`, safeJsonStringify(cacheSafeMessages(next)));
+        return next;
+      });
+      setConversations((prev) => {
+        const next = prev.map((c) => (c.id === activeChat.id ? { ...c, lastMessage: { ...response, status: 'delivered' as const } } : c));
+        saveChatsCache(next);
+        return next;
+      });
+    } catch (err) {
+      console.error(err);
+      reportSendFailure(optimisticMsg.id, err);
+    }
+  };
+
+  // Votes and answers: loaded when the chat opens or a new poll / event arrives, then every 15 s while the page is in front.
+  const answerIdsKey = messages
+    .filter((m) => !String(m.id).startsWith('temp_') && m.text && m.text.includes('\u2063{') && (() => { const c = parseCard(m.text); return !!c && c.k !== 'loc'; })())
+    .map((m) => m.id)
+    .slice(-100)
+    .join(',');
+  useEffect(() => {
+    const chatId = activeChat?.id;
+    if (!chatId || !answerIdsKey) { setAnswers({}); return; }
+    const ids = answerIdsKey.split(',');
+    let alive = true;
+    const load = async () => { const a = await fetchChatAnswers(chatId, ids); if (alive && a) setAnswers(a); };
+    void load();
+    const stop = setVisibleInterval(() => { void load(); }, 15000);
+    return () => { alive = false; stop(); };
+  }, [activeChat?.id, answerIdsKey]);
+
+  const answerCard = async (messageId: string, choice: number[]) => {
+    const before = answers[messageId] || [];
+    const mine = before.filter((a) => a.u !== currentUser.id);
+    setAnswers((prev) => ({ ...prev, [messageId]: choice.length ? [...mine, { u: currentUser.id, c: choice }] : mine }));
+    const r = await setChatAnswer(messageId, choice);
+    if (!r.success) {
+      setAnswers((prev) => ({ ...prev, [messageId]: before }));
+      showNotice(r.error || 'Could not save your answer.');
     }
   };
 
@@ -1774,7 +1852,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
       ? c.name || 'Group Chat'
       : c.customNickname || c.participants?.[0]?.displayName || c.participants?.[0]?.username || '';
     const username = c.participants?.[0]?.username || '';
-    const lastMsgText = c.lastMessage?.text || '';
+    const lastMsgText = cardSummary(c.lastMessage?.text);
     return (
       name.toLowerCase().includes(queryClean) ||
       username.toLowerCase().includes(queryClean) ||
@@ -2300,7 +2378,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                           {m.replyTo.senderUsername ? `@${m.replyTo.senderUsername}` : 'Original message'}
                         </span>
                         <span className="text-[10px] text-zinc-400 truncate block">
-                          {m.replyTo.textPreview || 'Attachment'}
+                          {cardSummary(m.replyTo.textPreview) || 'Attachment'}
                         </span>
                       </div>
                     )}
@@ -2552,6 +2630,15 @@ export const ChatView: React.FC<ChatViewProps> = ({
                           )}
                         </div>
                       </div>
+                    ) : parseCard(m.text) ? (
+                      <CardBubble
+                        card={parseCard(m.text)!}
+                        answers={answers[m.id] || []}
+                        me={currentUser}
+                        people={activeChat?.participants || []}
+                        canAnswer={!String(m.id).startsWith('temp_')}
+                        onAnswer={(c) => { void answerCard(m.id, c); }}
+                      />
                     ) : m.text ? (
                       <p translate="no" data-testid="msg-text" className={`leading-relaxed whitespace-pre-wrap break-words ${cs['chat.fontSize'] === 'small' ? 'text-[12px]' : cs['chat.fontSize'] === 'large' ? 'text-[17px]' : ''}`}>{renderMessageWithLinks(m.text, activeChat?.participants || [], onNavigateToProfile)}</p>
                     ) : !m.mediaUrl && !m.sealed && !m.sharedTrack && !m.gameInvite && !m.sharedProfile && !m.sharedPost ? (
@@ -2717,7 +2804,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                     <Copy className="w-3.5 h-3.5" /> Copy
                   </button>
                 )}
-                {!activeMessageMenu.message.locked && (
+                {!activeMessageMenu.message.locked && !parseCard(activeMessageMenu.message.text) && (
                   <button
                     type="button"
                     onClick={() => { handleTranslate(activeMessageMenu.message.id); setActiveMessageMenu(null); }}
@@ -2726,7 +2813,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                     <Globe className="w-3.5 h-3.5" /> Translate
                   </button>
                 )}
-                {(activeMessageMenu.message.senderId === currentUser.id || activeMessageMenu.message.senderId === 'u_me') && !activeMessageMenu.message.locked && (
+                {(activeMessageMenu.message.senderId === currentUser.id || activeMessageMenu.message.senderId === 'u_me') && !activeMessageMenu.message.locked && !parseCard(activeMessageMenu.message.text) && (
                   <button
                     type="button"
                     onClick={() => {
@@ -2799,7 +2886,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                     Replying to {replyingToMessage.senderId === currentUser.id ? 'yourself' : `@${replyingToMessage.senderUsername || 'them'}`}
                   </span>
                   <span className="text-[11px] text-zinc-400 truncate block">
-                    {replyingToMessage.text || (replyingToMessage.mediaType === 'sticker' ? 'Sticker' : 'Attachment')}
+                    {cardSummary(replyingToMessage.text) || (replyingToMessage.mediaType === 'sticker' ? 'Sticker' : 'Attachment')}
                   </span>
                 </div>
                 <button
@@ -3130,9 +3217,36 @@ export const ChatView: React.FC<ChatViewProps> = ({
                     >
                       <Film className="w-4 h-4 text-cyan-400" /> Video
                     </button>
+                    <button
+                      type="button"
+                      data-testid="attach-location"
+                      onClick={() => { setShowAttachMenu(false); setCardSheet('loc'); }}
+                      className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-zinc-800 text-xs font-bold text-white cursor-pointer text-left"
+                    >
+                      <LocationIcon className="w-4 h-4 text-emerald-400" /> Location
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="attach-poll"
+                      onClick={() => { setShowAttachMenu(false); setCardSheet('poll'); }}
+                      className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-zinc-800 text-xs font-bold text-white cursor-pointer text-left"
+                    >
+                      <PollIcon className="w-4 h-4 text-amber-400" /> Poll
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="attach-event"
+                      onClick={() => { setShowAttachMenu(false); setCardSheet('event'); }}
+                      className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-zinc-800 text-xs font-bold text-white cursor-pointer text-left"
+                    >
+                      <EventIcon className="w-4 h-4 text-rose-400" /> Event
+                    </button>
                   </div>
                 )}
                 <input ref={chatPhotoInputRef} type="file" accept="image/*" onChange={(e) => handleAttachFile(e, 'image')} className="sr-only" />
+                {cardSheet === 'loc' && <LocationSheet onClose={() => setCardSheet(null)} onSend={(c) => { void sendCard(c); }} />}
+                {cardSheet === 'poll' && <PollSheet onClose={() => setCardSheet(null)} onSend={(c) => { void sendCard(c); }} />}
+                {cardSheet === 'event' && <EventSheet onClose={() => setCardSheet(null)} onSend={(c) => { void sendCard(c); }} />}
                 <input ref={chatVideoInputRef} type="file" accept="video/*" onChange={(e) => handleAttachFile(e, 'video')} className="sr-only" />
               </div>
 

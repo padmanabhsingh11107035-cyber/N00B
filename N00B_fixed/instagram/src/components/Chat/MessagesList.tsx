@@ -2,6 +2,7 @@
 //   on a phone the whole page is a single layer that ChatView positions (fixed, from the top of the screen to the bottom bar) and
 //   inside it ONE scroller holds everything: the green header first (its top padding is the clock/notch height, --sat), then the sheet with the filters and the chats.
 // There is no strip behind the clock, no page padding, no negative page margin and no JavaScript colour: the header simply scrolls away with the list.
+import { cardSummary } from './chatCardFormat';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Archive, ArrowDownLeft, BellOff, CheckCheck, ChevronLeft, Lock, MapPinned, MessageCircle, MoreVertical, Palette, Pin, Plus, Search, Settings, UserCheck, UserPlus, Users, X, Phone as CallIcon } from 'lucide-react';
 import { ChatConversation, User } from '../../types';
@@ -453,7 +454,7 @@ export function MessagesList(p: MessagesListProps) {
                             ? (lastMsg.mediaType === 'audio' ? '🎤 Voice message' : lastMsg.mediaType === 'video' ? '🎥 Video' : '📷 Photo')
                             : missedCall
                             ? lastMsg!.text.replace(/^\s*\S*\s*(?=missed call)/i, '')
-                            : lastMsg?.text || (c.isGroup ? 'Group channel active' : 'Chat started')}
+                            : cardSummary(lastMsg?.text) || (c.isGroup ? 'Group channel active' : 'Chat started')}
                         </span>
                       </div>
 

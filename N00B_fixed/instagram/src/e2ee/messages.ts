@@ -3,11 +3,12 @@
 import type { E2ee, Payload } from './service.ts';
 import type { Message } from '../types.ts';
 import { isSealedKey, parseDescriptor, type SealedMedia } from './media.ts';
+import { cardSummary } from '../components/Chat/chatCardFormat.ts';
 
 const errorText = (err: unknown, fallback: string) => (err instanceof Error && err.message ? err.message : fallback);
 
 export const quoteOf = (m: Pick<Message, 'text' | 'mediaType' | 'mediaUrl'> & { sealed?: unknown }): string =>
-  (m.text || '').slice(0, 120) || (m.mediaType === 'sticker' ? 'Sticker' : m.sealed ? (m.mediaType === 'audio' ? 'Voice message' : m.mediaType === 'video' ? 'Video' : 'Photo') : m.mediaUrl ? 'Attachment' : '');
+  cardSummary(m.text).slice(0, 120) || (m.mediaType === 'sticker' ? 'Sticker' : m.sealed ? (m.mediaType === 'audio' ? 'Voice message' : m.mediaType === 'video' ? 'Video' : 'Photo') : m.mediaUrl ? 'Attachment' : '');
 
 /** The words for a locked attachment where its content must never show (chat list, quotes, notices). */
 export const sealedLabel = (mediaType?: string): string => (mediaType === 'audio' ? 'Voice message' : mediaType === 'video' ? 'Video' : 'Photo');

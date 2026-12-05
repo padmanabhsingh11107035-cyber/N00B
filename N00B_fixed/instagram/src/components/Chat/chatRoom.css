@@ -35,7 +35,7 @@ section.chat-v2 .msg-b2.is-theirs:not(.run-last) { border-bottom-left-radius: 6p
 
 /* default colours (a chat theme colour still wins: those bubbles carry their own inline background) */
 html body section.chat-v2 .msg-b2.msg-bub-mine { background: #ffffff !important; color: #0a0a0a !important; border: 0 !important; }
-html body section.chat-v2 .msg-b2.msg-bub-theirs { background: #262626 !important; color: #fafafa !important; border: 0 !important; }
+html body section.chat-v2 .msg-b2.msg-bub-theirs { background: #333336 !important; color: #fafafa !important; border: 0 !important; }
 html[data-theme="light"] body section.chat-v2 .msg-b2.msg-bub-mine { background: #111111 !important; color: #ffffff !important; border: 0 !important; }
 html[data-theme="light"] body section.chat-v2 .msg-b2.msg-bub-theirs { background: #ffffff !important; color: #111111 !important; border: 1px solid rgba(0, 0, 0, 0.08) !important; }
 
@@ -84,7 +84,7 @@ html[data-theme="light"] section.chat-v2 .cmp-item-ring { background: #f2f2f7; }
 html[data-theme="light"] section.chat-v2 .cmp-item-ring[style*="#e5e7eb"] { color: #3f3f46 !important; }
 
 /* ---------- exactly the picked mockup: a plain page (no doodle) behind the messages ---------- */
-html body section.chat-v2 .chat-v2-scroll, html body section.chat-v2 .chat-v2-scroll.chat-wallpaper { background: #121212 !important; background-image: none !important; }
+html body section.chat-v2 .chat-v2-scroll, html body section.chat-v2 .chat-v2-scroll.chat-wallpaper { background: #1f1f21 !important; background-image: none !important; }
 html[data-theme="light"] body section.chat-v2 .chat-v2-scroll, html[data-theme="light"] body section.chat-v2 .chat-v2-scroll.chat-wallpaper { background: #f4efe6 !important; background-image: none !important; }
 html body section.chat-v2 .msg-who { background: none !important; box-shadow: none !important; border: 0 !important; padding: 0 2px !important; font-size: 12px; font-weight: 500; color: #a1a1aa !important; }
 html[data-theme="light"] body section.chat-v2 .msg-who { color: #6b7280 !important; }

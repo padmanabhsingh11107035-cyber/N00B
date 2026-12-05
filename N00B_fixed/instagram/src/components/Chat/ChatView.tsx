@@ -86,6 +86,7 @@ import { forceStripColour } from '../../utils/statusStrip';
 import { useHeadColour } from '../../utils/chatHeadColour';
 import { MessagesList } from './MessagesList';
 import './chatRoom.css';
+import { ChatCamera } from './ChatCamera';
 import { Sticker as StickerIcon } from 'lucide-react';
 import { CardBubble, LocationSheet, PollSheet, EventSheet } from './ChatCards';
 import { parseCard, cardText, cardSummary, type ChatCard } from './chatCardFormat';
@@ -390,7 +391,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
   // difference from every proven-working picker elsewhere in the app.
   const chatPhotoInputRef = useRef<HTMLInputElement>(null);
   const chatVideoInputRef = useRef<HTMLInputElement>(null);
-  const chatCameraInputRef = useRef<HTMLInputElement>(null);   // the phone's camera straight away (capture); on a laptop it is the ordinary picture picker
+  const [showCamera, setShowCamera] = useState(false);   // the live camera (ChatCamera): a picture taken there is sent like a chosen photo
   const [showAttachMenu, setShowAttachMenu] = useState(false);
   // Location / poll / event (ChatCards.tsx): which make-one screen is open, and the votes / answers of the poll and event messages in this chat
   const [cardSheet, setCardSheet] = useState<'loc' | 'poll' | 'event' | null>(null);
@@ -1498,10 +1499,13 @@ export const ChatView: React.FC<ChatViewProps> = ({
   // inputs. uploadMediaFile already refuses anything that isn't image/video/audio (a zip's mime type
   // never matches), and the storage bucket itself is configured to only accept those three types too
   // — so a zip attachment (the DoS concern) is refused twice over, independent of this UI.
-  const handleAttachFile = async (e: React.ChangeEvent<HTMLInputElement>, mediaType: 'image' | 'video') => {
+  const handleAttachFile = (e: React.ChangeEvent<HTMLInputElement>, mediaType: 'image' | 'video') => {
     const file = e.target.files?.[0];
     const ref = mediaType === 'video' ? chatVideoInputRef : chatPhotoInputRef;
     if (ref.current) ref.current.value = '';
+    return attachFile(file, mediaType);
+  };
+  const attachFile = async (file: File | undefined, mediaType: 'image' | 'video') => {
     setShowAttachMenu(false);
     if (!file || !activeChat) return;
     // A picture is shrunk before it is sent, so only an absurdly big one is refused here. A video of any size is let in: it is made smaller on the phone first (to fit the 48 MB
@@ -3205,7 +3209,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                 );
               })()}
               <div className="cmp-pill flex-1 min-w-0 flex items-end gap-1 rounded-[24px] p-1">
-                <button type="button" onClick={() => chatCameraInputRef.current?.click()} disabled={isUploadingAttachment} className="cmp-cam w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-60" title="Take a photo" aria-label="Camera" data-testid="composer-camera">
+                <button type="button" onClick={() => setShowCamera(true)} disabled={isUploadingAttachment} className="cmp-cam w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-60" title="Take a photo" aria-label="Camera" data-testid="composer-camera">
                   {isUploadingAttachment ? <RefreshCw className="w-[18px] h-[18px] animate-spin" /> : <Camera className="w-[19px] h-[19px]" />}
                 </button>
                   <textarea
@@ -3254,7 +3258,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                       <span className="cmp-item-ring w-12 h-12 rounded-full flex items-center justify-center" style={{ color: '#3b82f6' }}><Image className="w-[22px] h-[22px]" /></span>
                       <span className="text-[11.5px] font-medium">Photos</span>
                     </button>
-                    <button type="button" data-testid="attach-camera" onClick={() => { setShowAttachMenu(false); chatCameraInputRef.current?.click(); }} className="cmp-item flex flex-col items-center gap-1.5 cursor-pointer">
+                    <button type="button" data-testid="attach-camera" onClick={() => { setShowAttachMenu(false); setShowCamera(true); }} className="cmp-item flex flex-col items-center gap-1.5 cursor-pointer">
                       <span className="cmp-item-ring w-12 h-12 rounded-full flex items-center justify-center" style={{ color: '#e5e7eb' }}><Camera className="w-[22px] h-[22px]" /></span>
                       <span className="text-[11.5px] font-medium">Camera</span>
                     </button>
@@ -3287,7 +3291,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
               )}
               <input ref={chatPhotoInputRef} type="file" accept="image/*" onChange={(e) => handleAttachFile(e, 'image')} className="sr-only" />
               <input ref={chatVideoInputRef} type="file" accept="video/*" onChange={(e) => handleAttachFile(e, 'video')} className="sr-only" />
-              <input ref={chatCameraInputRef} type="file" accept="image/*" capture="environment" onChange={(e) => handleAttachFile(e, 'image')} className="sr-only" />
+              {showCamera && <ChatCamera onClose={() => setShowCamera(false)} onSend={(file) => { setShowCamera(false); void attachFile(file, 'image'); }} />}
                 {cardSheet === 'loc' && <LocationSheet onClose={() => setCardSheet(null)} onSend={(c) => { void sendCard(c); }} />}
                 {cardSheet === 'poll' && <PollSheet onClose={() => setCardSheet(null)} onSend={(c) => { void sendCard(c); }} />}
                 {cardSheet === 'event' && <EventSheet onClose={() => setCardSheet(null)} onSend={(c) => { void sendCard(c); }} />}

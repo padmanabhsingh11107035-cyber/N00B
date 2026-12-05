@@ -51,7 +51,7 @@ function nameOf(id: string, me: User, people: User[]) {
 
 function VotersSheet({ title, rows, onClose }: { title: string; rows: { label: string; names: string[] }[]; onClose: () => void }) {
   return createPortal(
-    <div className="fixed inset-0 z-[300] flex items-end sm:items-center justify-center bg-black/60" onClick={onClose} data-noob-close>
+    <div className="fixed inset-0 z-[300] flex items-end sm:items-center justify-center bg-black/60" onClick={onClose} data-noob-keep>
       <div className="w-full sm:max-w-md max-h-[75vh] overflow-y-auto ccs rounded-t-2xl sm:rounded-2xl p-4" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-3">
           <p className="font-bold text-[15px] truncate pr-2">{title}</p>
@@ -172,7 +172,7 @@ export function CardBubble(props: { card: ChatCard; answers: AnswerList; me: Use
 // ---------------------------------------------------------------- the screens that make one
 function Sheet({ title, children, onClose, onSend, canSend, busy, sendLabel = 'Send' }: { title: string; children: React.ReactNode; onClose: () => void; onSend: () => void; canSend: boolean; busy?: boolean; sendLabel?: string }) {
   return createPortal(
-    <div className="fixed inset-0 z-[300] flex items-end sm:items-center justify-center bg-black/60" onClick={onClose} data-noob-close>
+    <div className="fixed inset-0 z-[300] flex items-end sm:items-center justify-center bg-black/60" onClick={onClose} data-noob-keep>
       <div className="w-full sm:max-w-md max-h-[90vh] flex flex-col ccs rounded-t-2xl sm:rounded-2xl" onClick={(e) => e.stopPropagation()} data-testid="chat-card-sheet">
         <div className="flex items-center gap-2 px-4 py-3 border-b ccs-line">
           <button type="button" onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center ccs-hover cursor-pointer" aria-label="Close"><X className="w-5 h-5" /></button>
